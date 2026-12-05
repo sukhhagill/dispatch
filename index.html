@@ -162,7 +162,81 @@ a{color:var(--blue)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, arrayUnion, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, arrayUnion, getDocs, writeBatch, runTransaction, deleteField, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ---------- shared: files (PDFs) + Heidelberg PDF reader ----------
+const PDFJS_VER = '4.10.38';
+let _pdfjs = null;
+async function loadPdfjs(){
+  if(_pdfjs) return _pdfjs;
+  _pdfjs = await import(`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/build/pdf.min.mjs`);
+  _pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/build/pdf.worker.min.mjs`;
+  return _pdfjs;
+}
+const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const bytesToB64 = bytes => { let s=''; for(let i=0;i<bytes.length;i+=0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(s); };
+const pdfUrl = b64 => URL.createObjectURL(new Blob([b64ToBytes(b64)], {type:'application/pdf'}));
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function hmTime(d, t){
+  const [dd, mon, yy] = d.split('-'); const y = yy.length === 2 ? 2000 + +yy : +yy;
+  let [, h, mi, ap] = t.match(/(\d{1,2}):(\d{2})\s*([AP]M)/i); h = +h % 12 + (/p/i.test(ap) ? 12 : 0);
+  const p = n => String(n).padStart(2,'0');
+  return `${y}-${p(MON[mon.toLowerCase()]||1)}-${p(+dd)}T${p(h)}:${mi}`;
+}
+async function parseHeidelberg(bytes){
+  const pdfjs = await loadPdfjs();
+  const pdf = await pdfjs.getDocument({data: bytes, isEvalSupported:false}).promise;
+  const page = await pdf.getPage(1);
+  const tc = await page.getTextContent();
+  const items = tc.items.filter(i => i.str && i.str.trim()).map(i => ({s: i.str.trim(), x: i.transform[4], y: i.transform[5]}));
+  items.sort((a,b) => b.y - a.y || a.x - b.x);
+  const lines = [];
+  for(const it of items){ const ln = lines.find(l => Math.abs(l.y - it.y) < 3); if(ln) ln.items.push(it); else lines.push({y: it.y, items: [it]}); }
+  lines.forEach(l => { l.items.sort((a,b)=>a.x-b.x); l.text = l.items.map(i=>i.s).join('  '); });
+  const all = lines.map(l=>l.text).join('\n');
+  const m = re => { const r = all.match(re); return r ? r[1].trim() : ''; };
+  const dt = label => { const r = all.match(new RegExp(label + '\\s*:?\\s*(\\d{1,2}-[A-Za-z]{3}-\\d{2,4})\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)', 'i')); return r ? hmTime(r[1], r[2]) : ''; };
+  const out = {
+    plant: m(/Shipping plant:\s*([^\n]+)/i), orderTime: dt('Order Date/ Time'), deliveryTime: dt('Delivery Date/ Time'),
+    shipmentId: m(/Shipment ID\s*:\s*(\d+)/i), pin: m(/PIN Number\s*:\s*([A-Z0-9]+)/i),
+    po: m(/Customer PO#?\.?\s*:[ \t]*([^\n]*)/i), contact: m(/Contact person\s*:\s*([^\n]+)/i),
+  };
+  const pinItem = items.find(i => /^PIN Number/i.test(i.s)) || items.find(i => /^Carrier/i.test(i.s));
+  const rightX = pinItem ? pinItem.x - 5 : 1e9;
+  const ci = lines.findIndex(l => l.items.some(i => /^Customer\b/i.test(i.s) && !/PO/i.test(i.s)));
+  const pi = lines.findIndex(l => l.items.some(i => /^Customer PO/i.test(i.s)));
+  const cust = [];
+  if(ci >= 0) for(let k = ci; k < (pi > ci ? pi : Math.min(lines.length, ci + 6)); k++){
+    const t = lines[k].items.filter(i => i.x < rightX && !/^Customer\b/i.test(i.s) && i.s !== ':').map(i=>i.s).join(' ').trim();
+    if(t && !/^Company$/i.test(t)) cust.push(t);
+  }
+  out.customer = cust[0] || ''; out.address = cust.slice(1).join(', ');
+  const mi = lines.findIndex(l => /Material Type/i.test(l.text));
+  if(mi >= 0 && lines[mi+1]){ out.material = lines[mi+1].items[0]?.s || ''; out.qty = (lines[mi+1].text.match(/([\d.,]+)\s*TO\b/i) || [])[1] || ''; }
+  const si = lines.findIndex(l => /Special Instruction/i.test(l.text));
+  out.special = '';
+  if(si >= 0){ const parts = [lines[si].text.replace(/.*Special Instruction\s*:\s*/i,'')];
+    for(let k = si+1; k < lines.length && !/IF ANY QUESTIONS|Contact person/i.test(lines[k].text); k++) parts.push(lines[k].text);
+    out.special = parts.join(' ').replace(/\s+/g,' ').trim(); }
+  out.ok = !!(out.shipmentId && out.customer);
+  return out;
+}
+// Does this load cross on the ferry? (old loads: yes if a ferry booking was typed)
+const needsFerry = l => l.viaFerry ?? !!l.ferry;
+// Turn parsed PDF fields into load fields
+function hmToLoad(p, plantAddr){
+  const qty = p.qty ? `${parseFloat(p.qty.replace(/,/g,''))} T` : '';
+  return {
+    loadNo: p.shipmentId,
+    pickup: {name: 'Heidelberg Materials' + (p.plant ? ' — ' + p.plant : ''), addr: plantAddr || '', time: p.orderTime},
+    delivery: {name: p.customer, addr: p.address, time: p.deliveryTime},
+    ref: ['PIN ' + p.pin, p.po ? 'PO ' + p.po : ''].filter(Boolean).join(' · '),
+    viaFerry: /ferry/i.test(p.special),
+    ferry: /ferry/i.test(p.special) ? p.special : '',
+    notes: [ [p.material, qty].filter(Boolean).join(' — '), p.special && !/ferry/i.test(p.special) ? 'Special: ' + p.special : '', p.contact ? 'Heidelberg contact: ' + p.contact : '' ].filter(Boolean).join('\n'),
+    shipmentId: p.shipmentId,
+  };
+}
 
 const DEFAULT_CFG = {
   apiKey: "AIzaSyBVdik_3GXkzXf--CHKDe9ZzVxx0YKh3JU",
@@ -185,8 +259,8 @@ if (MODE === 'dispatch') {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const STATUSES = ['Assigned','Accepted','At pickup','Loaded','On ferry','At delivery','Delivered'];
-const SC = {'Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
+const STATUSES = ['Unassigned','Assigned','Accepted','At pickup','Loaded','On ferry','At delivery','Delivered'];
+const SC = {'Unassigned':'#f85149','Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
 const pill = s => `<span class="pill" style="background:${SC[s]||'#555'}22;color:${SC[s]||'#aaa'};border:1px solid ${SC[s]||'#555'}66">${esc(s)}</span>`;
 const fmt = ts => ts ? new Date(ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
 const fmtT = v => v ? new Date(v).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
@@ -195,7 +269,7 @@ const mapsLink = a => 'https://www.google.com/maps/search/?api=1&query=' + encod
 const pinLink = (lat,lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
 let db = null, ready = false;
-const S = { drivers:[], loads:[], messages:[], tab:'board', filter:'active', chatDriver:null, podUnsub:null, openLoad:null, pods:[] };
+const S = { drivers:[], loads:[], messages:[], tab:'board', filter:'active', chatDriver:null, podUnsub:null, openLoad:null, pods:[], files:[], settings:{}, inboxBusy:new Set(), lastInbox:null };
 
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3500); }
 function openSheet(html){ $('#sheet').innerHTML=html; $('#scrim').classList.add('show'); }
@@ -242,6 +316,33 @@ function subscribe(){
     S.messages = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);
     render();
   }, err);
+  onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(S.tab==='settings') render(); }, err);
+  // Emails dropped in by the Gmail script → Unassigned loads
+  onSnapshot(query(collection(db,'inbox'), where('status','==','new')), s => {
+    s.docs.forEach(d => processInbox(d.id, d.data()));
+  }, err);
+}
+
+async function processInbox(id, item){
+  if(S.inboxBusy.has(id)) return; S.inboxBusy.add(id);
+  const now = Date.now();
+  try{
+    let p = null;
+    try{ p = await parseHeidelberg(b64ToBytes(item.pdf)); }catch(e){ console.error('PDF read failed', e); }
+    const ok = p && p.ok;
+    const loadId = ok ? 'HM-' + p.shipmentId : 'EMAIL-' + id;
+    const base = ok ? hmToLoad(p, S.settings.plantAddr) : {loadNo: 'Email ' + new Date(item.receivedAt||now).toLocaleDateString(), pickup:{name:'Heidelberg Materials',addr:S.settings.plantAddr||'',time:''}, delivery:{name:'',addr:'',time:''}, ref:'', ferry:'', notes:"Couldn't read the PDF automatically — open it below and fill in the details."};
+    const created = await runTransaction(db, async tx => {
+      const ref = doc(db,'loads',loadId);
+      if((await tx.get(ref)).exists()) return false;
+      tx.set(ref, {...base, trailer:'', driverId:'', status:'Unassigned', source:'email', emailSubject:item.subject||'', createdAt:now, updatedAt:now,
+        history:[{s:'Unassigned', ts:now, by:'email', note: ok ? 'Imported from email' : 'Imported from email — PDF needs checking'}]});
+      tx.set(doc(collection(db,'files')), {loadId, name:item.name||'shipment.pdf', kind:'pdf', data:item.pdf, ts:now});
+      return true;
+    });
+    await updateDoc(doc(db,'inbox',id), {status: created ? (ok ? 'done' : 'error') : 'duplicate', loadId, pdf: deleteField(), processedAt: now});
+    if(created) toast(ok ? `📧 New load #${p.shipmentId} — ${p.customer}. Assign a driver.` : '📧 New email load — PDF needs checking');
+  }catch(e){ console.error(e); S.inboxBusy.delete(id); }
 }
 window.addEventListener('online',()=>ready&&($('#conn').className='dot on'));
 window.addEventListener('offline',()=>$('#conn').className='dot off');
@@ -268,11 +369,13 @@ function boardView(){
   const today = new Date(); today.setHours(0,0,0,0);
   const active = S.loads.filter(l=>l.status!=='Delivered');
   const delToday = S.loads.filter(l=>l.status==='Delivered' && (l.updatedAt||0)>=today.getTime());
-  let list = S.filter==='active' ? active : S.filter==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : S.filter==='all' ? S.loads : S.loads.filter(l=>l.driverId===S.filter && l.status!=='Delivered');
-  list = list.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  const chips = [['active','Active'],['delivered','Delivered'],['all','All'], ...S.drivers.map(d=>[d.id,d.name])]
+  const unassigned = S.loads.filter(l=>l.status==='Unassigned');
+  let list = S.filter==='active' ? active : S.filter==='unassigned' ? unassigned : S.filter==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : S.filter==='all' ? S.loads : S.loads.filter(l=>l.driverId===S.filter && l.status!=='Delivered');
+  list = list.slice().sort((a,b)=>((b.status==='Unassigned')-(a.status==='Unassigned')) || (b.updatedAt||0)-(a.updatedAt||0));
+  const chips = [['active','Active'],['unassigned',`Unassigned${unassigned.length?' ('+unassigned.length+')':''}`],['delivered','Delivered'],['all','All'], ...S.drivers.map(d=>[d.id,d.name])]
     .map(([k,t])=>`<button class="chip ${S.filter===k?'act':''}" data-filter="${esc(k)}">${esc(t)}</button>`).join('');
-  return `<div class="stats">
+  return `${unassigned.length?`<div class="card" data-filter="unassigned" style="border-color:var(--bad);margin-bottom:10px"><b style="color:var(--bad)">📧 ${unassigned.length} load${unassigned.length>1?'s':''} waiting for a driver</b><div class="small muted">Tap to see them, then open a load to assign it.</div></div>`:''}
+    <div class="stats">
     <div class="stat"><b>${active.length}</b><small>Active loads</small></div>
     <div class="stat"><b>${active.filter(l=>l.status==='On ferry').length}</b><small>On ferry</small></div>
     <div class="stat"><b>${delToday.length}</b><small>Delivered today</small></div></div>
@@ -282,12 +385,12 @@ function boardView(){
 function loadCard(l){
   return `<div class="card" data-load="${l.id}">
     <div class="h"><span class="no">#${esc(l.loadNo)}</span>${pill(l.status)}</div>
-    <div class="small">👤 ${esc(driverName(l.driverId))}${l.trailer?` · Trailer ${esc(l.trailer)}`:''}</div>
+    <div class="small">👤 ${esc(driverName(l.driverId))}${l.trailer?` · Trailer ${esc(l.trailer)}`:''}${needsFerry(l)?' · ⛴️ Ferry':''}</div>
     <div class="route small">
       <i style="background:var(--blue)"></i><div>${esc(l.pickup?.name||l.pickup?.addr||'—')} <span class="muted">${fmtT(l.pickup?.time)}</span></div>
       <i style="background:var(--ok)"></i><div>${esc(l.delivery?.name||l.delivery?.addr||'—')} <span class="muted">${fmtT(l.delivery?.time)}</span></div>
     </div>
-    <div class="muted small">Updated ${ago(l.updatedAt)}${l.lastLoc?' · 📍':''}</div></div>`;
+    <div class="muted small">${l.source==='email'?'📧 ':''}Updated ${ago(l.updatedAt)}${l.lastLoc?' · 📍':''}</div></div>`;
 }
 $('#main').addEventListener('click', e => {
   const f = e.target.closest('[data-filter]'); if(f){ S.filter=f.dataset.filter; render(); return; }
@@ -304,20 +407,27 @@ function showLoad(id, refresh){
   if(!refresh || S.openLoad!==id){
     if(S.podUnsub) S.podUnsub();
     S.pods=[]; S.openLoad=id;
-    S.podUnsub = onSnapshot(query(collection(db,'pods'), where('loadId','==',id)), s => { S.pods = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts); if(S.openLoad===id) showLoad(id,true); });
+    S.files=[];
+    const u1 = onSnapshot(query(collection(db,'pods'), where('loadId','==',id)), s => { S.pods = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts); if(S.openLoad===id) showLoad(id,true); });
+    const u2 = onSnapshot(query(collection(db,'files'), where('loadId','==',id)), s => { S.files.forEach(f=>f.url&&URL.revokeObjectURL(f.url)); S.files = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts).map(f=>({...f, url:pdfUrl(f.data)})); if(S.openLoad===id) showLoad(id,true); });
+    S.podUnsub = () => { u1(); u2(); };
   }
+  const un = l.status==='Unassigned';
+  const assignBox = `<div class="sec" ${un?'style="border:1px solid var(--bad);border-radius:12px;padding:10px"':''}><h3>${un?'⚠️ Assign a driver':'Driver'}</h3><div class="row"><select id="assignDrv" style="flex:1">${un?'<option value="">— choose driver —</option>':''}${S.drivers.map(d=>`<option value="${d.id}" ${l.driverId===d.id?'selected':''}>${esc(d.name)}${d.truck?' · Truck '+esc(d.truck):''}</option>`).join('')}</select><button class="btn ${un?'pri':''}" data-act="assign" data-id="${l.id}">${un?'Send to driver':'Reassign'}</button></div></div>`;
+  const filesBox = S.files.length ? `<div class="sec"><h3>Shipment documents</h3>${S.files.map(f=>`<a class="btn sm" href="${f.url}" target="_blank" download="${esc(f.name)}" style="display:inline-block;margin:0 6px 6px 0;text-decoration:none">📄 ${esc(f.name)}</a>`).join('')}</div>` : '';
   const hist = (l.history||[]).slice().reverse().map(h=>`<div><b>${esc(h.s)}</b> <span class="muted small">${fmt(h.ts)} · ${h.by==='driver'?'driver':'dispatch'}</span>${h.lat?` · <a href="${pinLink(h.lat,h.lng)}" target="_blank">📍 map</a>`:''}${h.note?`<div class="small muted">${esc(h.note)}</div>`:''}</div>`).join('');
   const photos = S.pods.filter(p=>p.kind!=='sig'), sigs = S.pods.filter(p=>p.kind==='sig');
   openSheet(`<h2>Load #${esc(l.loadNo)} <button class="x" data-act="close">×</button></h2>
-    <div class="row">${pill(l.status)} <span class="muted small">👤 ${esc(driverName(l.driverId))}</span></div>
+    <div class="row">${pill(l.status)} <span class="muted small">👤 ${esc(driverName(l.driverId))}${l.source==='email'?' · 📧 from email':''}</span></div>
+    ${assignBox}${filesBox}
     <div class="sec"><h3>Pickup</h3><div><b>${esc(l.pickup?.name)}</b></div>${l.pickup?.addr?`<a href="${mapsLink(l.pickup.addr)}" target="_blank">${esc(l.pickup.addr)}</a>`:''}<div class="muted small">${fmtT(l.pickup?.time)}</div></div>
     <div class="sec"><h3>Delivery</h3><div><b>${esc(l.delivery?.name)}</b></div>${l.delivery?.addr?`<a href="${mapsLink(l.delivery.addr)}" target="_blank">${esc(l.delivery.addr)}</a>`:''}<div class="muted small">${fmtT(l.delivery?.time)}</div></div>
-    ${(l.trailer||l.ferry||l.ref)?`<div class="sec"><h3>Details</h3>${l.trailer?`<div>Trailer: <b>${esc(l.trailer)}</b></div>`:''}${l.ref?`<div>PO / Ref: <b>${esc(l.ref)}</b></div>`:''}${l.ferry?`<div>Ferry: <b>${esc(l.ferry)}</b></div>`:''}</div>`:''}
+    ${(l.trailer||needsFerry(l)||l.ref)?`<div class="sec"><h3>Details</h3>${l.trailer?`<div>Trailer: <b>${esc(l.trailer)}</b></div>`:''}${l.ref?`<div>PO / Ref: <b>${esc(l.ref)}</b></div>`:''}${needsFerry(l)?`<div>⛴️ Ferry: <b>${esc(l.ferry||'Yes')}</b></div>`:''}</div>`:''}
     ${l.notes?`<div class="sec"><h3>Notes</h3><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
     ${l.lastLoc?`<div class="sec"><h3>Last location</h3><a href="${pinLink(l.lastLoc.lat,l.lastLoc.lng)}" target="_blank">📍 Open in Maps</a> <span class="muted small">${ago(l.lastLoc.ts)}</span></div>`:''}
     <div class="sec"><h3>Proof of delivery / documents (${photos.length+sigs.length})</h3>
       ${photos.length||sigs.length?`<div class="pods">${photos.map(p=>`<img src="${p.img}" alt="doc">`).join('')}${sigs.map(p=>`<img src="${p.img}" alt="signature" title="${esc(p.signer||'')}">`).join('')}</div>${sigs.map(p=>`<div class="small muted">Signed by ${esc(p.signer||'—')} · ${fmt(p.ts)}</div>`).join('')}`:'<div class="muted small">None yet.</div>'}</div>
-    <div class="sec"><h3>Set status</h3><div class="row"><select id="setStatus" style="flex:1">${STATUSES.map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn" data-act="setStatus" data-id="${l.id}">Update</button></div></div>
+    <div class="sec"><h3>Set status</h3><div class="row"><select id="setStatus" style="flex:1">${STATUSES.filter(s=>s!=='On ferry'||needsFerry(l)||l.status==='On ferry').map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn" data-act="setStatus" data-id="${l.id}">Update</button></div></div>
     <div class="sec"><h3>History</h3><div class="tl">${hist||'<div class="muted">—</div>'}</div></div>
     <div class="row" style="margin-top:16px"><button class="btn" data-act="edit" data-id="${l.id}">Edit</button><button class="btn" data-act="msgDriver" data-id="${l.driverId}">Message driver</button><span style="flex:1"></span><button class="btn bad" data-act="delLoad" data-id="${l.id}">Delete</button></div>`);
 }
@@ -326,10 +436,14 @@ function loadForm(id){
   const l = id ? S.loads.find(x=>x.id===id) : null;
   if(!S.drivers.length){ toast('Add a driver first (Drivers tab).'); S.tab='drivers'; render(); return; }
   const nextNo = String(1000 + S.loads.length + 1);
+  let attach = null; // {name, b64}
   openSheet(`<h2>${l?'Edit load':'New load'} <button class="x" data-act="close">×</button></h2>
   <form id="lf">
+    <input type="file" id="pdfIn" accept="application/pdf,.pdf" style="display:none">
+    <button type="button" class="btn" id="pdfBtn" style="width:100%;margin-bottom:4px">📄 ${l?'Attach a PDF':'Attach Heidelberg PDF (fills the form)'}</button>
+    <div class="small muted" id="pdfInfo"></div>
     <div class="two"><div><label>Load #</label><input name="loadNo" required value="${esc(l?.loadNo||nextNo)}"></div>
-    <div><label>Driver</label><select name="driverId">${S.drivers.map(d=>`<option value="${d.id}" ${l?.driverId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div></div>
+    <div><label>Driver</label><select name="driverId"><option value="" ${l&&!l.driverId?'selected':''}>— Unassigned —</option>${S.drivers.map(d=>`<option value="${d.id}" ${l?.driverId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div></div>
     <fieldset><legend>Pickup</legend>
       <label>Shipper / name</label><input name="pName" value="${esc(l?.pickup?.name)}">
       <label>Address</label><input name="pAddr" value="${esc(l?.pickup?.addr)}">
@@ -339,23 +453,65 @@ function loadForm(id){
       <label>Address</label><input name="dAddr" value="${esc(l?.delivery?.addr)}">
       <label>Appointment</label><input type="datetime-local" name="dTime" value="${esc(l?.delivery?.time)}"></fieldset>
     <div class="two"><div><label>Trailer #</label><input name="trailer" value="${esc(l?.trailer)}"></div><div><label>PO / Ref #</label><input name="ref" value="${esc(l?.ref)}"></div></div>
-    <label>Ferry booking</label><input name="ferry" placeholder="e.g. TSA→DUK 10:15, conf #" value="${esc(l?.ferry)}">
+    <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);margin-top:14px;cursor:pointer"><input type="checkbox" name="viaFerry" id="viaFerry" style="width:20px;height:20px" ${l&&needsFerry(l)?'checked':''}> ⛴️ This load takes the ferry</label>
+    <div id="ferryBox" style="display:${l&&needsFerry(l)?'block':'none'}"><label>Ferry booking (optional)</label><input name="ferry" placeholder="e.g. TSA→DUK 10:15, conf #" value="${esc(l?.ferry)}"></div>
     <label>Notes for driver</label><textarea name="notes">${esc(l?.notes)}</textarea>
     <button class="btn pri" style="width:100%;margin-top:14px">${l?'Save changes':'Dispatch load'}</button>
   </form>`);
-  $('#lf').onsubmit = async e => {
+  const fm = $('#lf');
+  const syncFerry = () => { $('#ferryBox').style.display = fm.elements.viaFerry.checked ? 'block' : 'none'; };
+  fm.elements.viaFerry.onchange = syncFerry;
+  $('#pdfBtn').onclick = () => $('#pdfIn').click();
+  $('#pdfIn').onchange = async e => {
+    const file = e.target.files[0]; if(!file) return;
+    if(file.size > 700000){ toast('PDF is too big (max 700 KB)'); return; }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    attach = {name:file.name, b64:bytesToB64(bytes)};
+    $('#pdfInfo').textContent = '📎 ' + file.name + ' — reading…';
+    try{
+      const p = await parseHeidelberg(bytes);
+      if(!p.ok) throw new Error('not a Heidelberg shipment');
+      if(!l){
+        const v = hmToLoad(p, S.settings.plantAddr);
+        const set = (n,val) => { if(val!=null && fm.elements[n]) fm.elements[n].value = val; };
+        set('loadNo', v.loadNo); set('pName', v.pickup.name); set('pAddr', v.pickup.addr); set('pTime', v.pickup.time);
+        set('dName', v.delivery.name); set('dAddr', v.delivery.addr); set('dTime', v.delivery.time);
+        set('ref', v.ref); set('ferry', v.ferry); set('notes', v.notes);
+        fm.elements.viaFerry.checked = v.viaFerry; syncFerry();
+        attach.shipmentId = v.shipmentId;
+        $('#pdfInfo').textContent = '📎 ' + file.name + ' — form filled. Check it, pick a driver, then dispatch.';
+      } else $('#pdfInfo').textContent = '📎 ' + file.name + ' — will be attached when you save.';
+    }catch(err){ console.error(err); $('#pdfInfo').textContent = '📎 ' + file.name + ' — attached, but couldn\'t read it. Fill the form by hand.'; }
+  };
+  fm.onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     const now = Date.now();
-    const data = { loadNo:f.loadNo.trim(), driverId:f.driverId, trailer:f.trailer.trim(), ref:f.ref.trim(), ferry:f.ferry.trim(), notes:f.notes.trim(),
+    const data = { loadNo:f.loadNo.trim(), driverId:f.driverId, trailer:f.trailer.trim(), ref:f.ref.trim(), viaFerry:!!f.viaFerry, ferry:f.viaFerry?f.ferry.trim():'', notes:f.notes.trim(),
       pickup:{name:f.pName.trim(),addr:f.pAddr.trim(),time:f.pTime}, delivery:{name:f.dName.trim(),addr:f.dAddr.trim(),time:f.dTime}, updatedAt:now };
     try{
+      let loadId;
       if(l){
-        if(l.driverId!==data.driverId) data.history = arrayUnion({s:l.status,ts:now,by:'dispatch',note:'Reassigned to '+driverName(data.driverId)});
+        loadId = l.id;
+        if(l.driverId!==data.driverId){
+          if(l.status==='Unassigned' && data.driverId) data.status = 'Assigned';
+          if(!data.driverId) data.status = 'Unassigned';
+          data.history = arrayUnion({s:data.status||l.status,ts:now,by:'dispatch',note: data.driverId ? 'Sent to '+driverName(data.driverId) : 'Unassigned'});
+        }
         await updateDoc(doc(db,'loads',l.id), data); toast('Load updated');
       } else {
-        Object.assign(data,{status:'Assigned',createdAt:now,history:[{s:'Assigned',ts:now,by:'dispatch',note:'Sent to '+driverName(data.driverId)}]});
-        addDoc(collection(db,'loads'), data); toast('Load #'+data.loadNo+' sent to '+driverName(data.driverId));
+        const st = data.driverId ? 'Assigned' : 'Unassigned';
+        Object.assign(data,{status:st,source:attach?'pdf':'manual',createdAt:now,history:[{s:st,ts:now,by:'dispatch',note:data.driverId?'Sent to '+driverName(data.driverId):'Created — no driver yet'}]});
+        if(attach?.shipmentId) data.shipmentId = attach.shipmentId;
+        const ref = attach?.shipmentId ? doc(db,'loads','HM-'+attach.shipmentId) : doc(collection(db,'loads'));
+        if(attach?.shipmentId && S.loads.some(x=>x.id===ref.id)){ toast('Shipment '+attach.shipmentId+' is already on the board'); return; }
+        loadId = ref.id;
+        const b = writeBatch(db); b.set(ref, data);
+        if(attach) b.set(doc(collection(db,'files')), {loadId, name:attach.name, kind:'pdf', data:attach.b64, ts:now});
+        b.commit().catch(err=>toast('Save failed: '+(err.code||err.message)));
+        toast(data.driverId ? 'Load #'+data.loadNo+' sent to '+driverName(data.driverId) : 'Load #'+data.loadNo+' saved as Unassigned');
+        attach = null;
       }
+      if(l && attach) await addDoc(collection(db,'files'), {loadId, name:attach.name, kind:'pdf', data:attach.b64, ts:now});
       closeSheet();
     }catch(err){ toast('Save failed: '+(err.code||err.message)); }
   };
@@ -421,6 +577,12 @@ $('#main').addEventListener('submit', e => {
 function settingsView(){
   const cfg = LS.get('fb_cfg', DEFAULT_CFG);
   return `${S.connErr?`<div class="card" style="border-color:var(--bad);cursor:default"><b style="color:var(--bad)">Couldn't connect:</b> ${esc(S.connErr)}<div class="small muted">If it says <i>admin-restricted-operation</i> or <i>operation-not-allowed</i>, turn on Anonymous sign-in (step 4 below).</div></div>`:''}
+  <div class="sec"><h3>Heidelberg pickup</h3>
+    <label>Delta plant address (filled into every email load)</label><input id="plantAddr" placeholder="Street, Delta, BC" value="${esc(S.settings.plantAddr||'')}">
+    <button class="btn" style="margin-top:8px" data-act="savePlant">Save</button></div>
+  <div class="sec"><h3>Email import</h3>
+    <div class="small">${S.settings.lastGmailCheck?`Gmail last checked ${ago(S.settings.lastGmailCheck)}${S.settings.lastGmailFound?` · last email found ${ago(S.settings.lastGmailFound)}`:''}`:'<span class="muted">Not connected yet — the Gmail script hasn\'t run.</span>'}</div>
+    <div class="small muted" style="margin-top:6px">Heidelberg "Shipment Notification" emails become <b>Unassigned</b> loads with the PDF attached. They're added the next time this dispatch screen is open.</div></div>
   <div class="sec"><h3>Firebase connection ${cfg?(ready?'· <span style="color:var(--ok)">connected</span>':''):''}</h3>
     <label>Paste your firebaseConfig</label><textarea id="cfgIn" style="min-height:140px" placeholder='const firebaseConfig = { apiKey: "...", ... };'>${cfg?esc(JSON.stringify(cfg,null,2)):''}</textarea>
     <button class="btn pri" style="margin-top:8px" data-act="saveCfg">Save & connect</button></div>
@@ -452,6 +614,14 @@ const actions = {
   openChat: id => { S.chatDriver=id; render(); },
   backChat: () => { S.chatDriver=null; render(); },
   msgDriver: id => { closeSheet(); S.tab='chat'; S.chatDriver=id; render(); },
+  async assign(id){
+    const drv = $('#assignDrv').value; const l = S.loads.find(x=>x.id===id);
+    if(!drv){ toast('Choose a driver first'); return; }
+    if(drv===l.driverId && l.status!=='Unassigned'){ toast('Already with '+driverName(drv)); return; }
+    const now = Date.now(), status = l.status==='Unassigned' ? 'Assigned' : l.status;
+    await updateDoc(doc(db,'loads',id), {driverId:drv, status, updatedAt:now, history:arrayUnion({s:status, ts:now, by:'dispatch', note:(l.driverId?'Reassigned to ':'Sent to ')+driverName(drv)})});
+    toast(`Load #${l.loadNo} sent to ${driverName(drv)}`);
+  },
   async setStatus(id){
     const s = $('#setStatus').value, now = Date.now();
     await updateDoc(doc(db,'loads',id), {status:s, updatedAt:now, history:arrayUnion({s,ts:now,by:'dispatch'})}); toast('Status set to '+s);
@@ -459,7 +629,8 @@ const actions = {
   async delLoad(id){
     if(!confirm('Delete this load and its photos?')) return;
     const pods = await getDocs(query(collection(db,'pods'), where('loadId','==',id)));
-    const b = writeBatch(db); pods.forEach(p=>b.delete(p.ref)); b.delete(doc(db,'loads',id)); await b.commit(); closeSheet(); toast('Load deleted');
+    const files = await getDocs(query(collection(db,'files'), where('loadId','==',id)));
+    const b = writeBatch(db); pods.forEach(p=>b.delete(p.ref)); files.forEach(p=>b.delete(p.ref)); b.delete(doc(db,'loads',id)); await b.commit(); closeSheet(); toast('Load deleted');
   },
   async delDriver(id){
     if(S.loads.some(l=>l.driverId===id && l.status!=='Delivered')){ alert('This driver still has active loads. Reassign or deliver them first.'); return; }
@@ -471,6 +642,11 @@ const actions = {
     const text = `Hi ${d.name}, open this to set up the dispatch app: ${url}\nYour PIN: ${d.pin}`;
     if(navigator.share){ try{ await navigator.share({title:'Driver app', text}); return; }catch{} }
     try{ await navigator.clipboard.writeText(text); toast('Setup link + PIN copied — paste it in a text to '+d.name); }catch{ prompt('Copy this and send to the driver:', text); }
+  },
+  async savePlant(){
+    const v = $('#plantAddr').value.trim();
+    await setDoc(doc(db,'settings','main'), {plantAddr:v}, {merge:true});
+    toast('Pickup address saved');
   },
   saveCfg(){
     const cfg = parseConfig($('#cfgIn').value);
@@ -487,7 +663,7 @@ render(); connect();
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-const SC = {'Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
+const SC = {'Unassigned':'#f85149','Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
 const NEXT = {'Assigned':['Accepted'],'Accepted':['At pickup'],'At pickup':['Loaded'],'Loaded':['On ferry','At delivery'],'On ferry':['At delivery'],'At delivery':['Delivered']};
 const LABEL = {'Accepted':'✅ Accept load','At pickup':'📍 Arrived at pickup','Loaded':'📦 Loaded — departing','On ferry':'⛴️ On the ferry','At delivery':'📍 Arrived at delivery','Delivered':'✍️ Complete delivery (POD)'};
 const pill = s => `<span class="pill" style="background:${SC[s]||'#555'}22;color:${SC[s]||'#aaa'};border:1px solid ${SC[s]||'#555'}66">${esc(s)}</span>`;
@@ -602,14 +778,25 @@ function loadsList(){
 function loadDetail(){
   const l = S.loads.find(x=>x.id===S.open); if(!l){ S.open=null; return loadsList(); }
   if(!S.seen.has(l.id)){ S.seen.add(l.id); LS.set('seen_loads',[...S.seen].slice(-200)); }
-  const nx = NEXT[l.status] || [];
+  if(S.filesFor !== l.id){
+    if(S.filesUnsub) S.filesUnsub();
+    (S.dfiles||[]).forEach(f=>URL.revokeObjectURL(f.url)); S.dfiles = []; S.filesFor = l.id;
+    S.filesUnsub = onSnapshot(query(collection(db,'files'), where('loadId','==',l.id)), s => {
+      (S.dfiles||[]).forEach(f=>URL.revokeObjectURL(f.url));
+      S.dfiles = s.docs.map(d=>d.data()).sort((a,b)=>a.ts-b.ts).map(f=>({name:f.name, url:pdfUrl(f.data)}));
+      if(S.open===l.id && S.tab==='loads') render();
+    });
+  }
+  const docsBox = (S.dfiles||[]).length ? `<div class="sec"><div class="lbl">Shipment documents</div>${S.dfiles.map(f=>`<a class="btn sm" href="${f.url}" target="_blank" style="margin:6px 6px 0 0">📄 Open ${esc(f.name)}</a>`).join('')}</div>` : '';
+  const nx = (NEXT[l.status] || []).filter(s => s!=='On ferry' || needsFerry(l));
   const place = (t,p) => `<div class="sec"><div class="lbl">${t}</div><b>${esc(p?.name)}</b><div>${esc(p?.addr)}</div><div class="muted small">${fmtT(p?.time)}</div>
     ${p?.addr?`<div class="navbtn"><a class="btn sm" href="${mapsNav(p.addr)}" target="_blank">🧭 Navigate</a></div>`:''}</div>`;
   return `<button class="back" data-act="back">‹ All loads</button>
   <div class="card"><div class="h"><b style="font-size:20px">#${esc(l.loadNo)}</b>${pill(l.status)}</div>
     ${place('Pickup', l.pickup)}${place('Delivery', l.delivery)}
-    ${(l.trailer||l.ref||l.ferry)?`<div class="sec">${l.trailer?`<div><span class="lbl">Trailer</span> <b>${esc(l.trailer)}</b></div>`:''}${l.ref?`<div><span class="lbl">PO / Ref</span> <b>${esc(l.ref)}</b></div>`:''}${l.ferry?`<div><span class="lbl">Ferry</span> <b>${esc(l.ferry)}</b></div>`:''}</div>`:''}
+    ${(l.trailer||l.ref||needsFerry(l))?`<div class="sec">${l.trailer?`<div><span class="lbl">Trailer</span> <b>${esc(l.trailer)}</b></div>`:''}${l.ref?`<div><span class="lbl">PO / Ref</span> <b>${esc(l.ref)}</b></div>`:''}${needsFerry(l)?`<div><span class="lbl">Ferry</span> <b>⛴️ ${esc(l.ferry||'Yes')}</b></div>`:''}</div>`:''}
     ${l.notes?`<div class="sec"><div class="lbl">Notes from dispatch</div><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
+    ${docsBox}
   </div>
   ${nx.map((s,i)=>`<button class="btn big ${i===0?'pri':''}" data-act="status" data-s="${s}">${LABEL[s]||s}</button>`).join('')}
   <button class="btn big" data-act="docs">📷 Add BOL / document photo</button>
@@ -619,7 +806,7 @@ function loadDetail(){
 function getLoc(){
   return new Promise(res => {
     if(!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(5), lng:+p.coords.longitude.toFixed(5)}), ()=>res(null), {enableHighAccuracy:true, timeout:7000, maximumAge:60000});
+    navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(5), lng:+p.coords.longitude.toFixed(5)}), ()=>res(null), {enableHighAccuracy:true, timeout:4000, maximumAge:120000});
   });
 }
 async function setStatus(l, s, extra={}){
