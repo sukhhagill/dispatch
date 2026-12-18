@@ -4,14 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dispatch</title>
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#1f5130">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style id="css-dispatch">
-:root{--bg:#0e1116;--panel:#161b22;--panel2:#1f2630;--line:#2a323d;--text:#e6edf3;--muted:#8b98a5;--accent:#f5a524;--ink:#1a1200;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--blue:#58a6ff;--purple:#bc8cff;--r:12px}
+:root{--bg:#eef5ec;--panel:#ffffff;--panel2:#e3efe0;--line:#c9dcc4;--text:#1d3a24;--muted:#5f7a63;--accent:#2e7d32;--ink:#ffffff;--ok:#2e7d32;--warn:#b7791f;--bad:#c0392b;--blue:#2e7d32;--purple:#6a8f2c;--head:#1f5130;--headtext:#f1f8ef;--r:12px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:var(--head);border-bottom:1px solid var(--head)}
+header h1,header nav button.act{color:var(--headtext)!important}
+header nav button{color:#a9c7ab!important}
+header nav button.act{border-color:#9ccc65!important}
+.top h1 span{color:#9ccc65!important}
+header .dot.on{background:#b9f6a0;box-shadow:0 0 0 3px rgba(185,246,160,.25)}
 .top{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;max-width:1100px;margin:0 auto}
 .top h1{font-size:19px;margin:0;flex:1;letter-spacing:.2px}
 .top h1 span{color:var(--accent)}
@@ -42,13 +47,13 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px 90px}
 .btn.pri{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}
 .btn.bad{color:var(--bad)}
 .btn.sm{padding:6px 10px;font-size:13px}
-.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;border-radius:30px;padding:14px 20px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;border-radius:30px;padding:14px 20px;box-shadow:0 6px 20px rgba(20,60,30,.18)}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 .list .item{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:8px}
 .list .item .grow{flex:1;min-width:0}
 .ava{width:38px;height:38px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:700;color:var(--accent);flex:none}
 /* sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.scrim{position:fixed;inset:0;background:rgba(20,50,28,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
 .scrim.show{display:flex}
 .sheet{background:var(--panel);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:16px}}
@@ -73,7 +78,7 @@ legend{color:var(--accent);font-weight:600;padding:0 6px;font-size:13px}
 .m.me{align-self:flex-end;background:var(--accent);color:var(--ink)}
 .m small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .send{display:flex;gap:8px;padding-top:8px}
-.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:92vw}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;z-index:40;box-shadow:0 6px 20px rgba(20,60,30,.18);max-width:92vw}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:grid;place-items:center}
 .lb img{max-width:96vw;max-height:90vh;background:#fff}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
@@ -88,25 +93,64 @@ main.wide{max-width:none}
 table.ds{border-collapse:collapse;min-width:1180px;width:100%;font-size:14px}
 table.ds th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
 table.ds td{border-bottom:1px solid var(--line);padding:4px;vertical-align:middle}
-table.ds tr.sent td{background:rgba(63,185,80,.05)}
+table.ds tr.sent td{background:#f2f9f0}
 table.ds td.num{color:var(--muted);font-size:12px;text-align:center;width:54px;position:sticky;left:0;background:var(--panel)}
 table.ds input,table.ds select,table.ds textarea{padding:7px 8px;border-radius:8px;font-size:14px;background:var(--bg)}
 table.ds textarea{min-height:36px;height:36px;resize:vertical}
-table.ds .w-truck{width:150px}.w-qty{width:70px}.w-pin{width:100px}.w-trl{width:95px}
+table.ds.hr{min-width:1100px}
+.okmark{color:var(--ok);font-weight:600;white-space:nowrap}
+input.hrprice{width:100px;padding:6px 8px;border-radius:8px;text-align:right}
+.waitmark{color:#b26a00;white-space:nowrap}
+.warnmark{color:var(--bad);font-weight:600;white-space:normal;display:inline-block;max-width:340px}
+table.ds.hr td{padding:9px 8px;white-space:nowrap}
+
+.ritem{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px;cursor:pointer;color:var(--text)}
+.ritem .rbox{width:22px;height:22px;border:2px solid var(--accent);border-radius:6px;display:grid;place-items:center;flex:none;font-weight:800;color:#fff}
+.ritem.done .rbox{background:var(--accent)}
+.ritem.done .rtxt{text-decoration:line-through;color:var(--muted)}
+.ritem .rnum{font-weight:700;color:var(--muted)}
+table.ds .w-truck{width:150px}
+table.ds .w-trk{width:96px}table.ds select.w-trl{width:190px}
+.whochip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#f1f8ef;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+.whochip span{opacity:.7}
+.tdlg{position:fixed;inset:0;background:rgba(20,50,28,.45);z-index:60;display:grid;place-items:center;padding:16px}
+.tdlg-box{background:var(--panel);border-radius:16px;padding:18px;width:100%;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.25)}table.ds .w-drv{width:150px}
+table.ds{min-width:1260px}
+.dedtbl .w-qty{width:90px}.dedtbl .w-pin{width:120px}.w-qty{width:70px}.w-pin{width:100px}.w-trl{width:95px}
 .sendbtn{background:var(--accent);color:var(--ink);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .iconbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 6px}
 .addrow{display:block;width:100%;background:none;border:0;border-top:1px dashed var(--line);color:var(--accent);padding:12px;font-weight:700;cursor:pointer;text-align:left}
 ol li{margin-bottom:6px}
 a{color:var(--blue)}
 </style>
+<style id="css-stmt">
+.stmt{background:#fff;color:#111;font:13px/1.35 Arial,Helvetica,sans-serif;padding:22px;border:1px solid #ccc;border-radius:6px;max-width:900px;margin:0 auto}
+.stmt .sh{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}
+.stmt .co{white-space:pre-line;font-size:12px}.stmt .co b{font-size:15px}
+.stmt h1{font-size:17px;margin:0 0 4px;color:#111}.stmt .meta{text-align:right;font-size:12px}
+.stmt .who{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-bottom:14px;font-size:12px}
+.stmt h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 6px;color:#111;border-bottom:1px solid #999;padding-bottom:3px}
+.stmt table{width:100%;border-collapse:collapse;font-size:12px}
+.stmt th{text-align:left;border-bottom:1px solid #111;padding:4px 5px;font-size:11px;text-transform:uppercase}
+.stmt td{padding:3px 5px;border-bottom:1px solid #eee;vertical-align:top}
+.stmt .r{text-align:right;white-space:nowrap}
+.stmt tr.sub td{border-bottom:1px solid #999;font-weight:700;background:#f4f4f4}
+.stmt tr.tot td{border-top:2px solid #111;font-weight:700;font-size:13px}
+.stmt .sum{margin:16px 0 0 auto;width:300px;font-size:14px}
+.stmt .sum div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ddd}
+.stmt .sum .net{font-size:17px;font-weight:800;border-top:2px solid #111;border-bottom:3px double #111}
+.stmt .foot{margin-top:14px;font-size:11px;color:#555}
+@media (max-width:700px){.stmt{min-width:660px;padding:16px}}
+@media print{body{background:#fff!important}.stmt{border:0;padding:0;max-width:none;min-width:0}}
+</style>
 <style id="css-driver">
-:root{--bg:#0e1116;--panel:#161b22;--panel2:#1f2630;--line:#2a323d;--text:#e6edf3;--muted:#8b98a5;--accent:#f5a524;--ink:#1a1200;--ok:#3fb950;--bad:#f85149;--blue:#58a6ff;--r:14px}
+:root{--bg:#eef5ec;--panel:#ffffff;--panel2:#e3efe0;--line:#c9dcc4;--text:#1d3a24;--muted:#5f7a63;--accent:#2e7d32;--ink:#ffffff;--ok:#2e7d32;--warn:#b7791f;--bad:#c0392b;--blue:#2e7d32;--purple:#6a8f2c;--head:#1f5130;--headtext:#f1f8ef;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header{position:sticky;top:0;z-index:5;background:var(--head);color:var(--headtext);border-bottom:1px solid var(--head);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
 header h1{font-size:18px;margin:0;flex:1}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}.dot.off{background:var(--bad)}
+.dot{width:9px;height:9px;border-radius:50%;background:#b9f6a0;box-shadow:0 0 0 3px rgba(185,246,160,.25)}.dot.off{background:#ff8a80}
 main{padding:14px 16px calc(90px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
 .tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
 .tabs button{flex:1;background:none;border:0;padding:12px 0 10px;color:var(--muted);font-size:13px}
@@ -138,18 +182,45 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .thumbs div{position:relative}
 .thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}
 .thumbs button{position:absolute;top:4px;right:4px;background:#000a;border:0;color:#fff;border-radius:50%;width:24px;height:24px}
-canvas.sig{width:100%;height:180px;background:#fff;border-radius:12px;touch-action:none;display:block}
+canvas.sig{width:100%;height:180px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none;display:block}
 .chat{display:flex;flex-direction:column;height:calc(100vh - 170px)}
 .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
 .m{max-width:82%;padding:9px 13px;border-radius:16px;background:var(--panel2)}
 .m.me{align-self:flex-end;background:var(--accent);color:var(--ink)}
 .m small{display:block;font-size:11px;opacity:.7;margin-top:2px}
 .send{display:flex;gap:8px;padding-top:8px}
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:12px;padding:12px 16px;z-index:40;box-shadow:0 6px 20px rgba(20,60,30,.18);max-width:92vw;text-align:center}
 .back{background:none;border:0;color:var(--accent);padding:0;font-size:16px;margin-bottom:10px;cursor:pointer}
 a{color:var(--blue)}
 .navbtn{display:flex;gap:8px;margin-top:8px}
 .navbtn a{flex:1}
+.nophoto{margin-top:12px;border:1px dashed var(--bad);border-radius:12px;padding:12px;background:#fff6f4}
+.nophoto b{display:block;color:var(--bad);margin-bottom:8px}
+.nophoto select,.nophoto textarea{margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segd{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.segd button{flex:1;background:var(--panel);border:0;padding:12px 4px;font-size:15px;color:var(--muted);cursor:pointer}
+.segd button+button{border-left:1px solid var(--line)}
+.segd button.act{background:var(--accent);color:var(--ink);font-weight:700}
+.repitem{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.repitem span{font-weight:700;color:var(--muted);width:22px}
+.iconx{background:none;border:0;font-size:22px;color:var(--muted);padding:0 6px;cursor:pointer}
+.dhead{display:flex;align-items:center;gap:8px;margin:20px 0 8px}
+.dhead h2{margin:0;flex:1}
+.dhead select{width:auto;padding:8px 10px}
+.dtotals{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+.dtotals div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.dtotals b{display:block;font-size:18px}
+.dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.dsheet{border-collapse:collapse;min-width:820px;width:100%;font-size:13px}
+table.dsheet th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:8px;white-space:nowrap}
+table.dsheet td{border-top:1px solid var(--line);padding:9px 8px;vertical-align:top}
+table.dsheet tr{cursor:pointer}
+table.dsheet tr:active td{background:var(--panel2)}
+table.dsheet td.d{white-space:nowrap;font-weight:600;position:sticky;left:0;background:var(--panel)}
+table.dsheet input.pay{width:90px;padding:6px 8px;border-radius:8px;font-size:14px;text-align:right}
+table.dsheet td.paytd{white-space:nowrap}
+table.dsheet tr.day td{background:var(--panel2);font-weight:700;color:var(--text);cursor:default;position:static}
 </style>
 </head>
 <body>
@@ -174,6 +245,7 @@ a{color:var(--blue)}
 <div class="tabs" id="tabs" style="display:none">
   <button data-t="loads" class="act"><b>📦</b>Loads</button>
   <button data-t="chat"><b>💬</b>Dispatch<span id="unread"></span></button>
+  <button data-t="repairs"><b>🔧</b>Repairs</button>
   <button data-t="me"><b>👤</b>Me</button>
 </div>
 
@@ -181,7 +253,7 @@ a{color:var(--blue)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, arrayUnion, getDocs, writeBatch, runTransaction, deleteField, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, arrayUnion, getDocs, writeBatch, runTransaction, deleteField, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ---------- shared: files (PDFs) + Heidelberg PDF reader ----------
 const PDFJS_VER = '4.10.38';
@@ -254,7 +326,7 @@ function hmToLoad(p, plantAddr){
     ref: p.po || '',
     material: p.material || '',
     qty: p.qty ? String(parseFloat(p.qty.replace(/,/g,''))) : '',
-    trailer: 'B-train',
+    trailer: '',
     viaFerry: /ferry/i.test(p.special),
     ferry: '',
     notes: [p.special, p.contact ? 'Heidelberg contact: ' + p.contact : ''].filter(Boolean).join('\n'),
@@ -271,20 +343,99 @@ const DEFAULT_CFG = {
   appId: "1:157941833241:web:af4f9a42caf4cf930fd488"
 };
 // One file, two apps: add ?driver to the link for the driver app
-const MODE = new URLSearchParams(location.search).has('driver') ? 'driver' : 'dispatch';
-const DRIVER_URL = location.origin + location.pathname + '?driver';
+const QS = new URLSearchParams(location.search);
+const MODE = QS.has('driver') ? 'driver' : 'dispatch';
+// Office roles share the dispatch screen: ?hr = HR (view + export), ?shop = Shop (maintenance)
+const ROLE = MODE==='driver' ? 'driver' : QS.has('hr') ? 'hr' : QS.has('shop') ? 'shop' : 'dispatch';
+const BASE_URL = location.origin + location.pathname;
+const DRIVER_URL = BASE_URL + '?driver';
 document.getElementById(MODE==='driver' ? 'css-dispatch' : 'css-driver').remove();
 document.body.prepend(document.getElementById('tpl-'+MODE).content.cloneNode(true));
-document.title = MODE==='driver' ? 'Driver App' : 'Dispatch Board';
+document.title = {driver:'Driver App', hr:'HR — Office', shop:'Shop — Maintenance', dispatch:'Dispatch Board'}[ROLE];
+
+// ---------- shared: monthly driver pay statements ----------
+const STMT_CODES = [['ADVANCE','Advance'],['FUEL-CAD','Fuel'],['GST','GST deducted from drive'],['INSURANCE','Insurance'],['INTRST','Interest - insurance'],['MEDICAL','Medical'],['PARK','Parking'],['PO EXTERNL','PO external (wash, etc.)'],['UNION DUES','Union dues'],['OTHER','Other']];
+const escS = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money2 = n => (n<0?'-$':'$') + Math.abs(+n||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num2 = n => (+n||0).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mdY = d => { if(!d) return ''; const [y,m,dd] = d.split('-'); return `${m}/${dd}/${y}`; };
+const monthEndYmd = ym => { const [y,m] = ym.split('-').map(Number); return `${ym}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`; };
+const monthLabel = ym => new Date(ym+'-15T12:00').toLocaleDateString('en-CA', {month:'long', year:'numeric'});
+const stmtTotals = st => {
+  const pay = (st.lines||[]).reduce((t,l)=>t+(+l.pay||0),0);
+  const ded = (st.deductions||[]).reduce((t,d)=>t+(+d.amount||0),0);
+  return {pay, ded, net: pay - ded};
+};
+// Printable statement, laid out like the company's Vendor - Driver Pay Statement
+function statementHTML(st){
+  const lines = (st.lines||[]).slice().sort((a,b)=>a.date.localeCompare(b.date) || String(a.loadNo).localeCompare(String(b.loadNo)));
+  let rows = '', day = '', dayTot = 0;
+  const flush = () => { if(day) rows += `<tr class="sub"><td>${mdY(day)}</td><td colspan="5"></td><td class="r">${num2(dayTot)}</td></tr>`; };
+  for(const l of lines){
+    if(l.date!==day){ flush(); day = l.date; dayTot = 0; }
+    dayTot += +l.pay||0;
+    rows += `<tr><td>${mdY(l.date)}</td><td>${escS(l.loadNo)}</td><td>${escS(l.pin)}</td><td>${escS(l.origin)}</td><td>${escS(l.dest)}</td><td class="r">${escS(l.qty)}</td><td class="r">${num2(l.pay)}</td></tr>`;
+  }
+  flush();
+  const T = stmtTotals(st);
+  const deds = (st.deductions||[]).slice().sort((a,b)=>String(a.code).localeCompare(String(b.code)) || String(a.date).localeCompare(String(b.date)));
+  return `<div class="stmt">
+    <div class="sh"><div class="co">${escS(st.company||'').replace(/^([^\n]*)/, '<b>$1</b>')}</div>
+      <div class="meta"><h1>Vendor - Driver Pay Statement</h1>Statement Cut-Off Date: <b>${mdY(monthEndYmd(st.month))}</b><br>Currency: CAD${st.publishedAt?`<br>Issued ${new Date(st.publishedAt).toLocaleDateString('en-CA')}`:''}</div></div>
+    <div class="who"><div>Driver ID / Truck: <b>${escS(st.truck||'—')}</b></div><div>Statement period: <b>${monthLabel(st.month)}</b></div>
+      <div>Name: <b>${escS(st.name||'')}</b></div><div>Address: ${escS(st.address||'')}</div></div>
+    <h2>Payment Details</h2>
+    <table><thead><tr><th>Date</th><th>Bill #</th><th>Ticket # / PIN</th><th>Origin</th><th>Destination</th><th class="r">Qty</th><th class="r">Pay Amount</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="7">No loads this period.</td></tr>'}<tr class="tot"><td colspan="6">Total Payment</td><td class="r">${money2(T.pay)}</td></tr></tbody></table>
+    <h2>Deduction Details</h2>
+    <table><thead><tr><th>Date</th><th>Code</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+      <tbody>${deds.map(d=>`<tr><td>${mdY(d.date)}</td><td>${escS(d.code)}</td><td>${escS(d.desc)}</td><td class="r">${escS(d.qty)}</td><td class="r">${d.rate!==''&&d.rate!=null?num2(d.rate):''}</td><td class="r">${num2(d.amount)}</td></tr>`).join('') || '<tr><td colspan="6">No deductions.</td></tr>'}
+      <tr class="tot"><td colspan="5">Total Deductions</td><td class="r">${money2(T.ded)}</td></tr></tbody></table>
+    <div class="sum"><div><span>Total Payment</span><b>${money2(T.pay)}</b></div><div><span>Total Deductions</span><b>${money2(T.ded)}</b></div><div class="net"><span>NET PAY</span><span>${money2(T.net)}</span></div></div>
+    <div class="foot">Questions about this statement? Contact the office.</div>
+  </div>`;
+}
+function printStatement(st){
+  const w = window.open('', '_blank');
+  if(!w){ alert('Allow pop-ups to print or save the statement.'); return; }
+  const css = document.getElementById('css-stmt').textContent;
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escS((st.truck||'')+' '+monthLabel(st.month))} Statement</title><style>${css} body{margin:16px;background:#fff}</style></head><body>${statementHTML(st)}<script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
+  w.document.close();
+}
+
+// ---------- shared: time off ----------
+const TO_SC = {'Pending':'#b26a00','Approved':'#2e7d32','Declined':'#c0392b','Cancelled':'#7d8f7f'};
+const toPill = s => `<span class="pill" style="background:${TO_SC[s]||'#777'}22;color:${TO_SC[s]||'#555'};border:1px solid ${TO_SC[s]||'#777'}66">${s==='Approved'?'✅ ':s==='Declined'?'✖ ':s==='Pending'?'⏳ ':''}${s}</span>`;
+const TO_ICON = {'Vacation':'🌴','Appointment':'🩺','Sick':'🤒','Other':'📝'};
+const dLong = d => d ? new Date(d+'T12:00').toLocaleDateString('en-CA', {weekday:'short', month:'short', day:'numeric'}) : '';
+const t12 = t => { if(!t) return ''; let [h,m] = t.split(':').map(Number); const ap = h>=12?'pm':'am'; h = h%12||12; return `${h}:${String(m).padStart(2,'0')}${ap}`; };
+const toWhen = r => r.allDay
+  ? (r.start===r.end ? dLong(r.start) : `${dLong(r.start)} → ${dLong(r.end)}`) + ` · ${toDays(r)} day${toDays(r)>1?'s':''}`
+  : `${dLong(r.start)} · ${t12(r.fromTime)}–${t12(r.toTime)}`;
+const toDays = r => Math.round((new Date(r.end+'T12:00') - new Date(r.start+'T12:00'))/864e5) + 1;
+// is this request covering a given day?
+const toCovers = (r, ymd) => r.start <= ymd && ymd <= (r.end || r.start);
+
+// ---------- shared: trailer repair requests ----------
+const REPAIR_SC = {'Open':'#c0392b','In progress':'#b26a00','Fixed':'#2e7d32'};
+const repPill = s => `<span class="pill" style="background:${REPAIR_SC[s]||'#777'}22;color:${REPAIR_SC[s]||'#555'};border:1px solid ${REPAIR_SC[s]||'#777'}66">${s==='Fixed'?'✅ ':s==='In progress'?'🔧 ':'🟥 '}${s}</span>`;
+const fmtD = ts => ts ? new Date(ts).toLocaleString([], {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
 
 if (MODE === 'dispatch') {
+{
+  const tabs = ROLE==='hr' ? [['hr','Dispatched loads'],['stmt','Statements']]
+    : ROLE==='shop' ? [['repairs','Maintenance<span id="rbadge"></span>']]
+    : [['board','Loads'],['drivers','Drivers'],['chat','Messages<span id="unread"></span>'],['repairs','Maintenance<span id="rbadge"></span>'],['timeoff','Time off<span id="tobadge"></span>'],['settings','Settings']];
+  document.getElementById('nav').innerHTML = tabs.map(([t,l],i)=>`<button data-t="${t}" class="${i?'':'act'}">${l}</button>`).join('');
+  document.querySelector('.top h1').innerHTML = ROLE==='hr' ? '🗂 <span>HR</span> · Office' : ROLE==='shop' ? '🔧 <span>Shop</span> · Maintenance' : '🚛 <span>Dispatch</span> Board';
+}
 
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const STATUSES = ['Unassigned','Assigned','Accepted','At pickup','Loaded','On ferry','At delivery','Delivered'];
-const SC = {'Draft':'#8b98a5','Unassigned':'#f85149','Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
+const SC = {'Draft':'#7d8f7f','Unassigned':'#c0392b','Assigned':'#5f7a63','Accepted':'#388e3c','At pickup':'#8d6e00','Loaded':'#b26a00','On ferry':'#00796b','At delivery':'#c25e00','Delivered':'#1b5e20'};
 const pill = s => `<span class="pill" style="background:${SC[s]||'#555'}22;color:${SC[s]||'#aaa'};border:1px solid ${SC[s]||'#555'}66">${esc(s)}</span>`;
 const fmt = ts => ts ? new Date(ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
 const fmtT = v => v ? new Date(v).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
@@ -293,9 +444,9 @@ const mapsLink = a => 'https://www.google.com/maps/search/?api=1&query=' + encod
 const pinLink = (lat,lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
 let db = null, ready = false;
-const S = { day: '', view:'sheet', sheetDirty:false, drivers:[], loads:[], messages:[], tab:'board', filter:'active', chatDriver:null, podUnsub:null, openLoad:null, pods:[], files:[], settings:{}, inboxBusy:new Set(), lastInbox:null };
+const S = { timeoff:[], toFilter:'pending', statements:{}, stMonth:'', stDriver:'', repairs:[], repFilter:'open', hrMonth:'', hrTruck:'', day: '', view:'sheet', sheetDirty:false, drivers:[], loads:[], messages:[], tab:'board', filter:'active', chatDriver:null, podUnsub:null, openLoad:null, pods:[], files:[], settings:{}, inboxBusy:new Set(), lastInbox:null };
 
-function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3500); }
+function toast(t){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3500); }
 function openSheet(html){ $('#sheet').innerHTML=html; $('#scrim').classList.add('show'); }
 function closeSheet(){ $('#scrim').classList.remove('show'); if(S.podUnsub){S.podUnsub();S.podUnsub=null;} S.openLoad=null; }
 $('#scrim').addEventListener('click', e => { if(e.target.id==='scrim') closeSheet(); });
@@ -334,6 +485,21 @@ function subscribe(){
     S.loads = s.docs.map(d=>({id:d.id,...d.data()}));
     render(); if(S.openLoad) showLoad(S.openLoad, true);
   }, err);
+  let firstR = true;
+  if(ROLE!=='hr') onSnapshot(collection(db,'repairs'), s => {
+    if(!firstR) s.docChanges().forEach(c => { if(c.type==='added'){ const r=c.doc.data(); toast(`🔧 New repair request — Trailer ${r.trailerNo} (${r.trailerType})${r.urgency==='Urgent'?' · URGENT':''}`); } });
+    firstR = false;
+    S.repairs = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    render();
+  }, err);
+  if(ROLE==='dispatch'){ let firstTO = true; onSnapshot(collection(db,'timeoff'), s => {
+    if(!firstTO) s.docChanges().forEach(c => { if(c.type==='added'){ const r=c.doc.data(); toast(`${TO_ICON[r.type]||'📝'} Time-off request — ${r.driverName}: ${r.type}, ${toWhen(r)}`); } });
+    firstTO = false;
+    S.timeoff = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.start||'').localeCompare(b.start||'') || (a.createdAt||0)-(b.createdAt||0));
+    render();
+  }, err); }
+  if(ROLE==='hr') onSnapshot(collection(db,'statements'), s => { S.statements = Object.fromEntries(s.docs.map(d=>[d.id, {id:d.id, ...d.data()}])); render(); }, err);
+  if(ROLE!=='dispatch'){ onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(S.tab==='stmt') render(); }, err); return; }
   let firstM = true;
   onSnapshot(query(collection(db,'messages'), where('ts','>=', Date.now()-30*864e5)), s => {
     if(!firstM) s.docChanges().forEach(c => { const d=c.doc.data(); if(c.type==='added' && d.from==='driver' && !(S.tab==='chat'&&S.chatDriver===d.driverId)) toast(`💬 ${driverName(d.driverId)}: ${d.text}`); });
@@ -341,7 +507,8 @@ function subscribe(){
     S.messages = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);
     render();
   }, err);
-  onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(S.tab==='settings') render(); }, err);
+  let firstSet = true;
+  onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(firstSet){ firstSet = false; whoChip(); pickDispatcher(false); } if(S.tab==='settings') render(); }, err);
   // Emails dropped in by the Gmail script → Unassigned loads
   onSnapshot(query(collection(db,'inbox'), where('status','==','new')), s => {
     s.docs.forEach(d => processInbox(d.id, d.data()));
@@ -360,7 +527,7 @@ async function processInbox(id, item){
     const created = await runTransaction(db, async tx => {
       const ref = doc(db,'loads',loadId);
       if((await tx.get(ref)).exists()) return false;
-      tx.set(ref, {trailer:'B-train', ...base, date:(base.delivery?.time||base.pickup?.time||'').slice(0,10) || ymd(new Date()), driverId:'', status:'Unassigned', source:'email', emailSubject:item.subject||'', createdAt:now, updatedAt:now,
+      tx.set(ref, {trailer:'', ...base, date:(base.delivery?.time||base.pickup?.time||'').slice(0,10) || ymd(new Date()), driverId:'', status:'Unassigned', source:'email', emailSubject:item.subject||'', createdAt:now, updatedAt:now,
         history:[{s:'Unassigned', ts:now, by:'email', note: ok ? 'Imported from email' : 'Imported from email — PDF needs checking'}]});
       tx.set(doc(collection(db,'files')), {loadId, name:item.name||'shipment.pdf', kind:'pdf', data:item.pdf, ts:now});
       return true;
@@ -375,19 +542,61 @@ window.addEventListener('offline',()=>$('#conn').className='dot off');
 // ---------- nav ----------
 $('#nav').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; S.tab=b.dataset.t; if(S.tab!=='chat') S.chatDriver=null; render(); });
 $('#fab').onclick = () => loadForm();
+// ---------- who is dispatching (remembered on this device) ----------
+const ME = () => LS.get('dispatcher_name', '') || 'Dispatch';
+function whoChip(){
+  if(ROLE!=='dispatch') return;
+  let c = document.getElementById('whoChip');
+  if(!c){ c = document.createElement('button'); c.id = 'whoChip'; c.className = 'whochip'; c.onclick = () => pickDispatcher(true); document.querySelector('.top').insertBefore(c, document.getElementById('conn')); }
+  c.innerHTML = `👤 ${esc(LS.get('dispatcher_name','') || 'Who are you?')} <span>· switch</span>`;
+}
+function pickDispatcher(force){
+  if(ROLE!=='dispatch' || document.querySelector('.tdlg.who')) return;
+  const list = S.settings.dispatchers || [], cur = LS.get('dispatcher_name','');
+  if(!force && cur) return;
+  const d = document.createElement('div'); d.className = 'tdlg who';
+  d.innerHTML = `<div class="tdlg-box"><h2 style="margin:0 0 6px;font-size:18px">Who is dispatching?</h2>
+    <div class="small muted" style="margin-bottom:10px">Every load you send is marked with your name. Pick once on this device — switch any time from the top bar.</div>
+    ${list.map(n=>`<button type="button" class="btn ${n===cur?'pri':''}" data-n="${esc(n)}" style="width:100%;margin-bottom:6px;text-align:left">👤 ${esc(n)}</button>`).join('')}
+    <label>${list.length?'Someone else? Type your name':'Your name'}</label><input id="whoNew" placeholder="e.g. Raj">
+    <div class="row" style="margin-top:12px;justify-content:flex-end">${cur?'<button type="button" class="btn" data-x="cancel">Cancel</button>':''}<button type="button" class="btn pri" data-x="save">Continue</button></div></div>`;
+  const set = async n => { LS.set('dispatcher_name', n); if(!list.includes(n)) await setDoc(doc(db,'settings','main'), {dispatchers: arrayUnion(n)}, {merge:true}); d.remove(); whoChip(); toast('Dispatching as '+n); render(); };
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'); if(b) return set(b.dataset.n);
+    const x = e.target.closest('[data-x]'); if(!x) return;
+    if(x.dataset.x==='cancel') return d.remove();
+    const n = d.querySelector('#whoNew').value.trim().replace(/\s+/g,' ');
+    if(!n) return toast('Pick your name or type it'); set(n.charAt(0).toUpperCase()+n.slice(1));
+  });
+  d.querySelector('#whoNew').addEventListener('keydown', e => { if(e.key==='Enter') d.querySelector('[data-x=save]').click(); });
+  document.body.appendChild(d);
+}
+S.tab = ROLE==='hr' ? 'hr' : ROLE==='shop' ? 'repairs' : 'board';
 
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('act', b.dataset.t===S.tab));
   const un = S.messages.filter(m=>m.from==='driver' && !m.readD).length;
-  $('#unread').innerHTML = un ? `<span class="badge">${un}</span>` : '';
-  $('#fab').style.display = (S.tab==='board' && S.view==='cards' && ready) ? 'block' : 'none';
+  if($('#unread')) $('#unread').innerHTML = un ? `<span class="badge">${un}</span>` : '';
+  const tp = S.timeoff.filter(r=>r.status==='Pending').length;
+  if($('#tobadge')) $('#tobadge').innerHTML = tp ? `<span class="badge">${tp}</span>` : '';
+  const ro = S.repairs.filter(r=>r.status!=='Fixed').length;
+  if($('#rbadge')) $('#rbadge').innerHTML = ro ? `<span class="badge">${ro}</span>` : '';
+  $('#fab').style.display = 'none';
   const m = $('#main');
-  m.classList.toggle('wide', S.tab==='board' && S.view==='sheet');
+  m.classList.toggle('wide', S.tab==='board' || S.tab==='hr' || S.tab==='stmt');
   if(!ready && S.tab!=='settings'){ m.innerHTML='<div class="empty">Connecting…</div>'; return; }
   const ae = document.activeElement;
-  if(S.tab==='board' && S.view==='sheet' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.closest('table.ds')){ S.sheetDirty = true; return; }
+  if(S.tab==='board' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.closest('table.ds')){ S.sheetDirty = true; return; }
+  if(S.tab==='hr' && ae && m.contains(ae) && ae.classList.contains('hrprice')){ S.sheetDirty = true; return; }
+  if(S.tab==='stmt' && ae && m.contains(ae) && ae.closest('.dedtbl, .cohead')){ S.sheetDirty = true; return; }
+  if(S.tab==='timeoff' && ae && m.contains(ae) && ae.tagName==='INPUT' && ae.value){ S.sheetDirty = true; return; }
+  if(S.tab==='repairs' && ae && m.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.value){ S.sheetDirty = true; return; }
   S.sheetDirty = false;
   if(S.tab==='board') m.innerHTML = S.view==='sheet' ? sheetView() : boardView();
+  else if(S.tab==='hr') m.innerHTML = hrView();
+  else if(S.tab==='stmt') m.innerHTML = statementsView();
+  else if(S.tab==='repairs') m.innerHTML = repairsView();
+  else if(S.tab==='timeoff') m.innerHTML = timeoffView();
   else if(S.tab==='drivers') m.innerHTML = driversView();
   else if(S.tab==='chat') { m.innerHTML = chatView(); const ms=$('#msgs'); if(ms) ms.scrollTop=ms.scrollHeight; markRead(); }
   else m.innerHTML = settingsView();
@@ -395,22 +604,285 @@ function render(){
 
 // ---------- board ----------
 function boardView(){
-  const today = new Date(); today.setHours(0,0,0,0);
-  const active = S.loads.filter(l=>l.status!=='Delivered' && l.status!=='Draft');
-  const delToday = S.loads.filter(l=>l.status==='Delivered' && (l.updatedAt||0)>=today.getTime());
-  const unassigned = S.loads.filter(l=>l.status==='Unassigned');
-  let list = S.filter==='active' ? active : S.filter==='unassigned' ? unassigned : S.filter==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : S.filter==='all' ? S.loads : S.loads.filter(l=>l.driverId===S.filter && l.status!=='Delivered');
-  list = list.slice().sort((a,b)=>((b.status==='Unassigned')-(a.status==='Unassigned')) || (b.updatedAt||0)-(a.updatedAt||0));
-  const chips = [['active','Active'],['unassigned',`Unassigned${unassigned.length?' ('+unassigned.length+')':''}`],['delivered','Delivered'],['all','All'], ...S.drivers.map(d=>[d.id,d.name])]
-    .map(([k,t])=>`<button class="chip ${S.filter===k?'act':''}" data-filter="${esc(k)}">${esc(t)}</button>`).join('');
-  return `${viewSwitch()}${unassigned.length?`<div class="card" data-filter="unassigned" style="border-color:var(--bad);margin-bottom:10px"><b style="color:var(--bad)">📧 ${unassigned.length} load${unassigned.length>1?'s':''} waiting for a driver</b><div class="small muted">Tap to see them, then open a load to assign it.</div></div>`:''}
-    <div class="stats">
-    <div class="stat"><b>${active.length}</b><small>Active loads</small></div>
-    <div class="stat"><b>${active.filter(l=>l.status==='On ferry').length}</b><small>On ferry</small></div>
-    <div class="stat"><b>${delToday.length}</b><small>Delivered today</small></div></div>
+  const active = S.loads.filter(l=>l.status!=='Delivered');
+  const unsent = S.loads.filter(l=>!isSent(l));
+  const byTruck = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  const F = S.filter;
+  let list = F==='active' ? active : F==='unsent' ? unsent : F==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : F==='all' ? S.loads
+    : S.loads.filter(l=>(l.driverId||l.planDriverId)===F && l.status!=='Delivered');
+  const q = (S.search||'').toLowerCase();
+  if(q) list = list.filter(l => [l.loadNo, l.pin, l.ref, l.material, placeTxt(l.pickup), placeTxt(l.delivery), l.notes, driverName(l.driverId), truckOf(l.driverId||l.planDriverId)].join(' ').toLowerCase().includes(q));
+  list = list.slice().sort((a,b)=> loadDate(b).localeCompare(loadDate(a)) || (a.createdAt||0)-(b.createdAt||0));
+  const chips = [['active',`Active (${active.length})`],['unsent',`Not sent (${unsent.length})`],['delivered','Delivered'],['all','All'], ...byTruck.map(d=>[d.id,(d.truck?'Truck '+d.truck:d.name)])]
+    .map(([k,t])=>`<button class="chip ${F===k?'act':''}" data-filter="${esc(k)}">${esc(t)}</button>`).join('');
+  return `${viewSwitch()}
+    <div class="daybar"><span class="dname">All loads</span><span class="muted small">${list.length} shown · newest day first</span>
+      <input id="loadSearch" placeholder="Search PIN, customer, truck…" value="${esc(S.search||'')}" style="width:240px;margin-left:auto"></div>
     <div class="chips">${chips}</div>
-    ${list.length ? `<div class="grid">${list.map(loadCard).join('')}</div>` : `<div class="empty">No loads here.<br>Tap <b>+ New load</b> to dispatch one.</div>`}`;
+    <div class="tbl-wrap"><table class="ds">${sheetHead(true)}<tbody>${sheetRows(list, true)}</tbody></table></div>
+    ${list.length?'':'<div class="empty">No loads match.</div>'}
+    ${sheetLists}`;
 }
+// ---------- HR: BOL photos + original paperwork ----------
+const hasPhoto = l => (l.podCount||0) > 0;
+const hasOriginals = l => !!l.originalsAt;
+function hrRows(){
+  const sent = S.loads.filter(isSent);
+  const months = [...new Set(sent.map(l=>loadDate(l).slice(0,7)).filter(Boolean))].sort().reverse();
+  if(months.length && (!S.hrMonth || (S.hrMonth!=='all' && !months.includes(S.hrMonth)))) S.hrMonth = months[0];
+  const base = sent.filter(l => (!S.hrMonth || S.hrMonth==='all' || loadDate(l).startsWith(S.hrMonth)) && (!S.hrTruck || l.driverId===S.hrTruck));
+  const got = S.hrSection==='originals' ? hasOriginals : hasPhoto;
+  const list = base.filter(l => S.hrShow==='waiting' ? !got(l) : S.hrShow==='received' ? got(l) : true)
+    .sort((a,b)=> (got(a)-got(b)) || loadDate(b).localeCompare(loadDate(a)) || (a.createdAt||0)-(b.createdAt||0));
+  return {months, base, list};
+}
+const deliveredAt = l => { const h=(l.history||[]).filter(x=>x.s==='Delivered').pop(); return h ? fmt(h.ts) : ''; };
+const HR_COLS = [
+  ['Date', l=>loadDate(l)], ['Load #', l=>l.loadNo], ['Truck', l=>truckOf(l.driverId)], ['Driver', l=>driverName(l.driverId)],
+  ['Pickup from', l=>placeTxt(l.pickup)], ['Delivery address', l=>placeTxt(l.delivery)], ['PIN no', l=>l.pin], ['PO #', l=>l.ref],
+  ['Material', l=>l.material], ['Qty (T)', l=>l.qty], ['Trailer', l=>l.trailer], ['Ferry', l=>needsFerry(l)?'Yes':''],
+  ['Status', l=>l.status], ['Dispatched by', l=>l.sentBy||''], ['Delivered', l=>deliveredAt(l)],
+  ['BOL photo received', l=>hasPhoto(l)?fmt(l.podFirstAt||l.podAt):(l.noPhotoReason?'NO PHOTO: '+l.noPhotoReason:'')], ['Photos', l=>l.podCount||''],
+  ['Originals received', l=>hasOriginals(l)?fmt(l.originalsAt):''], ['Price ($)', l=>l.price||''], ['Special instructions', l=>l.notes],
+];
+function hrView(){
+  if(!S.hrSection) S.hrSection = 'photos';
+  if(!S.hrShow) S.hrShow = 'all';
+  const {months, base, list} = hrRows();
+  const photoN = base.filter(hasPhoto).length, origN = base.filter(hasOriginals).length;
+  const priced = base.filter(l=>parseFloat(l.price)>0);
+  const priceTotal = priced.reduce((t,l)=>t+parseFloat(l.price),0);
+  const mName = m => m==='all' ? 'All time' : new Date(m+'-15T12:00').toLocaleDateString([], {month:'long', year:'numeric'});
+  const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  const P = S.hrSection==='photos';
+  const photoCell = l => hasPhoto(l)
+    ? `<span class="okmark">✅ ${esc(fmt(l.podFirstAt||l.podAt))}</span> <button class="btn sm" data-act="hrPhotos" data-id="${l.id}">📷 View${l.podCount>1?' ('+l.podCount+')':''}</button>`
+    : l.noPhotoReason ? `<span class="warnmark">⚠️ No photo — ${esc(l.noPhotoReason)}</span>` : `<span class="waitmark">⏳ Waiting for driver</span>`;
+  const origCell = l => `<button class="ritem ${hasOriginals(l)?'done':''}" style="margin:0;padding:6px 10px;width:auto" data-act="hrOriginals" data-id="${l.id}"><span class="rbox">${hasOriginals(l)?'✓':''}</span><span>${hasOriginals(l)?'Received '+esc(fmt(l.originalsAt)):'Not received — tap when in'}</span></button>`;
+  const cols = [['Date',l=>esc(loadDate(l))],['Load #',l=>esc(l.loadNo)],['Truck',l=>esc(truckOf(l.driverId))],['Driver',l=>esc(driverName(l.driverId))],
+    ['Delivery address',l=>esc(placeTxt(l.delivery))],['PIN no',l=>esc(l.pin||'')],['Material',l=>esc(l.material||'')],['Qty (T)',l=>esc(l.qty||'')],['Status',l=>pill(l.status)],['Dispatched by',l=>esc(l.sentBy||'')]];
+  const priceCell = l => `<span class="small muted">$</span> <input class="hrprice" data-price="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.price||'')}">`;
+  if(P) cols.push(['BOL photo received', photoCell], ['Price ($)', priceCell]);
+  else cols.push(['Photo', l=>hasPhoto(l)?'✅':l.noPhotoReason?`<span title="${esc(l.noPhotoReason)}">⚠️</span>`:'⏳'], ['Original signed paperwork', origCell]);
+  return `<div class="seg" style="margin:0 0 12px;display:flex;width:max-content">
+      <button data-act="hrSection" data-id="photos" class="${P?'act':''}">📷 BOL photos · ${photoN}/${base.length}</button>
+      <button data-act="hrSection" data-id="originals" class="${!P?'act':''}">📄 Original paperwork · ${origN}/${base.length}</button></div>
+    <div class="daybar">
+      <select id="hrMonth" style="width:auto">${months.map(m=>`<option value="${m}" ${S.hrMonth===m?'selected':''}>${mName(m)}</option>`).join('')}<option value="all" ${S.hrMonth==='all'?'selected':''}>All time</option></select>
+      <select id="hrTruck" style="width:auto"><option value="">All trucks</option>${trucks.map(d=>`<option value="${d.id}" ${S.hrTruck===d.id?'selected':''}>${d.truck?'Truck '+esc(d.truck)+' — ':''}${esc(d.name)}</option>`).join('')}</select>
+      <div class="chips" style="margin:0">${[['all','All'],['waiting',P?'Waiting for photo':'Not received'],['received','Received']].map(([k,t])=>`<button class="chip ${S.hrShow===k?'act':''}" data-act="hrShow" data-id="${k}">${t}</button>`).join('')}</div>
+      <span class="small" style="margin-left:auto"><b>$${priceTotal.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b> <span class="muted">· ${priced.length}/${base.length} priced</span></span>
+      <button class="btn pri sm" data-act="hrExport">⬇ Export to Excel</button>
+    </div>
+    <div class="tbl-wrap"><table class="ds hr"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead>
+      <tbody>${list.map(l=>`<tr class="${(P?hasPhoto(l):hasOriginals(l))?'sent':''}">${cols.map(([,f])=>`<td>${f(l)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${list.length?'':'<div class="empty">Nothing here.</div>'}
+    <div class="small muted" style="margin-top:8px">${P ? 'BOL photos tick themselves the moment a driver sends one. Tap 📷 View to see it for your entry.' : 'Tap a row\'s box when the driver drops off the original signed paperwork. Tap again to undo.'}</div>`;
+}
+function hrExport(){
+  const {base} = hrRows();
+  const list = base.slice().sort((a,b)=> loadDate(b).localeCompare(loadDate(a)));
+  const q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+  const csv = '\uFEFF' + [HR_COLS.map(c=>q(c[0])).join(','), ...list.map(l=>HR_COLS.map(([,f])=>q(f(l))).join(','))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = `dispatched-loads-${S.hrMonth||'all'}${S.hrTruck?'-truck-'+truckOf(S.hrTruck):''}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(`Exported ${list.length} loads — opens in Excel`);
+}
+// ---------- HR: monthly statements ----------
+const DEFAULT_COMPANY = 'BOBELL EXPRESS LTD.\n7086 Brown Street, Delta BC V4G 1G8\nPhone: 604-607-7677  Fax: 604-607-7687';
+const stId = (month, drv) => `${month}_${drv}`;
+function stLines(month, drv){
+  return S.loads.filter(l => isSent(l) && l.driverId===drv && loadDate(l).startsWith(month))
+    .map(l => ({loadId:l.id, date:loadDate(l), loadNo:l.loadNo||'', pin:l.pin||'', origin:placeTxt(l.pickup), dest:placeTxt(l.delivery), qty:l.qty||'', pay:+l.price||0, priced:parseFloat(l.price)>0}));
+}
+function stBuild(month, drv){
+  const d = S.drivers.find(x=>x.id===drv)||{};
+  const saved = S.statements[stId(month, drv)] || {};
+  const lines = stLines(month, drv);
+  return {saved, missing: lines.filter(l=>!l.priced), st: {month, driverId:drv, truck:d.truck||'', name:d.name||'', address:d.address||'', company: S.settings.stmtCompany || DEFAULT_COMPANY,
+    lines: lines.filter(l=>l.priced), deductions: saved.deductions || [], publishedAt: saved.publishedAt || 0}};
+}
+function statementsView(){
+  const months = [...new Set(S.loads.filter(isSent).map(l=>loadDate(l).slice(0,7)).filter(Boolean).concat([todayYmd().slice(0,7)]))].sort().reverse();
+  if(!S.stMonth || !months.includes(S.stMonth)) S.stMonth = months[0];
+  const M = S.stMonth;
+  const drivers = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  const head = `<div class="daybar"><select id="stMonth" style="width:auto">${months.map(m=>`<option value="${m}" ${m===M?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>
+    <span class="dname">Driver pay statements</span>${S.stDriver?`<button class="btn sm" data-act="stOpen" data-id="">‹ All drivers</button>`:''}</div>`;
+  if(!S.stDriver){
+    const rows = drivers.map(d => {
+      const {st, saved, missing} = stBuild(M, d.id); const T = stmtTotals(st);
+      if(!st.lines.length && !missing.length && !saved.deductions?.length) return '';
+      return `<tr><td><b>${esc(d.truck||'—')}</b></td><td>${esc(d.name)}</td><td>${st.lines.length+missing.length}</td><td>${missing.length?`<span class="warnmark">${missing.length} not priced</span>`:'✅'}</td>
+        <td class="r">${money2(T.pay)}</td><td class="r">${money2(T.ded)}</td><td class="r"><b>${money2(T.net)}</b></td>
+        <td>${saved.publishedAt?`<span class="okmark">Sent ${new Date(saved.publishedAt).toLocaleDateString()}</span>`:'<span class="muted">Draft</span>'}</td>
+        <td><button class="btn pri sm" data-act="stOpen" data-id="${d.id}">Open</button></td></tr>`;
+    }).join('');
+    return head + `<div class="tbl-wrap"><table class="ds hr"><thead><tr><th>Truck</th><th>Driver</th><th>Loads</th><th>Priced</th><th>Total payment</th><th>Deductions</th><th>Net pay</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>${rows?'':'<div class="empty">No dispatched loads this month.</div>'}
+      <div class="small muted" style="margin-top:8px">Each driver's statement is built from their sent loads this month and the price you entered in BOL photos. Open one to add deductions, print it, and send it to the driver's app.</div>`;
+  }
+  const {st, saved, missing} = stBuild(M, S.stDriver); const T = stmtTotals(st);
+  const dedRows = st.deductions.map((d,i)=>`<tr>
+    <td><input type="date" data-ded="${i}" data-f="date" value="${esc(d.date)}"></td>
+    <td><select data-ded="${i}" data-f="code">${STMT_CODES.map(([c,t])=>`<option value="${c}" ${d.code===c?'selected':''}>${c}</option>`).join('')}</select></td>
+    <td><input data-ded="${i}" data-f="desc" value="${esc(d.desc)}"></td>
+    <td><input class="w-qty" data-ded="${i}" data-f="qty" inputmode="decimal" value="${esc(d.qty)}"></td>
+    <td><input class="w-qty" data-ded="${i}" data-f="rate" inputmode="decimal" value="${esc(d.rate)}"></td>
+    <td><input class="w-pin" data-ded="${i}" data-f="amount" inputmode="decimal" value="${esc(d.amount)}"></td>
+    <td><button class="iconbtn" data-act="stDelDed" data-id="${i}">🗑</button></td></tr>`).join('');
+  return head + `
+    <div class="card" style="cursor:default;margin-bottom:12px">
+      <div class="row"><div style="flex:1"><b style="font-size:17px">Truck ${esc(st.truck||'—')} · ${esc(st.name)}</b><div class="small muted">${monthLabel(M)} · ${saved.publishedAt?`<span class="okmark">Sent to driver ${new Date(saved.publishedAt).toLocaleString()}</span>${saved.dirty?' · <span class="warnmark">changed since sent</span>':''}`:'Draft — driver can\'t see it yet'}</div></div>
+        <button class="btn" data-act="stPrint">🖨 Print / Save PDF</button>
+        <button class="btn pri" data-act="stPublish">📤 ${saved.publishedAt?'Re-send':'Send'} to driver</button></div>
+      ${missing.length?`<div class="small warnmark" style="margin-top:8px;max-width:none">⚠️ ${missing.length} load${missing.length>1?'s have':' has'} no price yet and ${missing.length>1?'are':'is'} left off: ${missing.map(l=>`#${esc(l.loadNo)} (${esc(mdY(l.date))})`).join(', ')}. Add prices in <b>Dispatched loads → BOL photos</b>.</div>`:''}
+      ${st.address?'':`<div class="small muted" style="margin-top:6px">Tip: add this driver's address under Drivers (dispatch) to show it on the statement.</div>`}
+    </div>
+    <div class="card" style="cursor:default;margin-bottom:12px">
+      <div class="row"><b style="flex:1">Deductions</b><button class="btn sm" data-act="stCopyLast">↺ Copy last month's</button><button class="btn sm pri" data-act="stAddDed">＋ Add deduction</button></div>
+      <div class="tbl-wrap" style="margin-top:8px"><table class="ds dedtbl" style="min-width:820px"><thead><tr><th>Date</th><th>Code</th><th>Description</th><th>Qty</th><th>Rate</th><th>Amount ($)</th><th></th></tr></thead><tbody>${dedRows}</tbody></table></div>
+      ${st.deductions.length?'':'<div class="small muted" style="margin-top:6px">No deductions yet. Typical: Advance, Fuel, GST, Insurance, Medical, Parking, PO external, Union dues.</div>'}
+      <div class="small muted" style="margin-top:6px">Amount fills in from Qty × Rate. Changes save automatically.</div>
+    </div>
+    <details class="card cohead" style="cursor:default;margin-bottom:12px"><summary class="small"><b>Company header on statements</b></summary>
+      <textarea id="stCompany" style="margin-top:8px;min-height:80px">${esc(st.company)}</textarea><div class="small muted">Saved for all statements.</div></details>
+    <div style="overflow-x:auto">${statementHTML(st)}</div>`;
+}
+async function stSaveDeds(deds){
+  const id = stId(S.stMonth, S.stDriver);
+  const was = S.statements[id] || {};
+  await setDoc(doc(db,'statements',id), {month:S.stMonth, driverId:S.stDriver, deductions:deds, updatedAt:Date.now(), ...(was.publishedAt?{dirty:true}:{})}, {merge:true});
+}
+async function showPhotos(coll, key, id, title){
+  const snap = await getDocs(query(collection(db,coll), where(key,'==',id)));
+  const imgs = snap.docs.map(d=>d.data()).sort((a,b)=>a.ts-b.ts);
+  const d = document.createElement('div'); d.className = 'lb'; d.style.overflow = 'auto'; d.style.display = 'block'; d.style.padding = '20px';
+  d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;color:#fff"><b>${esc(title||'')}</b><button class="btn sm">Close ✕</button></div>` +
+    (imgs.length ? imgs.map(p=>`<img src="${p.img}" style="display:block;margin:12px auto;max-width:96%;max-height:none;border-radius:8px">${p.kind==='sig'?`<div style="text-align:center;color:#fff" class="small">Signed by ${esc(p.signer||'—')}</div>`:''}`).join('') : '<div style="color:#fff;text-align:center;margin-top:40px">No photos found.</div>');
+  d.onclick = e => { if(e.target.tagName!=='IMG') d.remove(); };
+  document.body.appendChild(d);
+}
+
+// ---------- Time off (dispatch) ----------
+// approved time off for a driver on a day (for warnings while dispatching)
+const offOn = (drvId, ymd) => S.timeoff.filter(r => r.driverId===drvId && r.status==='Approved' && toCovers(r, ymd));
+const offNote = (drvId, ymd) => { const o = offOn(drvId, ymd)[0]; return !o ? '' : o.allDay ? `OFF (${o.type})` : `appt ${t12(o.fromTime)}–${t12(o.toTime)}`; };
+function timeoffView(){
+  const today = todayYmd(), F = S.toFilter;
+  const list = S.timeoff.filter(r => F==='pending' ? r.status==='Pending' : F==='upcoming' ? (r.status==='Approved' && (r.end||r.start) >= today) : F==='past' ? (r.end||r.start) < today : true);
+  if(F==='past' || F==='all') list.reverse();
+  const n = k => k==='pending' ? S.timeoff.filter(r=>r.status==='Pending').length : k==='upcoming' ? S.timeoff.filter(r=>r.status==='Approved' && (r.end||r.start)>=today).length : '';
+  const chips = [['pending','Waiting for answer'],['upcoming','Approved · upcoming'],['past','Past'],['all','All']]
+    .map(([k,t])=>`<button class="chip ${F===k?'act':''}" data-act="toFilter" data-id="${k}">${t}${n(k)!==''?` (${n(k)})`:''}</button>`).join('');
+  const offToday = S.timeoff.filter(r => r.status==='Approved' && toCovers(r, today));
+  const card = r => {
+    const clash = S.loads.filter(l => l.driverId===r.driverId && l.status!=='Delivered' && toCovers(r, loadDate(l)));
+    return `<div class="card" style="cursor:default;margin-bottom:10px;${r.status==='Pending'?'border-color:#b26a00':''}">
+      <div class="h"><b style="font-size:16px">${TO_ICON[r.type]||'📝'} ${esc(r.driverName)} <span class="muted small">${r.truck?'· Truck '+esc(r.truck):''}</span></b>${toPill(r.status)}</div>
+      <div><b>${esc(r.type)}</b> · ${esc(toWhen(r))}</div>
+      ${r.note?`<div class="small" style="margin-top:4px">"${esc(r.note)}"</div>`:''}
+      <div class="small muted" style="margin-top:4px">Asked ${fmt(r.createdAt)}${r.decidedAt?` · ${r.status.toLowerCase()} ${fmt(r.decidedAt)}${r.decidedBy?' by '+esc(r.decidedBy):''}`:''}</div>
+      ${clash.length?`<div class="small warnmark" style="margin-top:6px;max-width:none">⚠️ Has ${clash.length} load${clash.length>1?'s':''} on these days: ${clash.map(l=>'#'+esc(l.loadNo)+' ('+esc(dLong(loadDate(l)))+')').join(', ')}</div>`:''}
+      ${r.reply?`<div class="small" style="margin-top:6px"><b>Dispatch:</b> ${esc(r.reply)}</div>`:''}
+      ${r.status==='Pending' ? `<form class="send to-reply" data-id="${r.id}" style="margin-top:10px"><input placeholder="Reply to driver (optional)" autocomplete="off">
+          <button type="button" class="btn sm" data-act="toDecide" data-id="${r.id}" data-s="Declined">✖ Decline</button>
+          <button type="button" class="btn pri sm" data-act="toDecide" data-id="${r.id}" data-s="Approved">✅ Approve</button></form>`
+        : r.status==='Approved' && (r.end||r.start) >= today ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="toDecide" data-id="${r.id}" data-s="Cancelled">Cancel this time off</button></div>` : ''}
+    </div>`;
+  };
+  return `${offToday.length?`<div class="card" style="cursor:default;margin-bottom:12px;background:#fff8ec;border-color:#e0c08a"><b>Off today:</b> ${offToday.map(r=>`${esc(r.driverName)}${r.truck?' ('+esc(r.truck)+')':''} — ${r.allDay?esc(r.type):'appt '+t12(r.fromTime)+'–'+t12(r.toTime)}`).join(' · ')}</div>`:''}
+    <div class="chips">${chips}</div>${list.map(card).join('') || '<div class="empty">Nothing here.</div>'}`;
+}
+
+// ---------- Maintenance (dispatch + shop) ----------
+function repairsView(){
+  const R0 = S.repairs, F = S.repFilter;
+  const cnt = st => R0.filter(r=>r.status===st).length;
+  const list = R0.filter(r => F==='all' ? true : F==='open' ? r.status!=='Fixed' : r.status===F);
+  const chips = [['open',`Open (${R0.filter(r=>r.status!=='Fixed').length})`],['Open',`New (${cnt('Open')})`],['In progress',`In progress (${cnt('In progress')})`],['Fixed',`Fixed (${cnt('Fixed')})`],['all','All']]
+    .map(([k,t])=>`<button class="chip ${F===k?'act':''}" data-act="repFilter" data-id="${esc(k)}">${esc(t)}</button>`).join('');
+  const card = r => {
+    const done = (r.items||[]).filter(i=>i.done).length;
+    return `<div class="card rep" style="cursor:default;margin-bottom:10px;${r.urgency==='Urgent'&&r.status!=='Fixed'?'border-color:var(--bad)':''}">
+      <div class="h"><b style="font-size:17px">Trailer ${esc(r.trailerNo)} <span class="muted small">· ${esc(r.trailerType)}</span></b>${repPill(r.status)}</div>
+      <div class="small muted">${r.urgency==='Urgent'?'<b style="color:var(--bad)">⚠️ URGENT — unsafe</b> · ':''}From ${esc(r.driverName||driverName(r.driverId))}${r.truck?' (Truck '+esc(r.truck)+')':''} · ${fmtD(r.createdAt)}</div>
+      <div class="sec" style="margin-top:10px"><h3>Repair items · ${done}/${(r.items||[]).length} fixed</h3>
+        ${(r.items||[]).map((it,i)=>`<button class="ritem ${it.done?'done':''}" data-act="repItem" data-id="${r.id}" data-i="${i}"><span class="rbox">${it.done?'✓':''}</span><span class="rnum">${i+1}.</span><span class="rtxt">${esc(it.text)}</span></button>`).join('')}
+      </div>
+      ${r.photoCount?`<button class="btn sm" data-act="repPhotos" data-id="${r.id}" style="margin-top:8px">📷 View ${r.photoCount} photo${r.photoCount>1?'s':''}</button>`:''}
+      ${(r.notes||[]).length?`<div class="sec"><h3>Notes</h3>${r.notes.map(n=>`<div class="small" style="margin-bottom:4px"><b>${esc(n.by==='shop'?'Shop':n.by==='dispatch'?'Dispatch'+(n.who?' ('+n.who+')':''):n.by)}:</b> ${esc(n.text)} <span class="muted">${fmt(n.ts)}</span></div>`).join('')}</div>`:''}
+      <div class="row" style="margin-top:10px">${['Open','In progress','Fixed'].map(st=>`<button class="btn sm ${r.status===st?'pri':''}" data-act="repStatus" data-id="${r.id}" data-s="${st}">${st}</button>`).join('')}</div>
+      <form class="send rep-note" data-id="${r.id}" style="margin-top:8px"><input placeholder="Add a note (parts ordered, booked for Monday…)" autocomplete="off"><button class="btn sm">Add</button></form>
+    </div>`;
+  };
+  return `<div class="chips">${chips}</div>${list.map(card).join('') || '<div class="empty">No repair requests here.</div>'}`;
+}
+async function repairUpdate(id, fn){
+  const r = S.repairs.find(x=>x.id===id); if(!r) return;
+  const upd = fn(r); upd.updatedAt = Date.now();
+  try{ await updateDoc(doc(db,'repairs',id), upd); }catch(e){ toast('Save failed: '+(e.code||e.message)); }
+}
+$('#main').addEventListener('submit', e => {
+  const f = e.target.closest('.rep-note'); if(!f) return; e.preventDefault();
+  const inp = f.querySelector('input'); const t = inp.value.trim(); if(!t) return;
+  inp.value = ''; inp.blur();
+  repairUpdate(f.dataset.id, () => ({notes: arrayUnion({by:ROLE, who:ROLE==='dispatch'?ME():'', text:t, ts:Date.now()})}));
+});
+
+// ---------- trailers: B-train (lead + pup) or Semi ----------
+const unitLabel = u => !u ? '' : u.type==='Semi' ? `${u.no} (Semi)` : `${u.lead} / ${u.pup} (B-train)`;
+const usualTrailer = drvId => (S.drivers.find(d=>d.id===drvId)||{}).trailer || '';
+function trailerUnits(){
+  const seen = new Set(), out = [];
+  for(const u of [...(S.settings.trailerUnits||[]), ...S.drivers.map(d=>d.trailerUnit).filter(Boolean)]){
+    const k = unitLabel(u); if(k && !seen.has(k)){ seen.add(k); out.push(u); }
+  }
+  const nat = (a,b)=>unitLabel(a).localeCompare(unitLabel(b),undefined,{numeric:true});
+  return {btrain: out.filter(u=>u.type!=='Semi').sort(nat), semi: out.filter(u=>u.type==='Semi').sort(nat)};
+}
+function knownTrailers(){ const {btrain, semi} = trailerUnits(); return [...btrain, ...semi].map(unitLabel); }
+const trailerOptions = cur => {
+  const {btrain, semi} = trailerUnits(); const known = new Set([...btrain, ...semi].map(unitLabel));
+  const other = cur && !known.has(cur) ? `<optgroup label="Other"><option value="${esc(cur)}" selected>${esc(cur)}</option></optgroup>` : '';
+  const grp = (label, list) => list.length ? `<optgroup label="${label}">${list.map(u=>{ const t = unitLabel(u); return `<option value="${esc(t)}" ${t===cur?'selected':''}>${esc(t)}</option>`; }).join('')}</optgroup>` : '';
+  return `<option value="">— trailer —</option>${grp('B-train (lead / pup)', btrain)}${grp('Semi', semi)}${other}<option value="__new">＋ New trailer…</option>`;
+};
+// small pop-up to add a trailer: B-train asks lead # + pup #, Semi asks one #
+function trailerDialog(){
+  return new Promise(resolve => {
+    const d = document.createElement('div'); d.className = 'tdlg';
+    d.innerHTML = `<div class="tdlg-box"><h2 style="margin:0 0 10px;font-size:18px">New trailer</h2>
+      <div class="seg" style="display:flex;width:100%;margin:0 0 10px"><button type="button" data-t="B-train" class="act" style="flex:1">B-train (2 trailers)</button><button type="button" data-t="Semi" style="flex:1">Semi (1 trailer)</button></div>
+      <div class="tb"><div class="two"><div><label>Lead trailer #</label><input id="tdLead" placeholder="e.g. SB126"></div><div><label>Pup trailer #</label><input id="tdPup" placeholder="e.g. SB127"></div></div></div>
+      <div class="ts" style="display:none"><label>Semi trailer #</label><input id="tdNo" placeholder="e.g. CS181"></div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn" data-x="cancel">Cancel</button><button type="button" class="btn pri" data-x="save">Add trailer</button></div></div>`;
+    let type = 'B-train';
+    const done = v => { d.remove(); resolve(v); };
+    d.addEventListener('click', e => {
+      const t = e.target.closest('[data-t]');
+      if(t){ type = t.dataset.t; d.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('act', b===t)); d.querySelector('.tb').style.display = type==='Semi'?'none':''; d.querySelector('.ts').style.display = type==='Semi'?'':'none'; (type==='Semi'?d.querySelector('#tdNo'):d.querySelector('#tdLead')).focus(); return; }
+      const x = e.target.closest('[data-x]'); if(!x && e.target!==d) return;
+      if(!x || x.dataset.x==='cancel') return done(null);
+      const g = id => d.querySelector(id).value.trim().toUpperCase();
+      if(type==='Semi'){ const no = g('#tdNo'); if(!no) return toast('Enter the semi trailer #'); done({type, no}); }
+      else { const lead = g('#tdLead'), pup = g('#tdPup'); if(!lead || !pup) return toast('Enter both the lead and pup trailer #'); done({type, lead, pup}); }
+    });
+    document.body.appendChild(d); setTimeout(()=>d.querySelector('#tdLead').focus(), 50);
+  });
+}
+async function addTrailer(sel){
+  const u = await trailerDialog();
+  if(!u){ sel.value = sel.dataset.prev || ''; return null; }
+  const v = unitLabel(u);
+  if(!knownTrailers().includes(v)) await setDoc(doc(db,'settings','main'), {trailerUnits: arrayUnion(u)}, {merge:true});
+  if(![...sel.options].some(o=>o.value===v)) sel.insertBefore(new Option(v, v), sel.querySelector('option[value="__new"]'));
+  sel.value = v; return v;
+}
+const unitByLabel = lbl => { const {btrain, semi} = trailerUnits(); return [...btrain, ...semi].find(u=>unitLabel(u)===lbl) || null; };
+
 // ---------- daily dispatch sheet ----------
 const pad2 = n => String(n).padStart(2,'0');
 const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
@@ -421,32 +893,41 @@ const placeTxt = p => [p?.name, p?.addr].filter(Boolean).join(', ');
 function viewSwitch(){
   return `<div class="seg" style="margin:0 0 10px auto;display:flex;width:max-content"><button data-act="view" data-id="sheet" class="${S.view==='sheet'?'act':''}">📋 Daily sheet</button><button data-act="view" data-id="cards" class="${S.view==='cards'?'act':''}">🗂 All loads</button></div>`;
 }
-function sheetView(){
-  if(!S.day) S.day = todayYmd();
-  const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  const sent = rows.filter(isSent).length;
-  const dn = new Date(S.day+'T12:00').toLocaleDateString([], {weekday:'long', month:'short', day:'numeric', year:'numeric'});
+function sheetRows(list, withDate){
   const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
   const truckSel = (l) => {
     const cur = l.driverId || l.planDriverId || '';
-    return `<select class="w-truck" data-f="truck" data-id="${l.id}"><option value="">— truck —</option>${trucks.map(d=>`<option value="${d.id}" ${cur===d.id?'selected':''}>${d.truck?esc(d.truck)+' — ':''}${esc(d.name)}</option>`).join('')}</select>`;
+    const byName = S.drivers.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+    const day = loadDate(l), off = d => { const o = offNote(d.id, day); return o ? ' · '+o : ''; };
+    return `<td><select class="w-trk" data-f="truck" data-link="pick" data-id="${l.id}"><option value="">— truck —</option>${trucks.filter(d=>d.truck).map(d=>`<option value="${d.id}" ${cur===d.id?'selected':''}>${esc(d.truck)}${off(d)}</option>`).join('')}</select></td>
+      <td><select class="w-drv" data-f="truck" data-link="pick" data-id="${l.id}"><option value="">— driver —</option>${byName.map(d=>`<option value="${d.id}" ${cur===d.id?'selected':''}>${esc(d.name)}${off(d)}</option>`).join('')}</select></td>`;
   };
   const row = (l, i) => {
+    const dateCell = withDate ? `<td style="white-space:nowrap"><input type="date" data-f="date" data-id="${l.id}" value="${esc(loadDate(l))}" style="width:140px"></td>` : '';
     const done = isSent(l);
     return `<tr class="${done?'sent':''}">
       <td class="num">${i+1}${l.source==='email'?'<div title="From email">📧</div>':''}</td>
-      <td>${truckSel(l)}</td>
+      ${dateCell}${truckSel(l)}
       <td><input data-f="pickup" data-id="${l.id}" value="${esc(placeTxt(l.pickup))}" placeholder="Pickup from"></td>
       <td><input data-f="delivery" data-id="${l.id}" value="${esc(placeTxt(l.delivery))}" placeholder="Delivery address"></td>
       <td><input class="w-pin" data-f="pin" data-id="${l.id}" value="${esc(l.pin)}"></td>
       <td><input data-f="material" data-id="${l.id}" list="matList2" value="${esc(l.material)}"></td>
       <td><input class="w-qty" data-f="qty" data-id="${l.id}" inputmode="decimal" value="${esc(l.qty)}"></td>
-      <td><input class="w-trl" data-f="trailer" data-id="${l.id}" list="trList2" value="${esc(l.trailer)}"></td>
+      <td><select class="w-trl" data-f="trailer" data-id="${l.id}" data-prev="${esc(l.trailer)}">${trailerOptions(l.trailer||'')}</select></td>
       <td><textarea data-f="notes" data-id="${l.id}" rows="1">${esc(l.notes)}</textarea></td>
-      <td style="white-space:nowrap">${done ? pill(l.status) : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>`}</td>
+      <td style="white-space:nowrap">${done ? pill(l.status)+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>`}</td>
       <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}</td>
     </tr>`;
   };
+  return list.map(row).join('');
+}
+const sheetHead = withDate => `<thead><tr><th>#</th>${withDate?'<th>Date</th>':''}<th>Truck #</th><th>Driver</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material type</th><th>Qty (T)</th><th>Trailer</th><th>Special instructions</th><th>Send / status</th><th></th></tr></thead>`;
+const sheetLists = `<datalist id="trList2"><option value="B-train"></option></datalist><datalist id="matList2"><option value="Fly ash"></option><option value="Cement"></option></datalist>`;
+function sheetView(){
+  if(!S.day) S.day = todayYmd();
+  const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const sent = rows.filter(isSent).length;
+  const dn = new Date(S.day+'T12:00').toLocaleDateString([], {weekday:'long', month:'short', day:'numeric', year:'numeric'});
   return `${viewSwitch()}
   <div class="daybar">
     <button class="btn sm" data-act="day" data-id="-1">◀</button>
@@ -457,13 +938,12 @@ function sheetView(){
     <span class="muted small">${rows.length} load${rows.length===1?'':'s'} · ${sent} sent</span>
   </div>
   <div class="tbl-wrap"><table class="ds">
-    <thead><tr><th>#</th><th>Truck to dispatch</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material type</th><th>Qty (T)</th><th>Trailer</th><th>Special instructions</th><th>Send</th><th></th></tr></thead>
-    <tbody>${rows.map(row).join('')}</tbody>
+    ${sheetHead(false)}
+    <tbody>${sheetRows(rows, false)}</tbody>
   </table>
   <button class="addrow" data-act="addRow">＋ Add row</button></div>
   ${rows.length?'':'<div class="empty">No loads for this day yet. Tap <b>＋ Add row</b> to start.</div>'}
-  <datalist id="trList2"><option value="B-train"></option></datalist>
-  <datalist id="matList2"><option value="Fly ash"></option><option value="Cement"></option></datalist>
+  ${sheetLists}
   <div class="small muted" style="margin-top:8px">Changes save automatically. A row only goes to the driver when you press <b>Send</b>. Tap ⋯ for times, ferry and PDF.</div>`;
 }
 // save a cell as soon as it changes
@@ -477,15 +957,59 @@ async function saveCell(el){
     if(isSent(l)){
       if(!v){ toast('A sent load needs a truck — use ⋯ to unassign it'); render(); return; }
       if(v===l.driverId) return;
-      upd = {...upd, driverId:v, history:arrayUnion({s:l.status, ts:now, by:'dispatch', note:'Reassigned to '+driverName(v)})};
+      upd = {...upd, driverId:v, history:arrayUnion({s:l.status, ts:now, by:'dispatch', who:ME(), note:'Reassigned to '+driverName(v)})};
     } else upd.planDriverId = v;
   }
+  else if(f==='date'){ if(!v) return; upd.date = v; }
   else upd[f] = v;
   try{ await updateDoc(doc(db,'loads',l.id), upd); }catch(e){ toast('Save failed: '+(e.code||e.message)); }
 }
 $('#main').addEventListener('change', e => {
+  if(e.target.id==='hrMonth'){ S.hrMonth = e.target.value; render(); return; }
+  if(e.target.id==='stMonth'){ S.stMonth = e.target.value; render(); return; }
+  if(e.target.id==='stCompany'){ setDoc(doc(db,'settings','main'), {stmtCompany: e.target.value.trim()}, {merge:true}).then(()=>toast('Header saved')); return; }
+  if(e.target.dataset.ded!==undefined && e.target.dataset.f){
+    const {st} = stBuild(S.stMonth, S.stDriver); const deds = st.deductions.map(x=>({...x})); const i = +e.target.dataset.ded, f = e.target.dataset.f;
+    let v = e.target.value.trim(); if(['qty','rate','amount'].includes(f)) v = v.replace(/[$,\s]/g,'');
+    if(['qty','rate','amount'].includes(f) && v && isNaN(+v)){ toast('Enter a number'); return; }
+    deds[i][f] = v;
+    if(f==='code'){ const t = STMT_CODES.find(c=>c[0]===v); if(t && (!deds[i].desc || STMT_CODES.some(c=>c[1]===deds[i].desc))) deds[i].desc = t[1]; }
+    if((f==='qty'||f==='rate') && deds[i].qty!=='' && deds[i].rate!=='' && !isNaN(+deds[i].qty) && !isNaN(+deds[i].rate)) deds[i].amount = String(Math.round(+deds[i].qty * +deds[i].rate * 100)/100);
+    stSaveDeds(deds); return;
+  }
+  if(e.target.dataset.price){
+    const raw = e.target.value.replace(/[$,\s]/g,'');
+    if(raw && isNaN(+raw)){ toast('Enter a number, like 850 or 850.50'); return; }
+    const v = raw ? String(Math.round(+raw*100)/100) : '';
+    updateDoc(doc(db,'loads',e.target.dataset.price), v ? {price:v, pricedAt:Date.now()} : {price:deleteField(), pricedAt:deleteField()})
+      .then(()=>toast(v ? 'Price saved: $'+(+v).toFixed(2) : 'Price cleared')).catch(err=>toast('Save failed: '+(err.code||err.message)));
+    return;
+  }
+  if(e.target.id==='hrTruck'){ S.hrTruck = e.target.value; render(); return; }
+  if(e.target.id==='loadSearch') return;
   if(e.target.id==='dayPick'){ if(e.target.value){ S.day = e.target.value; render(); } return; }
+  if(e.target.dataset.f==='trailer' && e.target.closest('table.ds')){
+    if(e.target.value==='__new'){ addTrailer(e.target).then(v => { if(v){ e.target.dataset.prev = v; saveCell(e.target); } }); return; }
+    e.target.dataset.prev = e.target.value;
+  }
+  if(e.target.dataset.link==='pick'){
+    const tr = e.target.closest('tr');
+    tr.querySelectorAll('select[data-link="pick"]').forEach(x => { if(x!==e.target) x.value = e.target.value; });
+    const ut = usualTrailer(e.target.value), tsel = tr.querySelector('select[data-f="trailer"]');
+    if(ut && tsel && tsel.value!==ut){
+      if(![...tsel.options].some(o=>o.value===ut)) tsel.insertBefore(new Option(ut, ut), tsel.querySelector('option[value="__new"]'));
+      tsel.value = ut; tsel.dataset.prev = ut; saveCell(tsel);
+    }
+    const ld = S.loads.find(x=>x.id===e.target.dataset.id), on = ld && e.target.value ? offNote(e.target.value, loadDate(ld)) : '';
+    if(on) toast(`⚠️ ${driverName(e.target.value)} is ${on.startsWith('OFF')?'off':'booked for an '+on} on ${dLong(loadDate(ld))}`);
+    else if(e.target.value && !tr.querySelector('select.w-trk').value) toast(driverName(e.target.value)+' has no truck # yet — add it under Drivers');
+  }
   if(e.target.closest('table.ds') && e.target.dataset.f) saveCell(e.target);
+});
+$('#main').addEventListener('input', e => {
+  if(e.target.id!=='loadSearch') return;
+  S.search = e.target.value; const pos = e.target.selectionStart;
+  clearTimeout(S._st); S._st = setTimeout(() => { render(); const i = $('#loadSearch'); if(i){ i.focus(); i.setSelectionRange(pos,pos); } }, 250);
 });
 $('#main').addEventListener('focusout', () => setTimeout(() => {
   const ae = document.activeElement;
@@ -526,16 +1050,17 @@ function showLoad(id, refresh){
   const un = l.status==='Unassigned' || l.status==='Draft';
   const assignBox = `<div class="sec" ${un?'style="border:1px solid var(--bad);border-radius:12px;padding:10px"':''}><h3>${un?'⚠️ Assign a driver':'Driver'}</h3><div class="row"><select id="assignDrv" style="flex:1">${un?'<option value="">— choose driver —</option>':''}${S.drivers.map(d=>`<option value="${d.id}" ${l.driverId===d.id?'selected':''}>${esc(d.name)}${d.truck?' · Truck '+esc(d.truck):''}</option>`).join('')}</select><button class="btn ${un?'pri':''}" data-act="assign" data-id="${l.id}">${un?'Send to driver':'Reassign'}</button></div></div>`;
   const filesBox = S.files.length ? `<div class="sec"><h3>Shipment documents</h3>${S.files.map(f=>`<a class="btn sm" href="${f.url}" target="_blank" download="${esc(f.name)}" style="display:inline-block;margin:0 6px 6px 0;text-decoration:none">📄 ${esc(f.name)}</a>`).join('')}</div>` : '';
-  const hist = (l.history||[]).slice().reverse().map(h=>`<div><b>${esc(h.s)}</b> <span class="muted small">${fmt(h.ts)} · ${h.by==='driver'?'driver':'dispatch'}</span>${h.lat?` · <a href="${pinLink(h.lat,h.lng)}" target="_blank">📍 map</a>`:''}${h.note?`<div class="small muted">${esc(h.note)}</div>`:''}</div>`).join('');
+  const hist = (l.history||[]).slice().reverse().map(h=>`<div><b>${esc(h.s)}</b> <span class="muted small">${fmt(h.ts)} · ${h.by==='driver'?'driver':h.by==='email'?'email':'dispatch'+(h.who?' ('+esc(h.who)+')':'')}</span>${h.lat?` · <a href="${pinLink(h.lat,h.lng)}" target="_blank">📍 map</a>`:''}${h.note?`<div class="small muted">${esc(h.note)}</div>`:''}</div>`).join('');
   const photos = S.pods.filter(p=>p.kind!=='sig'), sigs = S.pods.filter(p=>p.kind==='sig');
   openSheet(`<h2>Load #${esc(l.loadNo)} <button class="x" data-act="close">×</button></h2>
-    <div class="row">${pill(l.status)} <span class="muted small">👤 ${esc(driverName(l.driverId))}${l.source==='email'?' · 📧 from email':''}</span></div>
+    <div class="row">${pill(l.status)} <span class="muted small">👤 ${esc(driverName(l.driverId))}${l.sentBy?' · sent by '+esc(l.sentBy)+(l.sentAt?' '+fmt(l.sentAt):''):''}${l.source==='email'?' · 📧 from email':''}</span></div>
     ${assignBox}${filesBox}
     <div class="sec"><h3>Pickup</h3><div><b>${esc(l.pickup?.name)}</b></div>${l.pickup?.addr?`<a href="${mapsLink(l.pickup.addr)}" target="_blank">${esc(l.pickup.addr)}</a>`:''}<div class="muted small">${fmtT(l.pickup?.time)}</div></div>
     <div class="sec"><h3>Delivery</h3><div><b>${esc(l.delivery?.name)}</b></div>${l.delivery?.addr?`<a href="${mapsLink(l.delivery.addr)}" target="_blank">${esc(l.delivery.addr)}</a>`:''}<div class="muted small">${fmtT(l.delivery?.time)}</div></div>
     <div class="sec"><h3>Details</h3>${[['Truck', truckOf(l.driverId)], ['PIN no', l.pin], ['Material', l.material], ['Quantity', qtyTxt(l)], ['Trailer', l.trailer], ['PO #', l.ref], ['⛴️ Ferry', needsFerry(l)?(l.ferry||'Yes'):'']].filter(r=>r[1]).map(r=>`<div>${r[0]}: <b>${esc(r[1])}</b></div>`).join('')||'<div class="muted small">—</div>'}</div>
     ${l.notes?`<div class="sec"><h3>Special instructions</h3><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
     ${l.lastLoc?`<div class="sec"><h3>Last location</h3><a href="${pinLink(l.lastLoc.lat,l.lastLoc.lng)}" target="_blank">📍 Open in Maps</a> <span class="muted small">${ago(l.lastLoc.ts)}</span></div>`:''}
+    ${l.noPhotoReason?`<div class="sec"><div class="card" style="border-color:var(--bad);cursor:default;background:#fff6f4"><b style="color:var(--bad)">⚠️ Delivered without a BOL photo</b><div class="small">Driver's reason: ${esc(l.noPhotoReason)}</div></div></div>`:''}
     <div class="sec"><h3>Proof of delivery / documents (${photos.length+sigs.length})</h3>
       ${photos.length||sigs.length?`<div class="pods">${photos.map(p=>`<img src="${p.img}" alt="doc">`).join('')}${sigs.map(p=>`<img src="${p.img}" alt="signature" title="${esc(p.signer||'')}">`).join('')}</div>${sigs.map(p=>`<div class="small muted">Signed by ${esc(p.signer||'—')} · ${fmt(p.ts)}</div>`).join('')}`:'<div class="muted small">None yet.</div>'}</div>
     <div class="sec"><h3>Set status</h3><div class="row"><select id="setStatus" style="flex:1">${STATUSES.filter(s=>s!=='On ferry'||needsFerry(l)||l.status==='On ferry').map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn" data-act="setStatus" data-id="${l.id}">Update</button></div></div>
@@ -553,8 +1078,9 @@ function loadForm(id){
     <input type="file" id="pdfIn" accept="application/pdf,.pdf" style="display:none">
     <button type="button" class="btn" id="pdfBtn" style="width:100%;margin-bottom:4px">📄 ${l?'Attach a PDF':'Attach Heidelberg PDF (fills the form)'}</button>
     <div class="small muted" id="pdfInfo"></div>
-    <div class="two"><div><label>Truck to dispatch</label><select name="driverId"><option value="" ${l&&!l.driverId?'selected':''}>— Unassigned —</option>${S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true})).map(d=>`<option value="${d.id}" ${l?.driverId===d.id?'selected':''}>${d.truck?'Truck '+esc(d.truck)+' — ':''}${esc(d.name)}</option>`).join('')}</select></div>
-    <div><label>Load #</label><input name="loadNo" required value="${esc(l?.loadNo||nextNo)}"></div></div>
+    <div class="two"><div><label>Truck #</label><select id="fTruck"><option value="">— truck —</option>${S.drivers.filter(d=>d.truck).sort((a,b)=>String(a.truck).localeCompare(String(b.truck),undefined,{numeric:true})).map(d=>`<option value="${d.id}" ${(l?.driverId||l?.planDriverId)===d.id?'selected':''}>${esc(d.truck)}</option>`).join('')}</select></div>
+    <div><label>Driver</label><select name="driverId"><option value="" ${l&&!l.driverId?'selected':''}>— Unassigned —</option>${S.drivers.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="${d.id}" ${l?.driverId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div></div>
+    <label>Load #</label><input name="loadNo" required value="${esc(l?.loadNo||nextNo)}">
     <fieldset><legend>Pickup from</legend>
       <label>Name</label><input name="pName" placeholder="e.g. Heidelberg Delta" value="${esc(l?.pickup?.name)}">
       <label>Address</label><input name="pAddr" value="${esc(l?.pickup?.addr)}">
@@ -565,7 +1091,7 @@ function loadForm(id){
       <label>Appointment</label><input type="datetime-local" name="dTime" value="${esc(l?.delivery?.time)}"></fieldset>
     <div class="two"><div><label>PIN no</label><input name="pin" value="${esc(l?.pin)}"></div><div><label>PO # (optional)</label><input name="ref" value="${esc(l?.ref)}"></div></div>
     <div class="two"><div><label>Material type</label><input name="material" list="matList" value="${esc(l?.material)}"></div><div><label>Quantity (tonnes)</label><input name="qty" inputmode="decimal" value="${esc(l?.qty)}"></div></div>
-    <label>Trailer</label><input name="trailer" list="trList" value="${esc(l ? l.trailer : 'B-train')}">
+    <label>Trailer</label><select name="trailer" data-prev="${esc(l?.trailer||'')}">${trailerOptions(l?.trailer||'')}</select>
     <datalist id="trList"><option value="B-train"></option></datalist>
     <datalist id="matList"><option value="Fly ash"></option><option value="Cement"></option></datalist>
     <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);margin-top:14px;cursor:pointer"><input type="checkbox" name="viaFerry" id="viaFerry" style="width:20px;height:20px" ${l&&needsFerry(l)?'checked':''}> ⛴️ This load takes the ferry</label>
@@ -574,6 +1100,12 @@ function loadForm(id){
     <button class="btn pri" style="width:100%;margin-top:14px">${l?'Save changes':'Dispatch load'}</button>
   </form>`);
   const fm = $('#lf');
+  const fillTrailer = id => { const ut = usualTrailer(id), t = fm.elements.trailer; if(!ut) return;
+    if(![...t.options].some(o=>o.value===ut)) t.insertBefore(new Option(ut, ut), t.querySelector('option[value="__new"]'));
+    t.value = ut; t.dataset.prev = ut; };
+  $('#fTruck').onchange = () => { fm.elements.driverId.value = $('#fTruck').value; fillTrailer($('#fTruck').value); };
+  fm.elements.driverId.onchange = () => { $('#fTruck').value = [...$('#fTruck').options].some(o=>o.value===fm.elements.driverId.value) ? fm.elements.driverId.value : ''; fillTrailer(fm.elements.driverId.value); };
+  fm.elements.trailer.onchange = async e => { if(e.target.value==='__new'){ const v = await addTrailer(e.target); if(v) e.target.dataset.prev = v; } else e.target.dataset.prev = e.target.value; };
   const syncFerry = () => { $('#ferryBox').style.display = fm.elements.viaFerry.checked ? 'block' : 'none'; };
   fm.elements.viaFerry.onchange = syncFerry;
   $('#pdfBtn').onclick = () => $('#pdfIn').click();
@@ -609,14 +1141,15 @@ function loadForm(id){
       if(l){
         loadId = l.id;
         if(l.driverId!==data.driverId){
-          if((l.status==='Unassigned'||l.status==='Draft') && data.driverId){ data.status = 'Assigned'; data.planDriverId = deleteField(); }
+          if((l.status==='Unassigned'||l.status==='Draft') && data.driverId){ data.status = 'Assigned'; data.planDriverId = deleteField(); data.sentAt = now; data.sentBy = ME(); }
           if(!data.driverId) data.status = 'Unassigned';
-          data.history = arrayUnion({s:data.status||l.status,ts:now,by:'dispatch',note: data.driverId ? 'Sent to '+driverName(data.driverId) : 'Unassigned'});
+          data.history = arrayUnion({s:data.status||l.status,ts:now,by:'dispatch', who:ME(),note: data.driverId ? 'Sent to '+driverName(data.driverId) : 'Unassigned'});
         }
         await updateDoc(doc(db,'loads',l.id), data); toast('Load updated');
       } else {
         const st = data.driverId ? 'Assigned' : 'Unassigned';
-        Object.assign(data,{date:(f.dTime||f.pTime||'').slice(0,10) || S.day || todayYmd(),status:st,source:attach?'pdf':'manual',createdAt:now,history:[{s:st,ts:now,by:'dispatch',note:data.driverId?'Sent to '+driverName(data.driverId):'Created — no driver yet'}]});
+        if(data.driverId){ data.sentAt = now; data.sentBy = ME(); }
+        Object.assign(data,{date:(f.dTime||f.pTime||'').slice(0,10) || S.day || todayYmd(),status:st,source:attach?'pdf':'manual',createdAt:now,history:[{s:st,ts:now,by:'dispatch', who:ME(),note:data.driverId?'Sent to '+driverName(data.driverId):'Created — no driver yet'}]});
         if(attach?.shipmentId) data.shipmentId = attach.shipmentId;
         const ref = attach?.shipmentId ? doc(db,'loads','HM-'+attach.shipmentId) : doc(collection(db,'loads'));
         if(attach?.shipmentId && S.loads.some(x=>x.id===ref.id)){ toast('Shipment '+attach.shipmentId+' is already on the board'); return; }
@@ -639,7 +1172,7 @@ function driversView(){
   <div class="list">${S.drivers.map(d=>{
     const cur = S.loads.filter(l=>l.driverId===d.id && l.status!=='Delivered').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
     return `<div class="item"><div class="ava">${esc((d.name||'?')[0].toUpperCase())}</div>
-      <div class="grow"><b>${esc(d.name)}</b> <span class="muted small">${d.truck?'Truck '+esc(d.truck):''}</span>
+      <div class="grow"><b>${esc(d.name)}</b> <span class="muted small">${d.truck?'Truck '+esc(d.truck):''}${d.trailer?' · Trailer '+esc(d.trailer):''}</span>
       <div class="small">${cur?`#${esc(cur.loadNo)} ${pill(cur.status)}`:'<span class="muted">No active load</span>'}</div>
       ${d.phone?`<div class="small"><a href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div>`:''}</div>
       <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-act="shareDriver" data-id="${d.id}">Setup link</button><button class="btn sm" data-act="editDriver" data-id="${d.id}">Edit</button></div></div>`;
@@ -650,12 +1183,17 @@ function driverForm(id){
   openSheet(`<h2>${d?'Edit driver':'Add driver'} <button class="x" data-act="close">×</button></h2>
   <form id="df"><label>Name</label><input name="name" required value="${esc(d?.name)}">
   <div class="two"><div><label>Phone</label><input name="phone" type="tel" value="${esc(d?.phone)}"></div><div><label>Truck #</label><input name="truck" value="${esc(d?.truck)}"></div></div>
+  <label>Usual trailer</label><select name="trailer" id="drvTrailer" data-prev="${esc(d?.trailer||'')}">${trailerOptions(d?.trailer||'')}</select>
+  <div class="small muted">Fills in automatically when this driver's truck is picked. Dispatch can still change it per load.</div>
+  <label>Address (shown on pay statements)</label><input name="address" value="${esc(d?.address)}" placeholder="Street, City, Province, Postal code">
   <label>Driver PIN (4 digits)</label><input name="pin" inputmode="numeric" pattern="\\d{4}" required value="${esc(d?.pin||String(Math.floor(1000+Math.random()*9000)))}">
   <button class="btn pri" style="width:100%;margin-top:14px">Save</button>
   ${d?`<button type="button" class="btn bad" style="width:100%;margin-top:8px" data-act="delDriver" data-id="${d.id}">Remove driver</button>`:''}</form>`);
+  $('#drvTrailer').onchange = async e => { if(e.target.value==='__new'){ const v = await addTrailer(e.target); if(v) e.target.dataset.prev = v; } else e.target.dataset.prev = e.target.value; };
   $('#df').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    const data = {name:f.name.trim(),phone:f.phone.trim(),truck:f.truck.trim(),pin:f.pin.trim()};
+    const tl = (f.trailer||'').trim();
+    const data = {name:f.name.trim(),phone:f.phone.trim(),truck:f.truck.trim(),trailer:tl,trailerUnit:unitByLabel(tl)||(tl?{type:'Other',label:tl}:null),address:(f.address||'').trim(),pin:f.pin.trim()};
     try{ d ? await updateDoc(doc(db,'drivers',d.id),data) : await addDoc(collection(db,'drivers'),data); closeSheet(); toast('Driver saved'); }
     catch(err){ toast('Save failed: '+(err.code||err.message)); }
   };
@@ -674,7 +1212,7 @@ function chatView(){
   const d = S.drivers.find(x=>x.id===S.chatDriver);
   const ms = S.messages.filter(m=>m.driverId===S.chatDriver);
   return `<div class="chat"><div class="row"><button class="btn sm" data-act="backChat">‹ Back</button><b style="flex:1">${esc(d?.name)}</b>${d?.phone?`<a class="btn sm" href="tel:${esc(d.phone)}">📞 Call</a>`:''}</div>
-  <div class="msgs" id="msgs">${ms.map(m=>`<div class="m ${m.from==='dispatch'?'me':''}">${esc(m.text)}<small>${fmt(m.ts)}${m.from==='dispatch'&&m.readR?' · seen':''}</small></div>`).join('')||'<div class="empty">No messages yet.</div>'}</div>
+  <div class="msgs" id="msgs">${ms.map(m=>`<div class="m ${m.from==='dispatch'?'me':''}">${esc(m.text)}<small>${fmt(m.ts)}${m.from==='dispatch'&&m.who?' · '+esc(m.who):''}${m.from==='dispatch'&&m.readR?' · seen':''}</small></div>`).join('')||'<div class="empty">No messages yet.</div>'}</div>
   <form class="send" id="sendF"><input id="msgIn" placeholder="Message ${esc(d?.name)}…" autocomplete="off"><button class="btn pri">Send</button></form></div>`;
 }
 function markRead(){
@@ -685,7 +1223,7 @@ function markRead(){
 $('#main').addEventListener('submit', e => {
   if(e.target.id!=='sendF') return; e.preventDefault();
   const t = $('#msgIn').value.trim(); if(!t) return;
-  addDoc(collection(db,'messages'), {driverId:S.chatDriver, from:'dispatch', text:t, ts:Date.now(), readD:true, readR:false});
+  addDoc(collection(db,'messages'), {driverId:S.chatDriver, from:'dispatch', who:ME(), text:t, ts:Date.now(), readD:true, readR:false});
   $('#msgIn').value='';
 });
 
@@ -693,6 +1231,13 @@ $('#main').addEventListener('submit', e => {
 function settingsView(){
   const cfg = LS.get('fb_cfg', DEFAULT_CFG);
   return `${S.connErr?`<div class="card" style="border-color:var(--bad);cursor:default"><b style="color:var(--bad)">Couldn't connect:</b> ${esc(S.connErr)}<div class="small muted">If it says <i>admin-restricted-operation</i> or <i>operation-not-allowed</i>, turn on Anonymous sign-in (step 4 below).</div></div>`:''}
+  <div class="sec"><h3>Dispatchers</h3>
+    <div class="small" style="margin-bottom:6px">On this device: <b>${esc(LS.get('dispatcher_name','') || '—')}</b> <button class="btn sm" data-act="switchWho">Switch</button></div>
+    ${(S.settings.dispatchers||[]).map(n=>`<div class="row" style="margin-bottom:4px"><span style="flex:1">👤 ${esc(n)}</span><button class="btn sm bad" data-act="rmWho" data-id="${esc(n)}">Remove</button></div>`).join('') || '<div class="small muted">No names yet.</div>'}
+    <div class="small muted">Names are added the first time someone picks "Who is dispatching?".</div></div>
+  <div class="sec"><h3>Team links</h3>
+    ${[['HR — dispatched loads, view + export', BASE_URL+'?hr'], ['Shop — maintenance requests', BASE_URL+'?shop'], ['Drivers', DRIVER_URL]].map(([t,u])=>`<div class="row" style="margin-bottom:6px"><div style="flex:1;min-width:200px"><b class="small">${t}</b><div class="small"><a href="${u}" target="_blank">${esc(u)}</a></div></div><button class="btn sm" data-act="copyLink" data-id="${esc(u)}">Copy</button></div>`).join('')}
+    <div class="small muted">Anyone with the HR or Shop link can open that screen, so only share it with those people.</div></div>
   <div class="sec"><h3>Heidelberg pickup</h3>
     <label>Delta plant address (filled into every email load)</label><input id="plantAddr" placeholder="Street, Delta, BC" value="${esc(S.settings.plantAddr||'')}">
     <button class="btn" style="margin-top:8px" data-act="savePlant">Save</button></div>
@@ -731,6 +1276,51 @@ const actions = {
   backChat: () => { S.chatDriver=null; render(); },
   msgDriver: id => { closeSheet(); S.tab='chat'; S.chatDriver=id; render(); },
   view(v){ S.view = v; render(); },
+  hrExport(){ hrExport(); },
+  switchWho(){ pickDispatcher(true); },
+  async rmWho(n){ if(!confirm('Remove '+n+' from the dispatcher list? Past loads keep their name.')) return; await setDoc(doc(db,'settings','main'), {dispatchers: (S.settings.dispatchers||[]).filter(x=>x!==n)}, {merge:true}); },
+  stOpen(id){ S.stDriver = id || ''; render(); window.scrollTo(0,0); },
+  stAddDed(){ const {st} = stBuild(S.stMonth, S.stDriver); stSaveDeds([...st.deductions, {date:monthEndYmd(S.stMonth), code:'ADVANCE', desc:'Advance', qty:'1', rate:'', amount:''}]); },
+  stDelDed(i){ const {st} = stBuild(S.stMonth, S.stDriver); const d = st.deductions.slice(); d.splice(+i,1); stSaveDeds(d); },
+  stCopyLast(){
+    const [y,m] = S.stMonth.split('-').map(Number); const p = new Date(y, m-2, 15); const pm = `${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,'0')}`;
+    const prev = S.statements[stId(pm, S.stDriver)];
+    if(!prev?.deductions?.length){ toast('No deductions saved for '+monthLabel(pm)); return; }
+    const {st} = stBuild(S.stMonth, S.stDriver);
+    if(st.deductions.length && !confirm('Add last month\'s deductions to the ones already here?')) return;
+    stSaveDeds([...st.deductions, ...prev.deductions.map(d=>({...d, date:monthEndYmd(S.stMonth)}))]);
+    toast('Copied '+prev.deductions.length+' deductions — check the amounts');
+  },
+  stPrint(){ printStatement(stBuild(S.stMonth, S.stDriver).st); },
+  async stPublish(){
+    const {st, missing} = stBuild(S.stMonth, S.stDriver);
+    if(missing.length && !confirm(`${missing.length} load(s) have no price and will be left off. Send anyway?`)) return;
+    const T = stmtTotals(st), now = Date.now();
+    await setDoc(doc(db,'statements',stId(S.stMonth,S.stDriver)), {...st, publishedAt:now, totals:T, status:'published', dirty:false, updatedAt:now}, {merge:true});
+    toast(`Statement sent to ${st.name} — net ${money2(T.net)}`);
+  },
+  hrSection(v){ S.hrSection = v; S.hrShow = 'all'; render(); },
+  hrShow(v){ S.hrShow = v; render(); },
+  hrPhotos(id){ const l = S.loads.find(x=>x.id===id); showPhotos('pods','loadId',id, l?`Load #${l.loadNo} · ${placeTxt(l.delivery)} · PIN ${l.pin||'—'}`:''); },
+  async hrOriginals(id){
+    const l = S.loads.find(x=>x.id===id); if(!l) return;
+    if(hasOriginals(l) && !confirm('Mark original paperwork as NOT received?')) return;
+    await updateDoc(doc(db,'loads',id), hasOriginals(l) ? {originalsAt: deleteField(), originalsBy: deleteField()} : {originalsAt: Date.now(), originalsBy: 'hr'});
+  },
+  repFilter(v){ S.repFilter = v; render(); },
+  toFilter(v){ S.toFilter = v; render(); },
+  async toDecide(id, el){
+    const st = el.dataset.s; const r = S.timeoff.find(x=>x.id===id); if(!r) return;
+    if(st==='Cancelled' && !confirm(`Cancel ${r.driverName}'s approved ${r.type.toLowerCase()}?`)) return;
+    const inp = el.closest('.card').querySelector('.to-reply input'); const reply = inp ? inp.value.trim() : '';
+    if(inp){ inp.value = ''; inp.blur(); }
+    await updateDoc(doc(db,'timeoff',id), {status:st, decidedAt:Date.now(), decidedBy:ME(), ...(reply?{reply}:{})});
+    toast(`${r.driverName}: ${st.toLowerCase()}`);
+  },
+  repItem(id, el){ const i = +el.dataset.i; repairUpdate(id, r => { const items = (r.items||[]).map((x,k)=>k===i?{...x, done:!x.done, doneBy:!x.done?ROLE:'', doneAt:!x.done?Date.now():0}:x); const all = items.length && items.every(x=>x.done); return {items, ...(all && r.status!=='Fixed' ? {status:'Fixed', history:arrayUnion({s:'Fixed', ts:Date.now(), by:ROLE})} : (!all && r.status==='Open' && items.some(x=>x.done)) ? {status:'In progress', history:arrayUnion({s:'In progress', ts:Date.now(), by:ROLE})} : {})}; }); },
+  repStatus(id, el){ const st = el.dataset.s; repairUpdate(id, r => r.status===st ? {} : {status:st, history:arrayUnion({s:st, ts:Date.now(), by:ROLE})}); },
+  repPhotos(id){ const r = S.repairs.find(x=>x.id===id); showPhotos('repairPhotos','repairId',id, r?`Trailer ${r.trailerNo} · ${r.trailerType}`:''); },
+  copyLink(url){ navigator.clipboard.writeText(url).then(()=>toast('Link copied')).catch(()=>prompt('Copy this link:', url)); },
   day(d){
     if(d==='0'){ S.day = todayYmd(); }
     else { const t = new Date((S.day||todayYmd())+'T12:00'); t.setDate(t.getDate()+(+d)); S.day = ymd(t); }
@@ -741,8 +1331,8 @@ const actions = {
     const n = String(1000 + S.loads.length + 1);
     await addDoc(collection(db,'loads'), {loadNo:n, date:S.day, status:'Draft', driverId:'', planDriverId:'', source:'sheet',
       pickup:{name: last?.pickup?.name || 'Heidelberg Delta', addr:'', time:''}, delivery:{name:'', addr:'', time:''},
-      pin:'', material: last?.material || '', qty:'', trailer:'B-train', notes:'', ref:'', viaFerry:false, ferry:'',
-      createdAt:now, updatedAt:now, history:[{s:'Draft', ts:now, by:'dispatch', note:'Row added'}]});
+      pin:'', material: last?.material || '', qty:'', trailer:'', notes:'', ref:'', viaFerry:false, ferry:'',
+      createdAt:now, updatedAt:now, history:[{s:'Draft', ts:now, by:'dispatch', who:ME(), note:'Row added'}]});
     setTimeout(()=>{ const r = [...document.querySelectorAll('table.ds tbody tr')].pop(); r?.querySelector('select')?.focus(); }, 300);
   },
   async sendRow(id){
@@ -750,9 +1340,9 @@ const actions = {
     if(!drv){ toast('Pick a truck first'); return; }
     if(!placeTxt(l.delivery)){ toast('Add the delivery address first'); return; }
     const now = Date.now();
-    await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status:'Assigned', sentAt:now, updatedAt:now,
-      history:arrayUnion({s:'Assigned', ts:now, by:'dispatch', note:'Sent to '+driverName(drv)+(truckOf(drv)?' (Truck '+truckOf(drv)+')':'')})});
-    toast(`Sent to ${truckOf(drv)?'Truck '+truckOf(drv)+' — ':''}${driverName(drv)}`);
+    await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status:'Assigned', sentAt:now, sentBy:ME(), updatedAt:now,
+      history:arrayUnion({s:'Assigned', ts:now, by:'dispatch', who:ME(), note:'Sent to '+driverName(drv)+(truckOf(drv)?' (Truck '+truckOf(drv)+')':'')})});
+    toast(`Sent to ${truckOf(drv)?'Truck '+truckOf(drv)+' — ':''}${driverName(drv)} · by ${ME()}`);
   },
   openRow(id){ showLoad(id); },
   async delRow(id){
@@ -766,12 +1356,12 @@ const actions = {
     if(!drv){ toast('Choose a driver first'); return; }
     if(drv===l.driverId && l.status!=='Unassigned'){ toast('Already with '+driverName(drv)); return; }
     const now = Date.now(), status = l.status==='Unassigned' ? 'Assigned' : l.status;
-    await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status, updatedAt:now, history:arrayUnion({s:status, ts:now, by:'dispatch', note:(l.driverId?'Reassigned to ':'Sent to ')+driverName(drv)})});
+    await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status, ...(l.sentBy?{}:{sentAt:now, sentBy:ME()}), updatedAt:now, history:arrayUnion({s:status, ts:now, by:'dispatch', who:ME(), note:(l.driverId?'Reassigned to ':'Sent to ')+driverName(drv)})});
     toast(`Load #${l.loadNo} sent to ${driverName(drv)}`);
   },
   async setStatus(id){
     const s = $('#setStatus').value, now = Date.now();
-    await updateDoc(doc(db,'loads',id), {status:s, updatedAt:now, history:arrayUnion({s,ts:now,by:'dispatch'})}); toast('Status set to '+s);
+    await updateDoc(doc(db,'loads',id), {status:s, updatedAt:now, history:arrayUnion({s,ts:now,by:'dispatch', who:ME()})}); toast('Status set to '+s);
   },
   async delLoad(id){
     if(!confirm('Delete this load and its photos?')) return;
@@ -810,7 +1400,7 @@ render(); connect();
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
-const SC = {'Unassigned':'#f85149','Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
+const SC = {'Draft':'#7d8f7f','Unassigned':'#c0392b','Assigned':'#5f7a63','Accepted':'#388e3c','At pickup':'#8d6e00','Loaded':'#b26a00','On ferry':'#00796b','At delivery':'#c25e00','Delivered':'#1b5e20'};
 const NEXT = {'Assigned':['Accepted'],'Accepted':['At pickup'],'At pickup':['Loaded'],'Loaded':['On ferry','At delivery'],'On ferry':['At delivery'],'At delivery':['Delivered']};
 const LABEL = {'Accepted':'✅ Accept load','At pickup':'📍 Arrived at pickup','Loaded':'📦 Loaded — departing','On ferry':'⛴️ On the ferry','At delivery':'📍 Arrived at delivery','Delivered':'✍️ Complete delivery (POD)'};
 const pill = s => `<span class="pill" style="background:${SC[s]||'#555'}22;color:${SC[s]||'#aaa'};border:1px solid ${SC[s]||'#555'}66">${esc(s)}</span>`;
@@ -822,7 +1412,7 @@ let db = null;
 const S = { me: LS.get('drv_id', null), drivers:[], loads:[], messages:[], tab:'loads', open:null, pod:null, seen: new Set(LS.get('seen_loads', [])) };
 const meName = () => (S.drivers.find(d=>d.id===S.me)||{}).name || '';
 
-function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3500); }
+function toast(t){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3500); }
 function buzz(){ try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch{} }
 function parseConfig(text){ const cfg={}; const re=/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g; let m; while((m=re.exec(text))) cfg[m[1]]=m[2]; return (cfg.apiKey&&cfg.projectId&&cfg.appId)?cfg:null; }
 
@@ -886,6 +1476,26 @@ function afterLogin(){
     first = false; render();
   }, e => toast('Sync error: '+(e.code||e.message)));
   let firstM = true;
+  let firstTO = true;
+  onSnapshot(query(collection(db,'timeoff'), where('driverId','==',S.me)), s => {
+    if(!firstTO) s.docChanges().forEach(c => { if(c.type==='modified'){ const r = c.doc.data(); if(r.decidedAt && Date.now()-r.decidedAt<60000 && r.status!=='Cancelled' || r.status==='Cancelled' && r.cancelledBy!=='driver'){ buzz(); toast(`${TO_ICON[r.type]||'📝'} Time off ${r.status.toLowerCase()}: ${toWhen(r)}${r.reply?' — '+r.reply:''}`); } } });
+    firstTO = false;
+    S.timeoff = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+    if(!S.toForm && !S.repForm && !S.pod) render();
+  });
+  onSnapshot(query(collection(db,'statements'), where('driverId','==',S.me)), s => {
+    const prev = new Set((S.statements||[]).map(x=>x.id+':'+x.publishedAt));
+    S.statements = s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==='published').sort((a,b)=>b.month.localeCompare(a.month));
+    if(prev.size && S.statements.some(x=>!prev.has(x.id+':'+x.publishedAt))){ buzz(); toast('💵 New pay statement available — see Me'); }
+    if(!S.repForm && !S.pod) render();
+  });
+  let firstRep = true;
+  onSnapshot(query(collection(db,'repairs'), where('driverId','==',S.me)), s => {
+    if(!firstRep) s.docChanges().forEach(c => { if(c.type==='modified'){ const r=c.doc.data(); const h=(r.history||[]).slice(-1)[0]; if(h && h.by!=='driver' && Date.now()-h.ts<60000){ buzz(); toast(`🔧 Trailer ${r.trailerNo}: ${h.s}`); } } });
+    firstRep = false;
+    S.repairs = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    if(!S.repForm) render();
+  });
   onSnapshot(query(collection(db,'messages'), where('driverId','==',S.me)), s => {
     if(!firstM) s.docChanges().forEach(c => { const d=c.doc.data(); if(c.type==='added' && d.from==='dispatch' && S.tab!=='chat'){ buzz(); toast('💬 Dispatch: '+d.text); } });
     firstM = false;
@@ -895,7 +1505,7 @@ function afterLogin(){
   render();
 }
 
-$('#tabs').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; S.tab=b.dataset.t; S.open=null; S.pod=null; render(); });
+$('#tabs').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; S.tab=b.dataset.t; S.open=null; S.pod=null; S.repForm=null; S.viewStmt=null; S.toForm=null; render(); });
 
 function render(){
   if(!S.me) return;
@@ -905,22 +1515,69 @@ function render(){
   $('#unread').innerHTML = un ? `<span class="badge">${un}</span>` : '';
   if(S.pod) return; // don't wipe POD form mid-entry
   const m = $('#main');
+  const ae = document.activeElement;
+  if(ae && ae.classList && ae.classList.contains('pay') && m.contains(ae)){ S.payDirty = true; return; }
+  S.payDirty = false;
   if(S.tab==='loads') m.innerHTML = S.open ? loadDetail() : loadsList();
   else if(S.tab==='chat'){ m.innerHTML = chatView(); const ms=$('#msgs'); if(ms) ms.scrollTop=ms.scrollHeight; markRead(); }
-  else m.innerHTML = meView();
+  else if(S.tab==='repairs'){ if(!S.repForm) m.innerHTML = driverRepairsView(); }
+  else if(!S.toForm) m.innerHTML = meView();
 }
 
 // ---------- loads ----------
 function loadsList(){
   const act = S.loads.filter(l=>l.status!=='Delivered').sort((a,b)=>(a.pickup?.time||'').localeCompare(b.pickup?.time||'') || (a.createdAt||0)-(b.createdAt||0));
-  const done = S.loads.filter(l=>l.status==='Delivered').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,10);
+  const doneAll = S.loads.filter(l=>l.status==='Delivered');
   const card = l => `<div class="card tap ${S.seen.has(l.id)||l.status!=='Assigned'?'':'new'}" data-open="${l.id}">
     <div class="h"><b>#${esc(l.loadNo)}</b>${pill(l.status)}</div>
     <div class="route small"><i style="background:var(--blue)"></i><div>${esc(l.pickup?.name||l.pickup?.addr||'—')}<div class="muted">${fmtT(l.pickup?.time)}</div></div>
     <i style="background:var(--ok)"></i><div>${esc(l.delivery?.name||l.delivery?.addr||'—')}<div class="muted">${fmtT(l.delivery?.time)}</div></div></div>
     ${l.trailer?`<div class="small muted">Trailer ${esc(l.trailer)}</div>`:''}</div>`;
   return `<h2 style="margin-top:0">Active (${act.length})</h2>${act.map(card).join('') || '<div class="empty">No active loads. You\'ll get a buzz when dispatch sends one.</div>'}
-    ${done.length?`<h2>Recently delivered</h2>${done.map(card).join('')}`:''}`;
+    ${deliveredSheet(doneAll)}`;
+}
+// date a load was delivered (from its history), as YYYY-MM-DD
+function deliveredOn(l){
+  const h = (l.history||[]).filter(x=>x.s==='Delivered').pop();
+  const t = new Date(h ? h.ts : (l.updatedAt||l.createdAt||Date.now()));
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+function deliveredSheet(all){
+  if(!all.length) return '';
+  const months = [...new Set(all.map(l=>deliveredOn(l).slice(0,7)))].sort().reverse();
+  if(!S.dMonth || (S.dMonth!=='all' && !months.includes(S.dMonth))) S.dMonth = months[0];
+  const list = all.filter(l=>S.dMonth==='all' || deliveredOn(l).startsWith(S.dMonth))
+    .sort((a,b)=>deliveredOn(b).localeCompare(deliveredOn(a)) || (b.updatedAt||0)-(a.updatedAt||0));
+  const mName = m => new Date(m+'-15T12:00').toLocaleDateString([], {month:'long', year:'numeric'});
+  const tonnes = list.reduce((t,l)=>t+(parseFloat(l.qty)||0),0);
+  const pay = list.reduce((t,l)=>t+(parseFloat(l.driverPay)||0),0);
+  const unpriced = list.filter(l=>!(parseFloat(l.driverPay)>0)).length;
+  const money = n => '$' + n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  const days = new Set(list.map(deliveredOn)).size;
+  const place = p => [p?.name, p?.addr].filter(Boolean).join(', ') || '—';
+  let lastDay = '', rows = '';
+  for(const l of list){
+    const d = deliveredOn(l);
+    if(d!==lastDay){ lastDay = d; rows += `<tr class="day"><td colspan="10">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td></tr>`; }
+    rows += `<tr data-open="${l.id}">
+      <td class="d">${esc(l.loadNo)}</td>
+      <td class="paytd">$ <input class="pay" data-pay="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.driverPay||'')}"></td>
+      <td>${esc(place(l.pickup))}</td>
+      <td>${esc(place(l.delivery))}</td>
+      <td>${esc(l.pin||'—')}</td>
+      <td>${esc(l.material||'—')}</td>
+      <td style="white-space:nowrap">${l.qty?esc(l.qty)+' T':'—'}</td>
+      <td>${esc(l.trailer||'—')}</td>
+      <td>${needsFerry(l)?'⛴️':''}</td>
+      <td>${esc(l.notes||'')}</td></tr>`;
+  }
+  return `<div class="dhead"><h2>Delivered</h2>
+      <select id="dMonth">${months.map(m=>`<option value="${m}" ${S.dMonth===m?'selected':''}>${mName(m)}</option>`).join('')}<option value="all" ${S.dMonth==='all'?'selected':''}>All time</option></select></div>
+    <div class="dtotals"><div><b>${list.length}</b><span class="small muted">loads</span></div><div><b>${+tonnes.toFixed(1)} T</b><span class="small muted">tonnes</span></div><div><b>${days}</b><span class="small muted">days worked</span></div><div><b>${money(pay)}</b><span class="small muted">pay${unpriced?` · ${unpriced} not priced`:''}</span></div></div>
+    <div class="dwrap"><table class="dsheet">
+      <thead><tr><th>Load #</th><th>Pay ($)</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="small muted" style="margin-top:6px">Swipe sideways to see all columns. Tap a row to open the load and its PDF.</div>`;
 }
 function loadDetail(){
   const l = S.loads.find(x=>x.id===S.open); if(!l){ S.open=null; return loadsList(); }
@@ -939,7 +1596,7 @@ function loadDetail(){
   const place = (t,p) => `<div class="sec"><div class="lbl">${t}</div><b>${esc(p?.name)}</b><div>${esc(p?.addr)}</div><div class="muted small">${fmtT(p?.time)}</div>
     ${p?.addr?`<div class="navbtn"><a class="btn sm" href="${mapsNav(p.addr)}" target="_blank">🧭 Navigate</a></div>`:''}</div>`;
   return `<button class="back" data-act="back">‹ All loads</button>
-  <div class="card"><div class="h"><b style="font-size:20px">#${esc(l.loadNo)}</b>${pill(l.status)}</div>
+  <div class="card"><div class="h"><b style="font-size:20px">#${esc(l.loadNo)}</b>${pill(l.status)}</div>${l.sentBy?`<div class="small muted">Dispatched by ${esc(l.sentBy)}</div>`:''}
     ${place('Pickup', l.pickup)}${place('Delivery', l.delivery)}
     ${(l.pin||l.material||l.qty||l.trailer||l.ref||needsFerry(l))?`<div class="sec">${[['PIN no', l.pin], ['Material', l.material], ['Quantity', l.qty?l.qty+' T':''], ['Trailer', l.trailer], ['PO #', l.ref], ['Ferry', needsFerry(l)?'⛴️ '+(l.ferry||'Yes'):'']].filter(r=>r[1]).map(r=>`<div><span class="lbl">${r[0]}</span> <b>${esc(r[1])}</b></div>`).join('')}</div>`:''}
     ${l.notes?`<div class="sec"><div class="lbl">Special instructions</div><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
@@ -974,21 +1631,28 @@ function compress(file, max=1280, q=0.6){
     img.onerror = rej; img.src = url;
   });
 }
+const NO_PHOTO_REASONS = ['Customer kept the BOL / no copy given','Paperwork will be dropped off at the office','Phone camera not working','No one on site to sign','Other'];
+function keepReason(){ if($('#npReason')){ S.pod.reason = $('#npReason').value; S.pod.reasonTxt = $('#npText').value; } }
 function podView(){
   const l = S.loads.find(x=>x.id===S.open); const full = S.pod.mode==='deliver';
   $('#main').innerHTML = `<button class="back" data-act="cancelPod">‹ Cancel</button>
   <div class="card"><h2 style="margin-top:0">${full?'Complete delivery':'Add documents'} · #${esc(l?.loadNo)}</h2>
-    <label>Photos (BOL, POD, freight)</label>
+    <label>${full?'📷 Photo of signed BOL (required)':'Photos (BOL, POD, freight)'}</label>
     <input type="file" accept="image/*" capture="environment" id="ph" style="display:none" multiple>
-    <button class="btn" style="width:100%" data-act="pick">📷 Take / choose photo</button>
+    <button class="btn ${full&&!S.pod.photos.length?'pri':''}" style="width:100%" data-act="pick">📷 Take / choose photo</button>
     <div class="thumbs">${S.pod.photos.map((p,i)=>`<div><img src="${p}"><button data-act="rmPhoto" data-i="${i}">×</button></div>`).join('')}</div>
+    ${full && !S.pod.photos.length ? `<div class="nophoto">
+      <b>No BOL photo? Tell dispatch why</b>
+      <select id="npReason"><option value="">— choose a reason —</option>${NO_PHOTO_REASONS.map(r=>`<option ${S.pod.reason===r?'selected':''}>${r}</option>`).join('')}</select>
+      <textarea id="npText" placeholder="Details (required for Other)">${esc(S.pod.reasonTxt||'')}</textarea>
+    </div>` : ''}
     ${full?`<label>Receiver signature</label><canvas class="sig" id="sig"></canvas>
     <div style="text-align:right"><button class="btn sm" data-act="clearSig" style="margin-top:6px">Clear</button></div>
     <label>Receiver name</label><input id="signer" value="${esc(S.pod.signer||'')}" placeholder="Printed name">`:''}
     <button class="btn pri big" data-act="submitPod">${full?'✅ Mark delivered':'Upload'}</button></div>`;
   $('#ph').onchange = async e => {
     for(const f of e.target.files){ try{ S.pod.photos.push(await compress(f)); }catch{ toast('Could not read that photo'); } }
-    if(full) S.pod.signer = $('#signer').value; saveSig(); podView();
+    if(full){ S.pod.signer = $('#signer').value; keepReason(); } saveSig(); podView();
   };
   if(full) initSig();
 }
@@ -1007,15 +1671,117 @@ function initSig(){
 }
 async function submitPod(){
   const l = S.loads.find(x=>x.id===S.open); const full = S.pod.mode==='deliver';
-  if(full){ saveSig(); if(!S.pod.photos.length && !sigDirty && !confirm('No photo or signature. Mark delivered anyway?')) return; }
+  let noPhotoReason = '';
+  if(full){
+    saveSig(); keepReason();
+    if(!S.pod.photos.length){
+      const r = S.pod.reason||'', t = (S.pod.reasonTxt||'').trim();
+      if(!r){ toast('Take a photo of the BOL, or choose why you can\'t'); $('#npReason')?.focus(); return; }
+      if(r==='Other' && !t){ toast('Write why there is no BOL photo'); $('#npText')?.focus(); return; }
+      noPhotoReason = r==='Other' ? t : (t ? r + ' — ' + t : r);
+    }
+  }
   else if(!S.pod.photos.length) return toast('Add a photo first');
   const now = Date.now(), signer = full ? $('#signer').value.trim() : '';
   const b = writeBatch(db);
   S.pod.photos.forEach((img,i) => b.set(doc(collection(db,'pods')), {loadId:l.id, driverId:S.me, kind:'photo', img, ts:now+i}));
   if(full && sigDirty) b.set(doc(collection(db,'pods')), {loadId:l.id, driverId:S.me, kind:'sig', img:sigData, signer, ts:now+99});
+  const added = S.pod.photos.length + (full && sigDirty ? 1 : 0);
+  if(added) b.update(doc(db,'loads',l.id), {podCount: increment(added), podAt: now, ...(l.podFirstAt ? {} : {podFirstAt: now})});
   b.commit().catch(e=>toast('Upload failed: '+(e.code||e.message)));
-  if(full) await setStatus(l, 'Delivered'); else toast(navigator.onLine?'Uploaded':'Saved — will upload when back online');
+  if(full) await setStatus(l, 'Delivered', noPhotoReason ? {noPhotoReason} : (l.noPhotoReason ? {noPhotoReason: deleteField()} : {})); else toast(navigator.onLine?'Uploaded':'Saved — will upload when back online');
   S.pod=null; sigDirty=false; sigData=null; render();
+}
+
+// ---------- time off (driver) ----------
+function toFormView(){
+  const f = S.toForm, part = f.type==='Appointment';
+  const today = new Date(); const ymdT = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  $('#main').innerHTML = `<button class="back" data-act="cancelTOForm">‹ Cancel</button>
+  <div class="card"><h2 style="margin-top:0">Request time off</h2>
+    <label>What kind?</label>
+    <div class="segd">${['Vacation','Appointment','Sick','Other'].map(t=>`<button type="button" class="${f.type===t?'act':''}" data-act="toType" data-s="${t}">${TO_ICON[t]} ${t}</button>`).join('')}</div>
+    ${part ? `<label>Date</label><input type="date" id="toStart" min="${ymdT}" value="${esc(f.start)}">
+      <div class="two"><div><label>From</label><input type="time" id="toFrom" value="${esc(f.fromTime)}"></div><div><label>To</label><input type="time" id="toTo" value="${esc(f.toTime)}"></div></div>`
+    : `<div class="two"><div><label>First day off</label><input type="date" id="toStart" value="${esc(f.start)}"></div><div><label>Last day off</label><input type="date" id="toEnd" value="${esc(f.end)}"></div></div>`}
+    <label>Note for dispatch (optional)</label><textarea id="toNote" placeholder="${part?'e.g. Doctor in Surrey, back by 2pm':'e.g. Family trip to India'}">${esc(f.note)}</textarea>
+    <button class="btn pri big" data-act="sendTO">Send to dispatch</button></div>`;
+}
+const toSync = () => { const f = S.toForm; if(!f) return; const g = id => $(id) ? $(id).value : undefined;
+  if(g('#toStart')!==undefined) f.start = g('#toStart'); if(g('#toEnd')!==undefined) f.end = g('#toEnd');
+  if(g('#toFrom')!==undefined) f.fromTime = g('#toFrom'); if(g('#toTo')!==undefined) f.toTime = g('#toTo'); f.note = g('#toNote')||''; };
+async function sendTO(){
+  toSync(); const f = S.toForm, part = f.type==='Appointment';
+  if(!f.start) return toast('Pick the date'), false;
+  if(part){ if(!f.fromTime || !f.toTime) return toast('Enter the from and to times'), false; if(f.toTime <= f.fromTime) return toast('"To" time must be after "From"'), false; }
+  else { if(!f.end) f.end = f.start; if(f.end < f.start) return toast('Last day can\'t be before the first day'), false; }
+  const me = S.drivers.find(d=>d.id===S.me)||{};
+  await addDoc(collection(db,'timeoff'), {driverId:S.me, driverName:me.name||'', truck:me.truck||'', type:f.type, allDay:!part, start:f.start, end: part ? f.start : f.end,
+    fromTime: part ? f.fromTime : '', toTime: part ? f.toTime : '', note:(f.note||'').trim(), status:'Pending', createdAt:Date.now()});
+  toast(navigator.onLine ? 'Request sent to dispatch' : 'Saved — will send when back online');
+  return true;
+}
+
+// ---------- trailer repair requests (driver) ----------
+const myUnit = () => (S.drivers.find(d=>d.id===S.me)||{}).trailerUnit || null;
+const unitNo = (u, ty) => !u ? '' : ty==='Semi' ? (u.type==='Semi' ? u.no : '') : u.type==='B-train' ? (ty==='Lead' ? u.lead : u.pup) : '';
+function driverRepairsView(){
+  const list = S.repairs || [];
+  return `<button class="btn pri big" data-act="newRepair" style="margin-top:0">🔧 New trailer repair request</button>
+    <h2>My requests</h2>
+    ${list.map(r=>`<div class="card">
+      <div class="h"><b>Trailer ${esc(r.trailerNo)} <span class="muted small">· ${esc(r.trailerType)}</span></b>${repPill(r.status)}</div>
+      <div class="small muted">${r.urgency==='Urgent'?'⚠️ Urgent · ':''}Sent ${fmtD(r.createdAt)}</div>
+      <div style="margin-top:8px">${(r.items||[]).map((it,i)=>`<div class="small" style="margin:4px 0">${it.done?'✅':'⬜'} <b>${i+1}.</b> <span style="${it.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(it.text)}</span></div>`).join('')}</div>
+      ${(r.notes||[]).length?`<div class="sec">${r.notes.map(n=>`<div class="small"><b>${n.by==='shop'?'Shop':n.by==='dispatch'?'Dispatch':esc(n.by)}:</b> ${esc(n.text)}</div>`).join('')}</div>`:''}
+    </div>`).join('') || '<div class="empty">No repair requests yet.</div>'}`;
+}
+function repairFormView(){
+  const f = S.repForm;
+  $('#main').innerHTML = `<button class="back" data-act="cancelRepair">‹ Cancel</button>
+  <div class="card"><h2 style="margin-top:0">Trailer repair request</h2>
+    <label>Trailer type</label>
+    <div class="segd">${['Lead','Pup','Semi'].map(t=>`<button type="button" class="${f.type===t?'act':''}" data-act="repType" data-s="${t}">${t}</button>`).join('')}</div>
+    <label>Trailer #</label><input id="repNo" inputmode="numeric" value="${esc(f.no)}" placeholder="e.g. 4521">
+    <label>What needs fixing? (one item per line)</label>
+    <div id="repItems">${f.items.map((t,i)=>repItemRow(i,t)).join('')}</div>
+    <button type="button" class="btn" data-act="addItem" style="width:100%">＋ Add another item</button>
+    <label>How urgent?</label>
+    <div class="segd">${[['Normal','Normal'],['Urgent','⚠️ Urgent — unsafe']].map(([v,t])=>`<button type="button" class="${f.urgency===v?'act':''}" data-act="repUrg" data-s="${v}">${t}</button>`).join('')}</div>
+    <label>Photos (optional)</label>
+    <input type="file" accept="image/*" capture="environment" id="repPh" style="display:none" multiple>
+    <button type="button" class="btn" data-act="repPick" style="width:100%">📷 Take / choose photo</button>
+    <div class="thumbs" id="repThumbs">${f.photos.map((p,i)=>`<div><img src="${p}"><button data-act="rmRepPhoto" data-i="${i}">×</button></div>`).join('')}</div>
+    <button class="btn pri big" data-act="submitRepair">Send to dispatch &amp; shop</button>
+  </div>`;
+  $('#repPh').onchange = async e => {
+    syncRepForm();
+    for(const file of e.target.files){ try{ S.repForm.photos.push(await compress(file, 1024, 0.55)); }catch{ toast('Could not read that photo'); } }
+    repairFormView();
+  };
+}
+const repItemRow = (i, t) => `<div class="repitem"><span>${i+1}.</span><input value="${esc(t||'')}" placeholder="${i===0?'e.g. Lead left rear brake chamber leaking air':'Next item'}"><button type="button" class="iconx" data-act="rmItem" data-i="${i}">×</button></div>`;
+function syncRepForm(){
+  const f = S.repForm; if(!f) return;
+  f.no = ($('#repNo')?.value||'').trim();
+  f.items = [...document.querySelectorAll('#repItems input')].map(x=>x.value);
+}
+async function submitRepair(){
+  syncRepForm(); const f = S.repForm;
+  const items = f.items.map(t=>t.trim()).filter(Boolean);
+  if(!f.no){ toast('Enter the trailer number'); return false; }
+  if(!items.length){ toast('Add at least one repair item'); return false; }
+  const me = S.drivers.find(d=>d.id===S.me)||{};
+  const now = Date.now(); const ref = doc(collection(db,'repairs'));
+  const b = writeBatch(db);
+  b.set(ref, {driverId:S.me, driverName:me.name||'', truck:me.truck||'', trailerNo:f.no, trailerType:f.type, urgency:f.urgency,
+    items: items.map(text=>({text, done:false})), status:'Open', notes:[], photoCount:f.photos.length, createdAt:now, updatedAt:now,
+    history:[{s:'Open', ts:now, by:'driver'}]});
+  f.photos.forEach((img,i)=>b.set(doc(collection(db,'repairPhotos')), {repairId:ref.id, img, ts:now+i}));
+  b.commit().catch(e=>toast('Send failed: '+(e.code||e.message)));
+  LS.set('lastTrailer_'+f.type, f.no);
+  toast(navigator.onLine ? 'Repair request sent' : 'Saved — will send when back online');
+  return true;
 }
 
 // ---------- chat ----------
@@ -1030,14 +1796,32 @@ function markRead(){
 }
 function meView(){
   const d = S.drivers.find(x=>x.id===S.me)||{};
-  return `<div class="card"><h2 style="margin-top:0">${esc(d.name)}</h2>${d.truck?`<div>Truck ${esc(d.truck)}</div>`:''}
+  if(S.viewStmt){
+    const st = (S.statements||[]).find(x=>x.id===S.viewStmt);
+    if(st) return `<button class="back" data-act="closeStmt">‹ Back</button>
+      <button class="btn pri big" data-act="printStmt" style="margin:0 0 10px">🖨 Save as PDF / Print</button>
+      <div class="small muted" style="margin-bottom:6px">Swipe sideways to see the whole statement.</div>
+      <div style="overflow-x:auto;margin:0 -8px;-webkit-overflow-scrolling:touch">${statementHTML(st)}</div>`;
+    S.viewStmt = null;
+  }
+  const sts = S.statements||[];
+  const stBox = `<h2>💵 My pay statements</h2>${sts.map(st=>{ const T = stmtTotals(st); return `<div class="card tap" data-act="openStmt" data-id="${st.id}"><div class="h"><b>${monthLabel(st.month)}</b><b>${money2(T.net)}</b></div><div class="small muted">${(st.lines||[]).length} loads · pay ${money2(T.pay)} · deductions ${money2(T.ded)}</div></div>`; }).join('') || '<div class="empty" style="padding:16px">No statements yet. The office sends one each month.</div>'}`;
+  return `<div class="card"><h2 style="margin-top:0">${esc(d.name)}</h2>${d.truck?`<div>Truck ${esc(d.truck)}</div>`:''}${d.trailer?`<div>Trailer ${esc(d.trailer)}</div>`:''}
     <div class="small muted" style="margin-top:8px">Loads completed: ${S.loads.filter(l=>l.status==='Delivered').length}</div></div>
+    <h2>🌴 Time off</h2>
+    <button class="btn pri big" data-act="newTO" style="margin-top:0">Request time off</button>
+    ${(S.timeoff||[]).slice(0,8).map(r=>`<div class="card" style="margin-top:10px"><div class="h"><b>${TO_ICON[r.type]||'📝'} ${esc(r.type)}</b>${toPill(r.status)}</div>
+      <div class="small">${esc(toWhen(r))}</div>${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}
+      ${r.reply?`<div class="small" style="margin-top:4px"><b>Dispatch:</b> ${esc(r.reply)}</div>`:''}
+      ${r.status==='Pending'?`<button class="btn sm" data-act="cancelTO" data-id="${r.id}" style="margin-top:8px">Withdraw request</button>`:''}</div>`).join('')}
+    ${stBox}
     <div class="card small muted">Tip: add this page to your home screen (Share → Add to Home Screen) so it opens like an app.</div>
     <button class="btn big" data-act="logout">Sign out</button>`;
 }
 
 // ---------- events ----------
 $('#main').addEventListener('click', async e => {
+  if(e.target.closest('input,select')) return;
   const o = e.target.closest('[data-open]'); if(o){ S.open=o.dataset.open; render(); window.scrollTo(0,0); return; }
   const a = e.target.closest('[data-act]'); if(!a) return;
   const l = S.loads.find(x=>x.id===S.open);
@@ -1049,13 +1833,43 @@ $('#main').addEventListener('click', async e => {
       a.disabled = true; a.textContent='Saving…'; await setStatus(l, s); render(); break; }
     case 'docs': S.pod={mode:'docs',photos:[]}; podView(); break;
     case 'pick': $('#ph').click(); break;
-    case 'rmPhoto': if(S.pod.mode==='deliver'){ S.pod.signer=$('#signer').value; saveSig(); } S.pod.photos.splice(+a.dataset.i,1); podView(); break;
+    case 'rmPhoto': if(S.pod.mode==='deliver'){ S.pod.signer=$('#signer').value; saveSig(); keepReason(); } S.pod.photos.splice(+a.dataset.i,1); podView(); break;
     case 'clearSig': sigDirty=false; sigData=null; initSig(); break;
     case 'cancelPod': S.pod=null; render(); break;
-    case 'submitPod': a.disabled=true; await submitPod(); break;
+    case 'submitPod': a.disabled=true; await submitPod(); if(S.pod) a.disabled=false; break;
     case 'logout': if(confirm('Sign out?')){ LS.del('drv_id'); location.reload(); } break;
+    case 'newTO': { const t = new Date(); t.setDate(t.getDate()+1); const d = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+      S.toForm = {type:'Vacation', start:d, end:d, fromTime:'09:00', toTime:'12:00', note:''}; toFormView(); window.scrollTo(0,0); break; }
+    case 'toType': toSync(); S.toForm.type = a.dataset.s; toFormView(); break;
+    case 'cancelTOForm': S.toForm = null; render(); break;
+    case 'sendTO': a.disabled = true; if(await sendTO()){ S.toForm = null; render(); } else a.disabled = false; break;
+    case 'cancelTO': if(confirm('Withdraw this time-off request?')) updateDoc(doc(db,'timeoff',a.dataset.id), {status:'Cancelled', cancelledBy:'driver', decidedAt:Date.now()}); break;
+    case 'openStmt': S.viewStmt = a.dataset.id; render(); window.scrollTo(0,0); break;
+    case 'closeStmt': S.viewStmt = null; render(); break;
+    case 'printStmt': { const st = (S.statements||[]).find(x=>x.id===S.viewStmt); if(st) printStatement(st); break; }
+    case 'newRepair': { const u = myUnit(); const ty = u?.type==='Semi' ? 'Semi' : 'Lead'; S.repForm = {type:ty, no:unitNo(u, ty) || LS.get('lastTrailer_'+ty,''), items:[''], urgency:'Normal', photos:[]}; repairFormView(); break; }
+    case 'repType': { syncRepForm(); const old = S.repForm.type, ty = a.dataset.s, u = myUnit();
+      const auto = [unitNo(u, old), LS.get('lastTrailer_'+old,''), ''];
+      S.repForm.type = ty; if(auto.includes(S.repForm.no)) S.repForm.no = unitNo(u, ty) || LS.get('lastTrailer_'+ty,'');
+      repairFormView(); break; }
+    case 'repUrg': syncRepForm(); S.repForm.urgency = a.dataset.s; repairFormView(); break;
+    case 'addItem': syncRepForm(); S.repForm.items.push(''); repairFormView(); setTimeout(()=>{ const ins=document.querySelectorAll('#repItems input'); ins[ins.length-1]?.focus(); },50); break;
+    case 'rmItem': syncRepForm(); S.repForm.items.splice(+a.dataset.i,1); if(!S.repForm.items.length) S.repForm.items=['']; repairFormView(); break;
+    case 'repPick': $('#repPh').click(); break;
+    case 'rmRepPhoto': syncRepForm(); S.repForm.photos.splice(+a.dataset.i,1); repairFormView(); break;
+    case 'cancelRepair': S.repForm = null; render(); break;
+    case 'submitRepair': a.disabled = true; if(await submitRepair()){ S.repForm = null; render(); } else a.disabled = false; break;
   }
 });
+$('#main').addEventListener('change', e => {
+  if(e.target.id==='dMonth'){ S.dMonth = e.target.value; render(); return; }
+  const id = e.target.dataset.pay; if(!id) return;
+  const raw = e.target.value.replace(/[$,\s]/g,'');
+  if(raw && isNaN(+raw)){ toast('Enter a number, like 450 or 450.50'); return; }
+  const v = raw ? String(Math.round(+raw*100)/100) : '';
+  updateDoc(doc(db,'loads',id), {driverPay: v}).then(()=>toast(v ? 'Pay saved: $'+(+v).toFixed(2) : 'Pay cleared')).catch(err=>toast('Save failed: '+(err.code||err.message)));
+});
+$('#main').addEventListener('focusout', () => setTimeout(() => { const ae = document.activeElement; if(S.payDirty && !(ae && ae.classList && ae.classList.contains('pay'))) render(); }, 50));
 $('#main').addEventListener('submit', e => {
   if(e.target.id!=='sendF') return; e.preventDefault();
   const t = $('#msgIn').value.trim(); if(!t) return;
