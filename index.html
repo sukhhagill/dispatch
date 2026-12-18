@@ -77,6 +77,25 @@ legend{color:var(--accent);font-weight:600;padding:0 6px;font-size:13px}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:grid;place-items:center}
 .lb img{max-width:96vw;max-height:90vh;background:#fff}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+main.wide{max-width:none}
+.daybar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.daybar input[type=date]{width:auto;padding:8px 10px}
+.daybar .dname{font-weight:700;font-size:17px;margin:0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-left:auto}
+.seg button{background:var(--panel);border:0;padding:8px 12px;color:var(--muted);cursor:pointer}
+.seg button.act{background:var(--accent);color:var(--ink);font-weight:700}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table.ds{border-collapse:collapse;min-width:1180px;width:100%;font-size:14px}
+table.ds th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+table.ds td{border-bottom:1px solid var(--line);padding:4px;vertical-align:middle}
+table.ds tr.sent td{background:rgba(63,185,80,.05)}
+table.ds td.num{color:var(--muted);font-size:12px;text-align:center;width:54px;position:sticky;left:0;background:var(--panel)}
+table.ds input,table.ds select,table.ds textarea{padding:7px 8px;border-radius:8px;font-size:14px;background:var(--bg)}
+table.ds textarea{min-height:36px;height:36px;resize:vertical}
+table.ds .w-truck{width:150px}.w-qty{width:70px}.w-pin{width:100px}.w-trl{width:95px}
+.sendbtn{background:var(--accent);color:var(--ink);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.iconbtn{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;padding:4px 6px}
+.addrow{display:block;width:100%;background:none;border:0;border-top:1px dashed var(--line);color:var(--accent);padding:12px;font-weight:700;cursor:pointer;text-align:left}
 ol li{margin-bottom:6px}
 a{color:var(--blue)}
 </style>
@@ -223,17 +242,22 @@ async function parseHeidelberg(bytes){
 }
 // Does this load cross on the ferry? (old loads: yes if a ferry booking was typed)
 const needsFerry = l => l.viaFerry ?? !!l.ferry;
+// Quantity shown with its unit
+const qtyTxt = l => l.qty ? l.qty + ' T' : '';
 // Turn parsed PDF fields into load fields
 function hmToLoad(p, plantAddr){
-  const qty = p.qty ? `${parseFloat(p.qty.replace(/,/g,''))} T` : '';
   return {
     loadNo: p.shipmentId,
     pickup: {name: 'Heidelberg Materials' + (p.plant ? ' — ' + p.plant : ''), addr: plantAddr || '', time: p.orderTime},
     delivery: {name: p.customer, addr: p.address, time: p.deliveryTime},
-    ref: ['PIN ' + p.pin, p.po ? 'PO ' + p.po : ''].filter(Boolean).join(' · '),
+    pin: p.pin || '',
+    ref: p.po || '',
+    material: p.material || '',
+    qty: p.qty ? String(parseFloat(p.qty.replace(/,/g,''))) : '',
+    trailer: 'B-train',
     viaFerry: /ferry/i.test(p.special),
-    ferry: /ferry/i.test(p.special) ? p.special : '',
-    notes: [ [p.material, qty].filter(Boolean).join(' — '), p.special && !/ferry/i.test(p.special) ? 'Special: ' + p.special : '', p.contact ? 'Heidelberg contact: ' + p.contact : '' ].filter(Boolean).join('\n'),
+    ferry: '',
+    notes: [p.special, p.contact ? 'Heidelberg contact: ' + p.contact : ''].filter(Boolean).join('\n'),
     shipmentId: p.shipmentId,
   };
 }
@@ -260,7 +284,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const STATUSES = ['Unassigned','Assigned','Accepted','At pickup','Loaded','On ferry','At delivery','Delivered'];
-const SC = {'Unassigned':'#f85149','Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
+const SC = {'Draft':'#8b98a5','Unassigned':'#f85149','Assigned':'#8b98a5','Accepted':'#58a6ff','At pickup':'#bc8cff','Loaded':'#d29922','On ferry':'#39c5cf','At delivery':'#f5a524','Delivered':'#3fb950'};
 const pill = s => `<span class="pill" style="background:${SC[s]||'#555'}22;color:${SC[s]||'#aaa'};border:1px solid ${SC[s]||'#555'}66">${esc(s)}</span>`;
 const fmt = ts => ts ? new Date(ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
 const fmtT = v => v ? new Date(v).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) : '';
@@ -269,7 +293,7 @@ const mapsLink = a => 'https://www.google.com/maps/search/?api=1&query=' + encod
 const pinLink = (lat,lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
 let db = null, ready = false;
-const S = { drivers:[], loads:[], messages:[], tab:'board', filter:'active', chatDriver:null, podUnsub:null, openLoad:null, pods:[], files:[], settings:{}, inboxBusy:new Set(), lastInbox:null };
+const S = { day: '', view:'sheet', sheetDirty:false, drivers:[], loads:[], messages:[], tab:'board', filter:'active', chatDriver:null, podUnsub:null, openLoad:null, pods:[], files:[], settings:{}, inboxBusy:new Set(), lastInbox:null };
 
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3500); }
 function openSheet(html){ $('#sheet').innerHTML=html; $('#scrim').classList.add('show'); }
@@ -282,6 +306,7 @@ function parseConfig(text){
   return (cfg.apiKey && cfg.projectId && cfg.appId) ? cfg : null;
 }
 const driverName = id => (S.drivers.find(d=>d.id===id)||{}).name || 'Unassigned';
+const truckOf = id => (S.drivers.find(d=>d.id===id)||{}).truck || '';
 
 // ---------- connect ----------
 async function connect(){
@@ -335,7 +360,7 @@ async function processInbox(id, item){
     const created = await runTransaction(db, async tx => {
       const ref = doc(db,'loads',loadId);
       if((await tx.get(ref)).exists()) return false;
-      tx.set(ref, {...base, trailer:'', driverId:'', status:'Unassigned', source:'email', emailSubject:item.subject||'', createdAt:now, updatedAt:now,
+      tx.set(ref, {trailer:'B-train', ...base, date:(base.delivery?.time||base.pickup?.time||'').slice(0,10) || ymd(new Date()), driverId:'', status:'Unassigned', source:'email', emailSubject:item.subject||'', createdAt:now, updatedAt:now,
         history:[{s:'Unassigned', ts:now, by:'email', note: ok ? 'Imported from email' : 'Imported from email — PDF needs checking'}]});
       tx.set(doc(collection(db,'files')), {loadId, name:item.name||'shipment.pdf', kind:'pdf', data:item.pdf, ts:now});
       return true;
@@ -355,10 +380,14 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('act', b.dataset.t===S.tab));
   const un = S.messages.filter(m=>m.from==='driver' && !m.readD).length;
   $('#unread').innerHTML = un ? `<span class="badge">${un}</span>` : '';
-  $('#fab').style.display = (S.tab==='board' && ready) ? 'block' : 'none';
+  $('#fab').style.display = (S.tab==='board' && S.view==='cards' && ready) ? 'block' : 'none';
   const m = $('#main');
+  m.classList.toggle('wide', S.tab==='board' && S.view==='sheet');
   if(!ready && S.tab!=='settings'){ m.innerHTML='<div class="empty">Connecting…</div>'; return; }
-  if(S.tab==='board') m.innerHTML = boardView();
+  const ae = document.activeElement;
+  if(S.tab==='board' && S.view==='sheet' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.closest('table.ds')){ S.sheetDirty = true; return; }
+  S.sheetDirty = false;
+  if(S.tab==='board') m.innerHTML = S.view==='sheet' ? sheetView() : boardView();
   else if(S.tab==='drivers') m.innerHTML = driversView();
   else if(S.tab==='chat') { m.innerHTML = chatView(); const ms=$('#msgs'); if(ms) ms.scrollTop=ms.scrollHeight; markRead(); }
   else m.innerHTML = settingsView();
@@ -367,14 +396,14 @@ function render(){
 // ---------- board ----------
 function boardView(){
   const today = new Date(); today.setHours(0,0,0,0);
-  const active = S.loads.filter(l=>l.status!=='Delivered');
+  const active = S.loads.filter(l=>l.status!=='Delivered' && l.status!=='Draft');
   const delToday = S.loads.filter(l=>l.status==='Delivered' && (l.updatedAt||0)>=today.getTime());
   const unassigned = S.loads.filter(l=>l.status==='Unassigned');
   let list = S.filter==='active' ? active : S.filter==='unassigned' ? unassigned : S.filter==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : S.filter==='all' ? S.loads : S.loads.filter(l=>l.driverId===S.filter && l.status!=='Delivered');
   list = list.slice().sort((a,b)=>((b.status==='Unassigned')-(a.status==='Unassigned')) || (b.updatedAt||0)-(a.updatedAt||0));
   const chips = [['active','Active'],['unassigned',`Unassigned${unassigned.length?' ('+unassigned.length+')':''}`],['delivered','Delivered'],['all','All'], ...S.drivers.map(d=>[d.id,d.name])]
     .map(([k,t])=>`<button class="chip ${S.filter===k?'act':''}" data-filter="${esc(k)}">${esc(t)}</button>`).join('');
-  return `${unassigned.length?`<div class="card" data-filter="unassigned" style="border-color:var(--bad);margin-bottom:10px"><b style="color:var(--bad)">📧 ${unassigned.length} load${unassigned.length>1?'s':''} waiting for a driver</b><div class="small muted">Tap to see them, then open a load to assign it.</div></div>`:''}
+  return `${viewSwitch()}${unassigned.length?`<div class="card" data-filter="unassigned" style="border-color:var(--bad);margin-bottom:10px"><b style="color:var(--bad)">📧 ${unassigned.length} load${unassigned.length>1?'s':''} waiting for a driver</b><div class="small muted">Tap to see them, then open a load to assign it.</div></div>`:''}
     <div class="stats">
     <div class="stat"><b>${active.length}</b><small>Active loads</small></div>
     <div class="stat"><b>${active.filter(l=>l.status==='On ferry').length}</b><small>On ferry</small></div>
@@ -382,10 +411,92 @@ function boardView(){
     <div class="chips">${chips}</div>
     ${list.length ? `<div class="grid">${list.map(loadCard).join('')}</div>` : `<div class="empty">No loads here.<br>Tap <b>+ New load</b> to dispatch one.</div>`}`;
 }
+// ---------- daily dispatch sheet ----------
+const pad2 = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const todayYmd = () => ymd(new Date());
+const loadDate = l => l.date || (l.delivery?.time||l.pickup?.time||'').slice(0,10) || (l.createdAt ? ymd(new Date(l.createdAt)) : '');
+const isSent = l => !!l.driverId && l.status!=='Draft' && l.status!=='Unassigned';
+const placeTxt = p => [p?.name, p?.addr].filter(Boolean).join(', ');
+function viewSwitch(){
+  return `<div class="seg" style="margin:0 0 10px auto;display:flex;width:max-content"><button data-act="view" data-id="sheet" class="${S.view==='sheet'?'act':''}">📋 Daily sheet</button><button data-act="view" data-id="cards" class="${S.view==='cards'?'act':''}">🗂 All loads</button></div>`;
+}
+function sheetView(){
+  if(!S.day) S.day = todayYmd();
+  const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const sent = rows.filter(isSent).length;
+  const dn = new Date(S.day+'T12:00').toLocaleDateString([], {weekday:'long', month:'short', day:'numeric', year:'numeric'});
+  const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  const truckSel = (l) => {
+    const cur = l.driverId || l.planDriverId || '';
+    return `<select class="w-truck" data-f="truck" data-id="${l.id}"><option value="">— truck —</option>${trucks.map(d=>`<option value="${d.id}" ${cur===d.id?'selected':''}>${d.truck?esc(d.truck)+' — ':''}${esc(d.name)}</option>`).join('')}</select>`;
+  };
+  const row = (l, i) => {
+    const done = isSent(l);
+    return `<tr class="${done?'sent':''}">
+      <td class="num">${i+1}${l.source==='email'?'<div title="From email">📧</div>':''}</td>
+      <td>${truckSel(l)}</td>
+      <td><input data-f="pickup" data-id="${l.id}" value="${esc(placeTxt(l.pickup))}" placeholder="Pickup from"></td>
+      <td><input data-f="delivery" data-id="${l.id}" value="${esc(placeTxt(l.delivery))}" placeholder="Delivery address"></td>
+      <td><input class="w-pin" data-f="pin" data-id="${l.id}" value="${esc(l.pin)}"></td>
+      <td><input data-f="material" data-id="${l.id}" list="matList2" value="${esc(l.material)}"></td>
+      <td><input class="w-qty" data-f="qty" data-id="${l.id}" inputmode="decimal" value="${esc(l.qty)}"></td>
+      <td><input class="w-trl" data-f="trailer" data-id="${l.id}" list="trList2" value="${esc(l.trailer)}"></td>
+      <td><textarea data-f="notes" data-id="${l.id}" rows="1">${esc(l.notes)}</textarea></td>
+      <td style="white-space:nowrap">${done ? pill(l.status) : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>`}</td>
+      <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}</td>
+    </tr>`;
+  };
+  return `${viewSwitch()}
+  <div class="daybar">
+    <button class="btn sm" data-act="day" data-id="-1">◀</button>
+    <input type="date" id="dayPick" value="${S.day}">
+    <button class="btn sm" data-act="day" data-id="1">▶</button>
+    ${S.day!==todayYmd()?'<button class="btn sm" data-act="day" data-id="0">Today</button>':''}
+    <span class="dname">${esc(dn)}</span>
+    <span class="muted small">${rows.length} load${rows.length===1?'':'s'} · ${sent} sent</span>
+  </div>
+  <div class="tbl-wrap"><table class="ds">
+    <thead><tr><th>#</th><th>Truck to dispatch</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material type</th><th>Qty (T)</th><th>Trailer</th><th>Special instructions</th><th>Send</th><th></th></tr></thead>
+    <tbody>${rows.map(row).join('')}</tbody>
+  </table>
+  <button class="addrow" data-act="addRow">＋ Add row</button></div>
+  ${rows.length?'':'<div class="empty">No loads for this day yet. Tap <b>＋ Add row</b> to start.</div>'}
+  <datalist id="trList2"><option value="B-train"></option></datalist>
+  <datalist id="matList2"><option value="Fly ash"></option><option value="Cement"></option></datalist>
+  <div class="small muted" style="margin-top:8px">Changes save automatically. A row only goes to the driver when you press <b>Send</b>. Tap ⋯ for times, ferry and PDF.</div>`;
+}
+// save a cell as soon as it changes
+async function saveCell(el){
+  const l = S.loads.find(x=>x.id===el.dataset.id); if(!l) return;
+  const f = el.dataset.f, v = el.value.trim(), now = Date.now();
+  let upd = {updatedAt: now};
+  if(f==='pickup') upd.pickup = {...(l.pickup||{}), name:v, addr:''};
+  else if(f==='delivery') upd.delivery = {...(l.delivery||{}), name:'', addr:v};
+  else if(f==='truck'){
+    if(isSent(l)){
+      if(!v){ toast('A sent load needs a truck — use ⋯ to unassign it'); render(); return; }
+      if(v===l.driverId) return;
+      upd = {...upd, driverId:v, history:arrayUnion({s:l.status, ts:now, by:'dispatch', note:'Reassigned to '+driverName(v)})};
+    } else upd.planDriverId = v;
+  }
+  else upd[f] = v;
+  try{ await updateDoc(doc(db,'loads',l.id), upd); }catch(e){ toast('Save failed: '+(e.code||e.message)); }
+}
+$('#main').addEventListener('change', e => {
+  if(e.target.id==='dayPick'){ if(e.target.value){ S.day = e.target.value; render(); } return; }
+  if(e.target.closest('table.ds') && e.target.dataset.f) saveCell(e.target);
+});
+$('#main').addEventListener('focusout', () => setTimeout(() => {
+  const ae = document.activeElement;
+  if(S.sheetDirty && !(ae && ae.closest && ae.closest('table.ds'))) render();
+}, 50));
+
 function loadCard(l){
   return `<div class="card" data-load="${l.id}">
     <div class="h"><span class="no">#${esc(l.loadNo)}</span>${pill(l.status)}</div>
-    <div class="small">👤 ${esc(driverName(l.driverId))}${l.trailer?` · Trailer ${esc(l.trailer)}`:''}${needsFerry(l)?' · ⛴️ Ferry':''}</div>
+    <div class="small">🚛 ${truckOf(l.driverId)?'Truck '+esc(truckOf(l.driverId))+' · ':''}${esc(driverName(l.driverId))}${needsFerry(l)?' · ⛴️ Ferry':''}</div>
+    ${(l.material||l.qty||l.pin)?`<div class="small muted">${[l.material, qtyTxt(l), l.pin?'PIN '+l.pin:''].filter(Boolean).map(esc).join(' · ')}</div>`:''}
     <div class="route small">
       <i style="background:var(--blue)"></i><div>${esc(l.pickup?.name||l.pickup?.addr||'—')} <span class="muted">${fmtT(l.pickup?.time)}</span></div>
       <i style="background:var(--ok)"></i><div>${esc(l.delivery?.name||l.delivery?.addr||'—')} <span class="muted">${fmtT(l.delivery?.time)}</span></div>
@@ -412,7 +523,7 @@ function showLoad(id, refresh){
     const u2 = onSnapshot(query(collection(db,'files'), where('loadId','==',id)), s => { S.files.forEach(f=>f.url&&URL.revokeObjectURL(f.url)); S.files = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts).map(f=>({...f, url:pdfUrl(f.data)})); if(S.openLoad===id) showLoad(id,true); });
     S.podUnsub = () => { u1(); u2(); };
   }
-  const un = l.status==='Unassigned';
+  const un = l.status==='Unassigned' || l.status==='Draft';
   const assignBox = `<div class="sec" ${un?'style="border:1px solid var(--bad);border-radius:12px;padding:10px"':''}><h3>${un?'⚠️ Assign a driver':'Driver'}</h3><div class="row"><select id="assignDrv" style="flex:1">${un?'<option value="">— choose driver —</option>':''}${S.drivers.map(d=>`<option value="${d.id}" ${l.driverId===d.id?'selected':''}>${esc(d.name)}${d.truck?' · Truck '+esc(d.truck):''}</option>`).join('')}</select><button class="btn ${un?'pri':''}" data-act="assign" data-id="${l.id}">${un?'Send to driver':'Reassign'}</button></div></div>`;
   const filesBox = S.files.length ? `<div class="sec"><h3>Shipment documents</h3>${S.files.map(f=>`<a class="btn sm" href="${f.url}" target="_blank" download="${esc(f.name)}" style="display:inline-block;margin:0 6px 6px 0;text-decoration:none">📄 ${esc(f.name)}</a>`).join('')}</div>` : '';
   const hist = (l.history||[]).slice().reverse().map(h=>`<div><b>${esc(h.s)}</b> <span class="muted small">${fmt(h.ts)} · ${h.by==='driver'?'driver':'dispatch'}</span>${h.lat?` · <a href="${pinLink(h.lat,h.lng)}" target="_blank">📍 map</a>`:''}${h.note?`<div class="small muted">${esc(h.note)}</div>`:''}</div>`).join('');
@@ -422,8 +533,8 @@ function showLoad(id, refresh){
     ${assignBox}${filesBox}
     <div class="sec"><h3>Pickup</h3><div><b>${esc(l.pickup?.name)}</b></div>${l.pickup?.addr?`<a href="${mapsLink(l.pickup.addr)}" target="_blank">${esc(l.pickup.addr)}</a>`:''}<div class="muted small">${fmtT(l.pickup?.time)}</div></div>
     <div class="sec"><h3>Delivery</h3><div><b>${esc(l.delivery?.name)}</b></div>${l.delivery?.addr?`<a href="${mapsLink(l.delivery.addr)}" target="_blank">${esc(l.delivery.addr)}</a>`:''}<div class="muted small">${fmtT(l.delivery?.time)}</div></div>
-    ${(l.trailer||needsFerry(l)||l.ref)?`<div class="sec"><h3>Details</h3>${l.trailer?`<div>Trailer: <b>${esc(l.trailer)}</b></div>`:''}${l.ref?`<div>PO / Ref: <b>${esc(l.ref)}</b></div>`:''}${needsFerry(l)?`<div>⛴️ Ferry: <b>${esc(l.ferry||'Yes')}</b></div>`:''}</div>`:''}
-    ${l.notes?`<div class="sec"><h3>Notes</h3><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
+    <div class="sec"><h3>Details</h3>${[['Truck', truckOf(l.driverId)], ['PIN no', l.pin], ['Material', l.material], ['Quantity', qtyTxt(l)], ['Trailer', l.trailer], ['PO #', l.ref], ['⛴️ Ferry', needsFerry(l)?(l.ferry||'Yes'):'']].filter(r=>r[1]).map(r=>`<div>${r[0]}: <b>${esc(r[1])}</b></div>`).join('')||'<div class="muted small">—</div>'}</div>
+    ${l.notes?`<div class="sec"><h3>Special instructions</h3><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
     ${l.lastLoc?`<div class="sec"><h3>Last location</h3><a href="${pinLink(l.lastLoc.lat,l.lastLoc.lng)}" target="_blank">📍 Open in Maps</a> <span class="muted small">${ago(l.lastLoc.ts)}</span></div>`:''}
     <div class="sec"><h3>Proof of delivery / documents (${photos.length+sigs.length})</h3>
       ${photos.length||sigs.length?`<div class="pods">${photos.map(p=>`<img src="${p.img}" alt="doc">`).join('')}${sigs.map(p=>`<img src="${p.img}" alt="signature" title="${esc(p.signer||'')}">`).join('')}</div>${sigs.map(p=>`<div class="small muted">Signed by ${esc(p.signer||'—')} · ${fmt(p.ts)}</div>`).join('')}`:'<div class="muted small">None yet.</div>'}</div>
@@ -442,20 +553,24 @@ function loadForm(id){
     <input type="file" id="pdfIn" accept="application/pdf,.pdf" style="display:none">
     <button type="button" class="btn" id="pdfBtn" style="width:100%;margin-bottom:4px">📄 ${l?'Attach a PDF':'Attach Heidelberg PDF (fills the form)'}</button>
     <div class="small muted" id="pdfInfo"></div>
-    <div class="two"><div><label>Load #</label><input name="loadNo" required value="${esc(l?.loadNo||nextNo)}"></div>
-    <div><label>Driver</label><select name="driverId"><option value="" ${l&&!l.driverId?'selected':''}>— Unassigned —</option>${S.drivers.map(d=>`<option value="${d.id}" ${l?.driverId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div></div>
-    <fieldset><legend>Pickup</legend>
-      <label>Shipper / name</label><input name="pName" value="${esc(l?.pickup?.name)}">
+    <div class="two"><div><label>Truck to dispatch</label><select name="driverId"><option value="" ${l&&!l.driverId?'selected':''}>— Unassigned —</option>${S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true})).map(d=>`<option value="${d.id}" ${l?.driverId===d.id?'selected':''}>${d.truck?'Truck '+esc(d.truck)+' — ':''}${esc(d.name)}</option>`).join('')}</select></div>
+    <div><label>Load #</label><input name="loadNo" required value="${esc(l?.loadNo||nextNo)}"></div></div>
+    <fieldset><legend>Pickup from</legend>
+      <label>Name</label><input name="pName" placeholder="e.g. Heidelberg Delta" value="${esc(l?.pickup?.name)}">
       <label>Address</label><input name="pAddr" value="${esc(l?.pickup?.addr)}">
       <label>Appointment</label><input type="datetime-local" name="pTime" value="${esc(l?.pickup?.time)}"></fieldset>
     <fieldset><legend>Delivery</legend>
-      <label>Consignee / name</label><input name="dName" value="${esc(l?.delivery?.name)}">
-      <label>Address</label><input name="dAddr" value="${esc(l?.delivery?.addr)}">
+      <label>Customer</label><input name="dName" placeholder="e.g. Hyland Precast" value="${esc(l?.delivery?.name)}">
+      <label>Delivery address</label><input name="dAddr" placeholder="e.g. 4552 Cumberland Rd, Courtenay" value="${esc(l?.delivery?.addr)}">
       <label>Appointment</label><input type="datetime-local" name="dTime" value="${esc(l?.delivery?.time)}"></fieldset>
-    <div class="two"><div><label>Trailer #</label><input name="trailer" value="${esc(l?.trailer)}"></div><div><label>PO / Ref #</label><input name="ref" value="${esc(l?.ref)}"></div></div>
+    <div class="two"><div><label>PIN no</label><input name="pin" value="${esc(l?.pin)}"></div><div><label>PO # (optional)</label><input name="ref" value="${esc(l?.ref)}"></div></div>
+    <div class="two"><div><label>Material type</label><input name="material" list="matList" value="${esc(l?.material)}"></div><div><label>Quantity (tonnes)</label><input name="qty" inputmode="decimal" value="${esc(l?.qty)}"></div></div>
+    <label>Trailer</label><input name="trailer" list="trList" value="${esc(l ? l.trailer : 'B-train')}">
+    <datalist id="trList"><option value="B-train"></option></datalist>
+    <datalist id="matList"><option value="Fly ash"></option><option value="Cement"></option></datalist>
     <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);margin-top:14px;cursor:pointer"><input type="checkbox" name="viaFerry" id="viaFerry" style="width:20px;height:20px" ${l&&needsFerry(l)?'checked':''}> ⛴️ This load takes the ferry</label>
     <div id="ferryBox" style="display:${l&&needsFerry(l)?'block':'none'}"><label>Ferry booking (optional)</label><input name="ferry" placeholder="e.g. TSA→DUK 10:15, conf #" value="${esc(l?.ferry)}"></div>
-    <label>Notes for driver</label><textarea name="notes">${esc(l?.notes)}</textarea>
+    <label>Special instructions</label><textarea name="notes" placeholder="e.g. Deliver anytime">${esc(l?.notes)}</textarea>
     <button class="btn pri" style="width:100%;margin-top:14px">${l?'Save changes':'Dispatch load'}</button>
   </form>`);
   const fm = $('#lf');
@@ -477,6 +592,7 @@ function loadForm(id){
         set('loadNo', v.loadNo); set('pName', v.pickup.name); set('pAddr', v.pickup.addr); set('pTime', v.pickup.time);
         set('dName', v.delivery.name); set('dAddr', v.delivery.addr); set('dTime', v.delivery.time);
         set('ref', v.ref); set('ferry', v.ferry); set('notes', v.notes);
+        set('pin', v.pin); set('material', v.material); set('qty', v.qty); set('trailer', v.trailer);
         fm.elements.viaFerry.checked = v.viaFerry; syncFerry();
         attach.shipmentId = v.shipmentId;
         $('#pdfInfo').textContent = '📎 ' + file.name + ' — form filled. Check it, pick a driver, then dispatch.';
@@ -486,21 +602,21 @@ function loadForm(id){
   fm.onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     const now = Date.now();
-    const data = { loadNo:f.loadNo.trim(), driverId:f.driverId, trailer:f.trailer.trim(), ref:f.ref.trim(), viaFerry:!!f.viaFerry, ferry:f.viaFerry?f.ferry.trim():'', notes:f.notes.trim(),
+    const data = { loadNo:f.loadNo.trim(), driverId:f.driverId, trailer:f.trailer.trim(), ref:f.ref.trim(), pin:f.pin.trim(), material:f.material.trim(), qty:f.qty.trim(), viaFerry:!!f.viaFerry, ferry:f.viaFerry?f.ferry.trim():'', notes:f.notes.trim(),
       pickup:{name:f.pName.trim(),addr:f.pAddr.trim(),time:f.pTime}, delivery:{name:f.dName.trim(),addr:f.dAddr.trim(),time:f.dTime}, updatedAt:now };
     try{
       let loadId;
       if(l){
         loadId = l.id;
         if(l.driverId!==data.driverId){
-          if(l.status==='Unassigned' && data.driverId) data.status = 'Assigned';
+          if((l.status==='Unassigned'||l.status==='Draft') && data.driverId){ data.status = 'Assigned'; data.planDriverId = deleteField(); }
           if(!data.driverId) data.status = 'Unassigned';
           data.history = arrayUnion({s:data.status||l.status,ts:now,by:'dispatch',note: data.driverId ? 'Sent to '+driverName(data.driverId) : 'Unassigned'});
         }
         await updateDoc(doc(db,'loads',l.id), data); toast('Load updated');
       } else {
         const st = data.driverId ? 'Assigned' : 'Unassigned';
-        Object.assign(data,{status:st,source:attach?'pdf':'manual',createdAt:now,history:[{s:st,ts:now,by:'dispatch',note:data.driverId?'Sent to '+driverName(data.driverId):'Created — no driver yet'}]});
+        Object.assign(data,{date:(f.dTime||f.pTime||'').slice(0,10) || S.day || todayYmd(),status:st,source:attach?'pdf':'manual',createdAt:now,history:[{s:st,ts:now,by:'dispatch',note:data.driverId?'Sent to '+driverName(data.driverId):'Created — no driver yet'}]});
         if(attach?.shipmentId) data.shipmentId = attach.shipmentId;
         const ref = attach?.shipmentId ? doc(db,'loads','HM-'+attach.shipmentId) : doc(collection(db,'loads'));
         if(attach?.shipmentId && S.loads.some(x=>x.id===ref.id)){ toast('Shipment '+attach.shipmentId+' is already on the board'); return; }
@@ -614,12 +730,43 @@ const actions = {
   openChat: id => { S.chatDriver=id; render(); },
   backChat: () => { S.chatDriver=null; render(); },
   msgDriver: id => { closeSheet(); S.tab='chat'; S.chatDriver=id; render(); },
+  view(v){ S.view = v; render(); },
+  day(d){
+    if(d==='0'){ S.day = todayYmd(); }
+    else { const t = new Date((S.day||todayYmd())+'T12:00'); t.setDate(t.getDate()+(+d)); S.day = ymd(t); }
+    render();
+  },
+  async addRow(){
+    const now = Date.now(); const last = S.loads.filter(l=>loadDate(l)===S.day).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+    const n = String(1000 + S.loads.length + 1);
+    await addDoc(collection(db,'loads'), {loadNo:n, date:S.day, status:'Draft', driverId:'', planDriverId:'', source:'sheet',
+      pickup:{name: last?.pickup?.name || 'Heidelberg Delta', addr:'', time:''}, delivery:{name:'', addr:'', time:''},
+      pin:'', material: last?.material || '', qty:'', trailer:'B-train', notes:'', ref:'', viaFerry:false, ferry:'',
+      createdAt:now, updatedAt:now, history:[{s:'Draft', ts:now, by:'dispatch', note:'Row added'}]});
+    setTimeout(()=>{ const r = [...document.querySelectorAll('table.ds tbody tr')].pop(); r?.querySelector('select')?.focus(); }, 300);
+  },
+  async sendRow(id){
+    const l = S.loads.find(x=>x.id===id); const drv = l.planDriverId || l.driverId;
+    if(!drv){ toast('Pick a truck first'); return; }
+    if(!placeTxt(l.delivery)){ toast('Add the delivery address first'); return; }
+    const now = Date.now();
+    await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status:'Assigned', sentAt:now, updatedAt:now,
+      history:arrayUnion({s:'Assigned', ts:now, by:'dispatch', note:'Sent to '+driverName(drv)+(truckOf(drv)?' (Truck '+truckOf(drv)+')':'')})});
+    toast(`Sent to ${truckOf(drv)?'Truck '+truckOf(drv)+' — ':''}${driverName(drv)}`);
+  },
+  openRow(id){ showLoad(id); },
+  async delRow(id){
+    const l = S.loads.find(x=>x.id===id); if(!l || isSent(l)) return;
+    if(!confirm('Delete this row?')) return;
+    const files = await getDocs(query(collection(db,'files'), where('loadId','==',id)));
+    const b = writeBatch(db); files.forEach(f=>b.delete(f.ref)); b.delete(doc(db,'loads',id)); await b.commit();
+  },
   async assign(id){
     const drv = $('#assignDrv').value; const l = S.loads.find(x=>x.id===id);
     if(!drv){ toast('Choose a driver first'); return; }
     if(drv===l.driverId && l.status!=='Unassigned'){ toast('Already with '+driverName(drv)); return; }
     const now = Date.now(), status = l.status==='Unassigned' ? 'Assigned' : l.status;
-    await updateDoc(doc(db,'loads',id), {driverId:drv, status, updatedAt:now, history:arrayUnion({s:status, ts:now, by:'dispatch', note:(l.driverId?'Reassigned to ':'Sent to ')+driverName(drv)})});
+    await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status, updatedAt:now, history:arrayUnion({s:status, ts:now, by:'dispatch', note:(l.driverId?'Reassigned to ':'Sent to ')+driverName(drv)})});
     toast(`Load #${l.loadNo} sent to ${driverName(drv)}`);
   },
   async setStatus(id){
@@ -794,8 +941,8 @@ function loadDetail(){
   return `<button class="back" data-act="back">‹ All loads</button>
   <div class="card"><div class="h"><b style="font-size:20px">#${esc(l.loadNo)}</b>${pill(l.status)}</div>
     ${place('Pickup', l.pickup)}${place('Delivery', l.delivery)}
-    ${(l.trailer||l.ref||needsFerry(l))?`<div class="sec">${l.trailer?`<div><span class="lbl">Trailer</span> <b>${esc(l.trailer)}</b></div>`:''}${l.ref?`<div><span class="lbl">PO / Ref</span> <b>${esc(l.ref)}</b></div>`:''}${needsFerry(l)?`<div><span class="lbl">Ferry</span> <b>⛴️ ${esc(l.ferry||'Yes')}</b></div>`:''}</div>`:''}
-    ${l.notes?`<div class="sec"><div class="lbl">Notes from dispatch</div><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
+    ${(l.pin||l.material||l.qty||l.trailer||l.ref||needsFerry(l))?`<div class="sec">${[['PIN no', l.pin], ['Material', l.material], ['Quantity', l.qty?l.qty+' T':''], ['Trailer', l.trailer], ['PO #', l.ref], ['Ferry', needsFerry(l)?'⛴️ '+(l.ferry||'Yes'):'']].filter(r=>r[1]).map(r=>`<div><span class="lbl">${r[0]}</span> <b>${esc(r[1])}</b></div>`).join('')}</div>`:''}
+    ${l.notes?`<div class="sec"><div class="lbl">Special instructions</div><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
     ${docsBox}
   </div>
   ${nx.map((s,i)=>`<button class="btn big ${i===0?'pri':''}" data-act="status" data-s="${s}">${LABEL[s]||s}</button>`).join('')}
