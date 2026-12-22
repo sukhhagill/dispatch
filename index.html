@@ -14,6 +14,7 @@
   --okbg:#1b3a21;--okline:#3f7a45;--badbg:#3a201c;--badline:#8a4238;--warnbg:#382d16;--warnline:#7d6227;--sentbg:#152a1a;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);color-scheme:dark}
 [data-theme=dark] .pill{filter:brightness(1.75) saturate(1.1)}
 [data-theme=dark] img{opacity:.95}
+a.btn{text-decoration:none;color:inherit}
 .themebtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--headtext);border-radius:20px;padding:4px 10px;cursor:pointer;font-size:15px;line-height:1.2}
 </style>
 <style id="css-dispatch">
@@ -161,6 +162,7 @@ a{color:var(--blue)}
 .cdn{font-weight:700;font-size:13px}.ccnt{font-size:12px;font-weight:600;color:var(--ok)}.cmeta{font-size:11px;color:var(--muted)}
 @media (max-width:600px){.cald{min-height:56px;padding:3px}.ccnt{font-size:10.5px}.cmeta{font-size:10px}}
 tr.cxl td{opacity:.55;text-decoration:line-through}
+table.mlist tr.dayrow td{background:var(--panel2);padding:6px 8px}
 
 .stmt{background:#fff;color:#111;font:13px/1.35 Arial,Helvetica,sans-serif;padding:22px;border:1px solid #ccc;border-radius:6px;max-width:900px;margin:0 auto}
 .stmt .sh{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}
@@ -182,6 +184,8 @@ tr.cxl td{opacity:.55;text-decoration:line-through}
 @media print{body{background:#fff!important}.stmt{border:0;padding:0;max-width:none;min-width:0}}
 </style>
 <style id="css-driver">
+.bolneed{border:1px solid var(--bad);border-radius:12px;padding:10px;background:var(--badbg)}
+table.dsheet input.bolcell{width:110px;text-align:left}
 .dvstats{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .seg button{flex:1;border:0;background:none;padding:9px 6px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
@@ -352,8 +356,23 @@ async function parseHeidelberg(bytes){
     for(let k = si+1; k < lines.length && !/IF ANY QUESTIONS|Contact person/i.test(lines[k].text); k++) parts.push(lines[k].text);
     out.special = parts.join(' ').replace(/\s+/g,' ').trim(); }
   out.ok = !!(out.shipmentId && out.customer);
+  out.text = all;
+  out.isNotice = /Shipment Confirmation|Shipment Notification|Requested Quantity/i.test(all) && !/Bill\s+of\s+Lading/i.test(all);
   return out;
 }
+// Heidelberg BOL (sent when the truck is loaded): BOL #, shipment / PIN, actual net weight
+function parseBOL(all){
+  const g = re => { const r = all.match(re); return r ? r[1].trim() : ''; };
+  const bolNo = g(/(?:Bill\s*of\s*Lading|B\/L|BOL|Delivery\s*Ticket|Ticket|Delivery\s*(?:No|Number))\s*(?:No\.?|Number|#)?\s*[:#.]?\s*([A-Z]{0,3}\d[\dA-Z-]{4,})/i);
+  const shipmentId = g(/Shipment\s*(?:ID|No\.?|Number)?\s*[:#]?\s*(\d{6,})/i);
+  const pin = g(/PIN\s*(?:Number|No\.?|#)?\s*[:#]?\s*([A-Z0-9]{4,8})\b/i);
+  let qty = '', r = all.match(/Net\s*(?:Weight|Wt\.?|Qty|Quantity|Shipped)?\s*[:#]?\s*([\d,]+\.?\d*)\s*(TO|MT|T|tonnes?|KG)?\b/i)
+    || all.match(/(?:Shipped|Actual|Loaded)\s*(?:Quantity|Qty|Weight)\s*[:#]?\s*([\d,]+\.?\d*)\s*(TO|MT|T|tonnes?|KG)?\b/i);
+  if(r){ let n = parseFloat(r[1].replace(/,/g,'')); if(/kg/i.test(r[2]||'') || n > 1000) n = n/1000; if(n>0 && n<80) qty = String(Math.round(n*1000)/1000); }
+  return {bolNo, shipmentId, pin, qty, ok: !!bolNo};
+}
+const BOL_STAGES = ['Loaded','On ferry','At delivery','Delivered'];
+const needsBol = l => BOL_STAGES.includes(l.status) && !l.bolNo;
 // Does this load cross on the ferry? (old loads: yes if a ferry booking was typed)
 const needsFerry = l => l.viaFerry ?? !!l.ferry;
 // Quantity shown with its unit
@@ -524,7 +543,7 @@ function navTabs(){
   t.push(['fleet','Fleet<span id="flbadge"></span>']);
   if(can('shop')||can('hr')) t.push(['invoices','Shop invoices<span id="invbadge"></span>']);
   if(can('dispatch')) t.push(['timeoff','Time off<span id="tobadge"></span>']);
-  if(can('hr')) t.push(['hr','Dispatched loads'],['stmt','Statements']);
+  if(can('hr')) t.push(['hr','Dispatched loads'],['stmt','Statements'],['billing','Customer billing<span id="arbadge"></span>']);
   if(can('manager')) t.push(['team','Team<span id="tmbadge"></span>']);
   if(can('dispatch')) t.push(['settings','Settings']);
   return t;
@@ -606,6 +625,10 @@ function subscribe(){
   if(can('shop')||can('hr')){ let firstI = true; onSnapshot(collection(db,'invoices'), s => {
     if(!firstI && can('hr')) s.docChanges().forEach(c => { const v = c.doc.data(); if(c.type==='added' && v.createdBy!==ME()) toast(`🧾 New shop invoice ${v.no} — ${money2(v.total)} (unit ${v.unit})`); });
     firstI = false; S.invoices = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); render(); }, err); }
+  if(can('hr')){
+    onSnapshot(collection(db,'customers'), s => { S.customers = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); render(); }, err);
+    onSnapshot(collection(db,'cinvoices'), s => { S.cinv = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.no).localeCompare(String(a.no),undefined,{numeric:true})); render(); }, err);
+  }
   if(can('manager')) onSnapshot(collection(db,'staff'), s => { S.staff = s.docs.map(d=>({uid:d.id,...d.data()})); render(); }, err);
   if(can('dispatch')){ let firstTO = true; onSnapshot(collection(db,'timeoff'), s => {
     if(!firstTO) s.docChanges().forEach(c => { if(c.type==='added'){ const r=c.doc.data(); toast(`${TO_ICON[r.type]||'📝'} Time-off request — ${r.driverName}: ${r.type}, ${toWhen(r)}`); } });
@@ -625,6 +648,7 @@ function subscribe(){
   let firstSet = true;
   onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(firstSet){ firstSet = false; } if(S.tab==='settings') render(); }, err);
   // Emails dropped in by the Gmail script → Unassigned loads
+  onSnapshot(query(collection(db,'inbox'), where('status','==','bol-unmatched')), s => { S.bolUnmatched = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','new')), s => {
     s.docs.forEach(d => processInbox(d.id, d.data()));
   }, err);
@@ -636,6 +660,7 @@ async function processInbox(id, item){
   try{
     let p = null;
     try{ p = await parseHeidelberg(b64ToBytes(item.pdf)); }catch(e){ console.error('PDF read failed', e); }
+    if(p && !p.isNotice){ const b = parseBOL(p.text||''); if(b.ok) return await importBol(id, item, b, p.text||''); }
     const ok = p && p.ok;
     const loadId = ok ? 'HM-' + p.shipmentId : 'EMAIL-' + id;
     const base = ok ? hmToLoad(p, S.settings.plantAddr) : {loadNo: 'Email ' + new Date(item.receivedAt||now).toLocaleDateString(), pickup:{name:'Heidelberg Materials',addr:S.settings.plantAddr||'',time:''}, delivery:{name:'',addr:'',time:''}, ref:'', ferry:'', notes:"Couldn't read the PDF automatically — open it below and fill in the details."};
@@ -650,6 +675,141 @@ async function processInbox(id, item){
     await updateDoc(doc(db,'inbox',id), {status: created ? (ok ? 'done' : 'error') : 'duplicate', loadId, pdf: deleteField(), processedAt: now});
     if(created) toast(ok ? `📧 New load #${p.shipmentId} — ${p.customer}. Assign a driver.` : '📧 New email load — PDF needs checking');
   }catch(e){ console.error(e); S.inboxBusy.delete(id); }
+}
+// ---------- BOL: from Heidelberg email, driver, or dispatch ----------
+const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function matchBol(b, text){
+  const T = (text||'').toUpperCase(), L = S.loads.filter(l=>l.status!=='Cancelled');
+  const rank = (a,c) => (!!a.bolEmail - !!c.bolEmail) || (BOL_STAGES.includes(c.status) - BOL_STAGES.includes(a.status)) || (c.updatedAt||0)-(a.updatedAt||0);
+  if(b.shipmentId){ const m = L.filter(l => [l.shipmentId, l.loadNo, l.id.replace(/^HM-/,'')].includes(b.shipmentId)).sort(rank)[0]; if(m) return m; }
+  if(b.pin){ const m = L.filter(l => l.pin && l.pin.toUpperCase()===b.pin.toUpperCase()).sort(rank)[0]; if(m) return m; }
+  return L.filter(l => l.pin && l.pin.length>=4 && new RegExp('\\b'+escRe(l.pin.toUpperCase())+'\\b').test(T)).sort(rank)[0] || null;
+}
+// write the BOL onto a load + tell the driver
+async function applyBol(l, {bolNo, qty, by, who, pdf, name}){
+  const now = Date.now(), upd = {bolAt:now, updatedAt:now}; let mm = false;
+  if(by==='email'){
+    upd.bolEmail = bolNo; upd.bolNo = bolNo; upd.bolBy = 'email'; upd.bolWho = 'Heidelberg email';
+    mm = !!(l.bolDriver && l.bolDriver!==bolNo); upd.bolMismatch = mm ? true : deleteField();
+  } else {
+    upd.bolNo = bolNo; upd.bolBy = by; upd.bolWho = who||''; upd.bolMismatch = deleteField();
+  }
+  if(qty){ upd.bolQty = qty; upd.qty = qty; if(!l.qtyPlanned && l.qty && l.qty!==qty) upd.qtyPlanned = l.qty; }
+  upd.history = arrayUnion({s:l.status, ts:now, by: by==='email'?'email':'dispatch', who: by==='email'?'':who, note:`BOL #${bolNo}${qty?' · '+qty+' T':''} (${by==='email'?'Heidelberg email':'entered by '+(who||by)})`});
+  const b = writeBatch(db);
+  b.update(doc(db,'loads',l.id), upd);
+  if(pdf) b.set(doc(collection(db,'files')), {loadId:l.id, name: name || `BOL ${bolNo}.pdf`, kind:'bol', data:pdf, ts:now});
+  await b.commit();
+  if(l.driverId) await addDoc(collection(db,'messages'), {driverId:l.driverId, from:'dispatch', who: by==='email'?'Auto':ME(), auto:true, ts:now, readD:true, readR:false,
+    text:`📄 BOL #${bolNo} for load #${l.loadNo}${qty?' — '+qty+' T':''}${pdf?' (PDF in the load)':''}${mm?` ⚠️ You typed ${l.bolDriver} — please check your paper.`:''}`});
+}
+async function importBol(id, item, b, text){
+  const now = Date.now(), l = matchBol(b, text);
+  if(l){
+    await applyBol(l, {bolNo:b.bolNo, qty:b.qty, by:'email', pdf:item.pdf, name:item.name});
+    await updateDoc(doc(db,'inbox',id), {status:'done', kind:'bol', loadId:l.id, bolNo:b.bolNo, pdf:deleteField(), processedAt:now});
+    toast(`📄 BOL #${b.bolNo} added to load #${l.loadNo}${l.driverId?' — '+driverName(l.driverId)+' told':''}`);
+  } else {
+    await updateDoc(doc(db,'inbox',id), {status:'bol-unmatched', kind:'bol', bolNo:b.bolNo, bolQty:b.qty||'', bolPin:b.pin||'', bolShipment:b.shipmentId||'', processedAt:now});
+    toast(`📄 BOL #${b.bolNo} came in but no load matched — match it on the Loads screen`);
+  }
+  S.inboxBusy.delete(id);
+}
+function bolBar(){
+  const U = S.bolUnmatched||[], miss = S.loads.filter(needsBol), mm = S.loads.filter(l=>l.bolMismatch && l.status!=='Cancelled');
+  if(!U.length && !miss.length && !mm.length) return '';
+  const open = S.loads.filter(l=>l.status!=='Cancelled' && !l.bolEmail).sort((a,c)=>(c.updatedAt||0)-(a.updatedAt||0)).slice(0,60);
+  return `<div class="card" style="cursor:default;margin-bottom:10px;border-color:var(--warnline);background:var(--warnbg)">
+    ${U.map(u=>`<div class="row" style="margin-bottom:6px"><span style="flex:1;min-width:220px">📄 <b>BOL #${esc(u.bolNo)}</b> email didn't match a load${u.bolPin?' (PIN '+esc(u.bolPin)+')':''}${u.bolQty?' · '+esc(u.bolQty)+' T':''}</span>
+      <select class="bolpick" data-id="${u.id}" style="width:auto"><option value="">— pick the load —</option>${open.map(l=>`<option value="${l.id}">#${esc(l.loadNo)} · ${esc(truckOf(l.driverId)||'—')} · ${esc(l.delivery?.name||'')} · ${esc(mdY(loadDate(l)))}</option>`).join('')}</select>
+      <button class="btn sm pri" data-act="bolMatch" data-id="${u.id}">Match</button><button class="btn sm" data-act="bolIgnore" data-id="${u.id}">Ignore</button></div>`).join('')}
+    ${miss.length?`<div class="small">📄 <b>${miss.length} loaded load${miss.length>1?'s have':' has'} no BOL #</b> yet: ${miss.slice(0,8).map(l=>`<a href="#" data-act="openRow" data-id="${l.id}">#${esc(l.loadNo)}${truckOf(l.driverId)?' ('+esc(truckOf(l.driverId))+')':''}</a>`).join(', ')}${miss.length>8?'…':''} — if Heidelberg's email didn't arrive, the driver can type it from his printout, or open the load and enter it.</div>`:''}
+    ${mm.length?`<div class="small warnmark" style="max-width:none;margin-top:4px">⚠️ BOL # from email and driver don't match: ${mm.map(l=>`<a href="#" data-act="openRow" data-id="${l.id}">#${esc(l.loadNo)}</a> (email ${esc(l.bolEmail)}, driver ${esc(l.bolDriver)})`).join(', ')}</div>`:''}
+  </div>`;
+}
+// ---------- 📥 Import: Heidelberg PDFs (shipment notices or BOLs) + CSV/Excel rows ----------
+function parseCSV(t){
+  const rows = []; let row = [], cur = '', q = false;
+  for(let i=0;i<t.length;i++){ const c = t[i];
+    if(q){ if(c==='"' && t[i+1]==='"'){ cur+='"'; i++; } else if(c==='"') q = false; else cur += c; }
+    else if(c==='"') q = true; else if(c===',' || c==='\t'){ row.push(cur); cur=''; } else if(c==='\n' || c==='\r'){ if(c==='\r' && t[i+1]==='\n') i++; row.push(cur); cur=''; if(row.some(x=>x.trim())) rows.push(row); row=[]; } else cur += c; }
+  row.push(cur); if(row.some(x=>x.trim())) rows.push(row); return rows;
+}
+const CSV_COLS = {date:/^date/i, time:/^time|^appt/i, truck:/^truck/i, driver:/^driver/i, pickup:/^pick/i, delivery:/^deliver|^address|^to$|^site/i, pin:/^pin/i, ref:/^order|^ref|^po\b|^po#/i, material:/^material|^product/i, qty:/^qty|^quantity|^tonn/i, trailer:/^trailer/i, notes:/^note|^special|^instruction/i, status:/^status/i, loadNo:/^load/i};
+const normDate = v => { v = String(v||'').trim(); let m;
+  if((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  if((m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/))) return `${m[3].length===2?'20'+m[3]:m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  return ''; };
+const normTime = v => { const m = String(v||'').match(/(\d{1,2})(?::(\d{2}))?\s*([ap]m)?/i); if(!m) return ''; let h = +m[1]; if(m[3]) h = h%12 + (/p/i.test(m[3])?12:0); return `${String(h).padStart(2,'0')}:${m[2]||'00'}`; };
+function importForm(){
+  const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  openSheet(`<h2>📥 Import loads <button class="x" data-act="close">×</button></h2>
+    <div class="small muted">Pick one or more files: <b>Heidelberg PDFs</b> (shipment notices become loads, BOLs go onto their load) and/or a <b>CSV</b> saved from Excel/Google Sheets with columns like Date, Time, Truck, Pickup, Delivery, PIN, Order #, Material, Qty, Trailer, Notes, Status. Use this when an email didn't come in, or to bring in old loads.</div>
+    <input type="file" id="impFiles" multiple accept="application/pdf,.pdf,.csv,text/csv,.txt" style="margin-top:10px">
+    <div class="two"><div><label>Give PDF loads to</label><select id="impDrv"><option value="">— leave unassigned —</option>${trucks.map(d=>`<option value="${d.id}">${esc(d.truck?d.truck+' · '+d.name:d.name)}</option>`).join('')}</select></div>
+      <div><label>Status</label><select id="impSt"><option value="new">New — send later</option><option value="Delivered">Already delivered (past loads)</option></select></div></div>
+    <div class="small muted">CSV rows use their own Truck / Status columns when filled in.</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="impGo">Import</button></div>
+    <div id="impOut" style="margin-top:10px"></div>`);
+  $('#impGo').onclick = async () => {
+    const files = [...$('#impFiles').files]; if(!files.length) return toast('Pick the files first');
+    const btn = $('#impGo'); btn.disabled = true; btn.textContent = 'Importing…';
+    const out = await importFiles(files, {driverId:$('#impDrv').value, status:$('#impSt').value});
+    btn.disabled = false; btn.textContent = 'Import more';
+    $('#impOut').innerHTML = `<div class="card" style="cursor:default"><b>${out.filter(x=>x.ok).length} done</b>${out.map(x=>`<div class="small ${x.ok?'':'warnmark'}" style="display:block;max-width:none">${x.ok?'✅':'⚠️'} ${esc(x.msg)}</div>`).join('')}</div>`;
+    $('#impFiles').value = '';
+  };
+}
+async function newImportedLoad(id, base, opt, file){
+  const now = Date.now(), date = base.date || (base.delivery?.time||base.pickup?.time||'').slice(0,10) || todayYmd();
+  const drv = opt.driverId || '', st = opt.status==='Delivered' ? 'Delivered' : drv ? 'Draft' : 'Unassigned';
+  const tDel = new Date((base.delivery?.time || date+'T12:00')).getTime() || now;
+  const hist = [{s: drv?'Draft':'Unassigned', ts: Math.min(now, tDel - 3*36e5), by:'dispatch', who:ME(), note:'Imported'}];
+  if(st==='Delivered') hist.push({s:'Assigned', ts:tDel-2*36e5, by:'dispatch', who:ME()}, {s:'Delivered', ts:Math.min(tDel, now), by:'dispatch', who:ME(), note:'Imported as delivered'});
+  return runTransaction(db, async tx => {
+    const ref = doc(db,'loads',id); if((await tx.get(ref)).exists()) return false;
+    tx.set(ref, {trailer:'', ...base, date, driverId: st==='Delivered' ? drv : '', ...(st!=='Delivered' && drv ? {planDriverId:drv} : {}), status:st, source:'import', createdAt:now, updatedAt:now, history:hist,
+      ...(st==='Delivered'&&drv?{sentBy:ME(), sentAt:tDel-2*36e5}:{})});
+    if(file) tx.set(doc(collection(db,'files')), {loadId:id, name:file.name, kind:'pdf', data:file.b64, ts:now});
+    return true;
+  });
+}
+async function importFiles(files, opt){
+  const out = [];
+  for(const f of files){
+    try{
+      if(/\.pdf$/i.test(f.name) || /pdf/i.test(f.type)){
+        const bytes = new Uint8Array(await f.arrayBuffer()), b64 = bytesToB64(bytes);
+        const p = await parseHeidelberg(bytes);
+        if(!p.isNotice){ const b = parseBOL(p.text||''); if(b.ok){ const l = matchBol(b, p.text);
+          if(l){ await applyBol(l, {bolNo:b.bolNo, qty:b.qty, by:'email', pdf:b64, name:f.name}); out.push({ok:true, msg:`${f.name}: BOL #${b.bolNo} → load #${l.loadNo}`}); }
+          else { await setDoc(doc(collection(db,'inbox')), {status:'bol-unmatched', kind:'bol', bolNo:b.bolNo, bolQty:b.qty||'', bolPin:b.pin||'', pdf:b64, name:f.name, processedAt:Date.now()}); out.push({ok:false, msg:`${f.name}: BOL #${b.bolNo} — no load matched, it's waiting on the Loads screen`}); }
+          continue; } }
+        if(!p.ok){ out.push({ok:false, msg:`${f.name}: couldn't read it as a Heidelberg shipment`}); continue; }
+        const created = await newImportedLoad('HM-'+p.shipmentId, hmToLoad(p, S.settings.plantAddr), opt, {name:f.name, b64});
+        out.push({ok:created, msg: created ? `#${p.shipmentId} — ${p.customer} · ${mdY((p.deliveryTime||'').slice(0,10))}` : `#${p.shipmentId} is already in the app — skipped`});
+      } else {
+        const rows = parseCSV(await f.text()); if(rows.length<2){ out.push({ok:false, msg:`${f.name}: no rows`}); continue; }
+        const head = rows[0].map(h=>h.trim()), col = {}; Object.entries(CSV_COLS).forEach(([k,re]) => { const i = head.findIndex(h=>re.test(h)); if(i>=0) col[k] = i; });
+        let n = 0;
+        for(const [ri, r] of rows.slice(1).entries()){
+          const g = k => col[k]!==undefined ? String(r[col[k]]||'').trim() : '';
+          const date = normDate(g('date')) || todayYmd(), time = normTime(g('time'));
+          const tk = g('truck'), dn = g('driver').toLowerCase();
+          const d = S.drivers.find(x => (tk && String(x.truck||'').toLowerCase()===tk.toLowerCase()) || (dn && (x.name||'').toLowerCase()===dn));
+          const st = /deliver/i.test(g('status')) ? 'Delivered' : opt.status;
+          const pin = g('pin'), ref = g('ref');
+          const id = 'IMP-' + (ref || pin || `${date}-${ri}`).replace(/[^\w-]/g,'');
+          const base = {loadNo: g('loadNo') || ref || pin || String(1000 + S.loads.length + n + 1), date, pickup:{name:g('pickup'), addr:'', time: time ? `${date}T${time}` : ''}, delivery:{name:g('delivery'), addr:'', time: time ? `${date}T${time}` : ''},
+            pin, ref, material:g('material'), qty: g('qty').replace(/[^\d.]/g,''), trailer:g('trailer'), notes:g('notes')};
+          if(await newImportedLoad(id, base, {driverId: d?.id || opt.driverId, status: st}, null)) n++;
+          else out.push({ok:false, msg:`Row ${ri+2} (${ref||pin||date}) is already in the app — skipped`});
+        }
+        out.push({ok:true, msg:`${f.name}: ${n} load${n===1?'':'s'} added`});
+      }
+    }catch(e){ console.error(e); out.push({ok:false, msg:`${f.name}: ${e.message||e}`}); }
+  }
+  return out;
 }
 window.addEventListener('online',()=>ready&&($('#conn').className='dot on'));
 window.addEventListener('offline',()=>$('#conn').className='dot off');
@@ -920,6 +1080,220 @@ function printInvoice(v){
   w.document.close();
 }
 
+// ---------- Customer billing (HR + manager): rates, monthly invoices, receivables ----------
+const r2 = n => Math.round((+n||0)*100)/100;
+const RATE_T = {tonne:'per tonne', load:'per load', hour:'per hour'};
+const billSet = () => ({gstRate: S.settings.gstRate ?? 5, pstRate: S.settings.pstRate ?? 7, gstNo: S.settings.gstNo || '', pstNo: S.settings.pstNo || '', terms: S.settings.terms ?? 30});
+const loadText = l => [l.pickup?.name, l.pickup?.addr, l.delivery?.name, l.delivery?.addr, l.ref, l.notes, l.source==='email'?'heidelberg':''].join(' ').toLowerCase();
+function guessCust(l){
+  const t = loadText(l);
+  return (S.customers||[]).find(c => String(c.match||c.name||'').split(',').map(w=>w.trim().toLowerCase()).filter(w=>w.length>2).some(w=>t.includes(w))) || null;
+}
+const custOf = l => (S.customers||[]).find(c=>c.id===l.customerId) || guessCust(l);
+function billOf(l){
+  const c = custOf(l), b = l.bill || {};
+  const type = b.type || c?.rateType || 'tonne';
+  const rate = b.rate!==undefined && b.rate!=='' ? +b.rate : (+c?.rate||0);
+  const qty = parseFloat(l.qty)||0, hrs = parseFloat(b.hours)||0, extra = parseFloat(b.extra)||0;
+  const base = type==='tonne' ? rate*qty : type==='hour' ? rate*hrs : rate;
+  return {c, type, rate, qty, hrs, extra, extraNote: b.extraNote||'', base: r2(base), amount: r2(base+extra)};
+}
+function invTotals(v){
+  const sub = r2((v.lines||[]).reduce((t,x)=>t+(+x.amount||0),0) + (v.extras||[]).reduce((t,x)=>t+(+x.amount||0),0));
+  const fuel = r2(sub * (+v.fuelPct||0)/100);
+  const base = r2(sub + fuel);
+  const gst = v.gstOn ? r2(base*(+v.gstRate||0)/100) : 0, pst = v.pstOn ? r2(base*(+v.pstRate||0)/100) : 0;
+  const total = r2(base+gst+pst), paid = r2((v.payments||[]).reduce((t,p)=>t+(+p.amount||0),0));
+  return {sub, fuel, base, gst, pst, total, paid, bal: r2(total-paid)};
+}
+function arAll(){
+  const today = ymdNow();
+  return (S.cinv||[]).map(v => { const T = invTotals(v); const st = v.status==='Draft' ? 'Draft' : T.bal<=0.005 ? 'Paid' : T.paid>0 ? 'Part paid' : 'Sent';
+    const late = st!=='Draft' && st!=='Paid' && v.due && v.due < today; return {...v, T, st, overdue: late, daysLate: late ? -daysTo(v.due) : 0}; });
+}
+function billingView(){
+  const sub = S.billTab || 'loads';
+  const tabs = [['loads','Loads to invoice'],['inv','Invoices'],['ar','Money owed'],['cust','Customers']]
+    .map(([k,t])=>`<button class="${sub===k?'act':''}" data-act="billTab" data-id="${k}">${t}</button>`).join('');
+  const body = sub==='inv' ? cinvList() : sub==='ar' ? arView() : sub==='cust' ? custView() : billLoads();
+  return `<div class="seg" style="display:flex;width:max-content;margin:0 0 12px">${tabs}</div>${body}`;
+}
+function billLoads(){
+  const months = [...new Set(S.loads.filter(l=>isBillable(l)).map(l=>loadDate(l).slice(0,7)))].sort().reverse();
+  if(!S.billMonth || !months.includes(S.billMonth)) S.billMonth = months[0] || todayYmd().slice(0,7);
+  const L = S.loads.filter(l => l.status==='Delivered' && !l.invoiceId && loadDate(l).startsWith(S.billMonth))
+    .sort((a,b)=>loadDate(a).localeCompare(loadDate(b)) || String(a.loadNo).localeCompare(String(b.loadNo),undefined,{numeric:true}));
+  const groups = new Map(); L.forEach(l => { const c = custOf(l); const k = c?.id || ''; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
+  const custOpts = cur => `<option value="">— pick customer —</option>${(S.customers||[]).map(c=>`<option value="${c.id}" ${cur===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}`;
+  const row = l => { const B = billOf(l);
+    return `<tr><td>${esc(mdY(loadDate(l)))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(truckOf(l.driverId))}</td><td>${esc(l.pickup?.name||'')} → ${esc(l.delivery?.name||placeTxt(l.delivery))}</td><td>${esc(l.pin)}</td>
+      <td><select class="bsel" data-bl="${l.id}" data-k="customerId">${custOpts(l.customerId || B.c?.id || '')}</select></td>
+      <td><select data-bl="${l.id}" data-k="type">${Object.entries(RATE_T).map(([k,t])=>`<option value="${k}" ${B.type===k?'selected':''}>${t}</option>`).join('')}</select></td>
+      <td class="r">${B.type==='tonne'?esc(l.qty||'—')+' T':B.type==='hour'?`<input class="w-qty" data-bl="${l.id}" data-k="hours" inputmode="decimal" value="${esc(l.bill?.hours||'')}" placeholder="hrs">`:'1'}</td>
+      <td><input class="w-qty" data-bl="${l.id}" data-k="rate" inputmode="decimal" value="${l.bill?.rate!==undefined&&l.bill?.rate!==''?esc(l.bill.rate):''}" placeholder="${B.c?.rate?esc(B.c.rate):'0.00'}"></td>
+      <td><input class="w-qty" data-bl="${l.id}" data-k="extra" inputmode="decimal" value="${esc(l.bill?.extra||'')}" placeholder="0"><input data-bl="${l.id}" data-k="extraNote" value="${esc(l.bill?.extraNote||'')}" placeholder="ferry, wait…" style="margin-top:3px;font-size:12px;padding:5px 7px"></td>
+      <td class="r"><b>${money2(B.amount)}</b>${!B.rate?'<div class="small warnmark">no rate</div>':''}</td></tr>`; };
+  const grpHTML = [...groups.entries()].map(([cid, ls]) => { const c = (S.customers||[]).find(x=>x.id===cid); const tot = ls.reduce((t,l)=>t+billOf(l).amount,0);
+    return `<div class="card" style="cursor:default;margin-bottom:12px">
+      <div class="row"><b style="flex:1;font-size:16px">${c?esc(c.name):'⚠️ No customer yet — pick one per load'}</b><span class="small muted">${ls.length} load${ls.length>1?'s':''} · ${money2(tot)} before tax</span>
+        ${c?`<button class="btn pri sm" data-act="mkCInv" data-id="${c.id}">🧾 Create ${monthTitle(S.billMonth)} invoice</button>`:''}</div>
+      <div class="tbl-wrap" style="margin-top:8px"><table class="ds bill"><thead><tr><th>Date</th><th>Load #</th><th>Truck</th><th>Route</th><th>PIN</th><th>Customer</th><th>Charge</th><th class="r">Qty</th><th>Rate ($)</th><th>Extra ($)</th><th class="r">Amount</th></tr></thead><tbody>${ls.map(row).join('')}</tbody></table></div></div>`; }).join('');
+  return `<div class="daybar"><select id="billMonth" style="width:auto">${(months.length?months:[S.billMonth]).map(m=>`<option value="${m}" ${m===S.billMonth?'selected':''}>${monthTitle(m)}</option>`).join('')}</select>
+      <span class="dname">Delivered loads not invoiced yet</span><span class="muted small">${L.length} load${L.length===1?'':'s'}</span></div>
+    ${(S.customers||[]).length?'':'<div class="card" style="cursor:default;border-color:var(--warnline);background:var(--warnbg)">Add your customers first (Customers tab) with their usual rate — then loads fill in by themselves.</div>'}
+    ${grpHTML || '<div class="empty">Nothing waiting — every delivered load this month is on an invoice.</div>'}
+    <div class="small muted">Blank rate = the customer's usual rate. Customer is guessed from the pickup/delivery names (set "match words" on the customer) — change it here if wrong. Changes save automatically.</div>`;
+}
+$('#main').addEventListener('change', async e => {
+  const el = e.target;
+  if(el.id==='billMonth'){ S.billMonth = el.value; render(); return; }
+  if(el.dataset.bl){
+    const l = S.loads.find(x=>x.id===el.dataset.bl); if(!l) return; const k = el.dataset.k, v = el.value.trim();
+    const upd = k==='customerId' ? {customerId: v || deleteField()} : {['bill.'+k]: v};
+    try{ await updateDoc(doc(db,'loads',l.id), upd); }catch(err){ toast('Save failed: '+(err.code||err.message)); }
+    if(k==='customerId' || k==='type'){ el.blur(); render(); }
+    return;
+  }
+  if(el.dataset.ci){ await cinvSave(el.dataset.ci, el.dataset.k, el.type==='checkbox' ? el.checked : el.value); return; }
+});
+function custView(){
+  const C = S.customers||[], B = billSet();
+  return `<div class="daybar"><span class="dname">Customers</span><button class="btn pri sm" data-act="custEdit" style="margin-left:auto">＋ Add customer</button></div>
+    ${C.map(c=>{ const open = arAll().filter(v=>v.customerId===c.id && v.st!=='Paid' && v.st!=='Draft');
+      return `<div class="card" style="cursor:default;margin-bottom:10px"><div class="row"><div style="flex:1;min-width:200px"><b style="font-size:16px">${esc(c.name)}</b>
+        <div class="small muted">${esc(c.address||'')}${c.email?' · '+esc(c.email):''}${c.phone?' · '+esc(c.phone):''}</div>
+        <div class="small">Usual rate: <b>${c.rate?money2(c.rate)+' '+RATE_T[c.rateType||'tonne']:'—'}</b> · Terms ${esc(c.terms??B.terms)} days · ${c.gst===false?'no GST':'GST'}${c.pst===false?'':' + PST'}${c.match?` · match: <i>${esc(c.match)}</i>`:''}</div>
+        ${open.length?`<div class="small">Owes <b>${money2(open.reduce((t,v)=>t+v.T.bal,0))}</b> on ${open.length} invoice${open.length>1?'s':''}${open.some(v=>v.overdue)?' · <span class="warnmark">overdue</span>':''}</div>`:''}</div>
+        <button class="btn sm" data-act="custEdit" data-id="${c.id}">Edit</button></div></div>`; }).join('') || '<div class="empty">No customers yet.</div>'}
+    <div class="card" style="cursor:default"><b>Invoice settings</b>
+      <div class="row" style="margin-top:6px;align-items:flex-end">
+        <div><label>GST %</label><input id="bsGst" class="w-qty" inputmode="decimal" value="${esc(B.gstRate)}"></div>
+        <div><label>PST %</label><input id="bsPst" class="w-qty" inputmode="decimal" value="${esc(B.pstRate)}"></div>
+        <div style="flex:1;min-width:150px"><label>GST/HST #</label><input id="bsGstNo" value="${esc(B.gstNo)}" placeholder="123456789 RT0001"></div>
+        <div style="flex:1;min-width:150px"><label>PST #</label><input id="bsPstNo" value="${esc(B.pstNo)}"></div>
+        <div><label>Terms (days)</label><input id="bsTerms" class="w-qty" inputmode="numeric" value="${esc(B.terms)}"></div>
+        <button class="btn" data-act="billSettings">Save</button></div>
+      <div class="small muted" style="margin-top:6px">In BC, freight transportation is usually PST-exempt — check with your accountant and untick PST on the customer if so. Company name/address comes from the statement header.</div></div>`;
+}
+function custForm(id){
+  const c = id ? (S.customers||[]).find(x=>x.id===id) : {}, B = billSet();
+  openSheet(`<h2>${id?'Edit customer':'New customer'} <button class="x" data-act="close">×</button></h2>
+    <form id="cf"><label>Company name</label><input name="name" required value="${esc(c.name||'')}" placeholder="e.g. Heidelberg Materials">
+    <label>Billing address</label><textarea name="address" rows="2">${esc(c.address||'')}</textarea>
+    <div class="two"><div><label>Email (invoices go to)</label><input name="email" type="email" value="${esc(c.email||'')}"></div><div><label>Phone</label><input name="phone" value="${esc(c.phone||'')}"></div></div>
+    <div class="two"><div><label>Usual charge</label><select name="rateType">${Object.entries(RATE_T).map(([k,t])=>`<option value="${k}" ${(c.rateType||'tonne')===k?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div><label>Usual rate ($)</label><input name="rate" inputmode="decimal" value="${esc(c.rate||'')}"></div></div>
+    <div class="two"><div><label>Payment terms (days)</label><input name="terms" inputmode="numeric" value="${esc(c.terms??B.terms)}"></div>
+      <div><label>Tax</label><div class="row" style="padding-top:8px"><label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center"><input type="checkbox" name="gst" style="width:auto" ${c.gst===false?'':'checked'}> GST</label><label style="margin:0;text-transform:none;display:flex;gap:6px;align-items:center"><input type="checkbox" name="pst" style="width:auto" ${c.pst===false?'':(id?'checked':'checked')}> PST</label></div></div></div>
+    <label>Match words (comma-separated)</label><input name="match" value="${esc(c.match||'')}" placeholder="heidelberg, delta plant, hyland">
+    <div class="small muted">Loads whose pickup/delivery/notes contain any of these words are billed to this customer automatically. Heidelberg email loads match "heidelberg".</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri">Save</button>${id?'<span style="flex:1"></span><button type="button" class="btn bad" id="cfDel">Delete</button>':''}</div></form>`);
+  $('#cf').onsubmit = async e => { e.preventDefault(); const f = e.target, g = n => f.elements[n].value.trim();
+    const data = {name:g('name'), address:g('address'), email:g('email'), phone:g('phone'), rateType:g('rateType'), rate:g('rate'), terms:+g('terms')||0, gst:f.elements.gst.checked, pst:f.elements.pst.checked, match:g('match'), updatedAt:Date.now()};
+    if(id) await updateDoc(doc(db,'customers',id), data); else await addDoc(collection(db,'customers'), {...data, createdAt:Date.now(), createdBy:ME()});
+    closeSheet(); toast('Customer saved: '+data.name); };
+  const del = $('#cfDel'); if(del) del.onclick = async () => { if((S.cinv||[]).some(v=>v.customerId===id)) return toast('This customer has invoices — can\'t delete'); if(confirm('Delete '+c.name+'?')){ await deleteDoc(doc(db,'customers',id)); closeSheet(); } };
+}
+async function makeCInvoice(cid){
+  const c = (S.customers||[]).find(x=>x.id===cid), B = billSet();
+  const ls = S.loads.filter(l => l.status==='Delivered' && !l.invoiceId && loadDate(l).startsWith(S.billMonth) && custOf(l)?.id===cid);
+  if(!ls.length) return toast('No loads for this customer');
+  const noRate = ls.filter(l=>!billOf(l).rate); if(noRate.length && !confirm(`${noRate.length} load(s) have no rate ($0). Create the invoice anyway?`)) return;
+  const year = todayYmd().slice(0,4), seq = 1 + Math.max(0, ...(S.cinv||[]).filter(v=>String(v.no).startsWith(year+'-')).map(v=>+String(v.no).split('-')[1]||0));
+  const no = `${year}-${String(seq).padStart(4,'0')}`, date = todayYmd(), terms = +(c.terms ?? B.terms) || 0;
+  const lines = ls.map(l => { const b = billOf(l); return {loadId:l.id, date:loadDate(l), loadNo:l.loadNo||'', pin:l.pin||'', truck:truckOf(l.driverId),
+    desc:`${l.bolNo?'BOL '+l.bolNo+' · ':''}${l.pickup?.name||''} → ${l.delivery?.name||placeTxt(l.delivery)}${l.material?' · '+l.material:''}${b.extra?` · + ${b.extraNote||'extra'} ${money2(b.extra)}`:''}`,
+    qty: b.type==='tonne'?b.qty:b.type==='hour'?b.hrs:1, unit: b.type==='tonne'?'T':b.type==='hour'?'hr':'load', rate:b.rate, amount:b.amount}; });
+  const ref = doc(collection(db,'cinvoices'));
+  const v = {no, customerId:cid, cust:{name:c.name, address:c.address||'', email:c.email||''}, month:S.billMonth, date, due: dayShift(date, terms), terms,
+    lines, extras:[], fuelPct:0, gstOn: c.gst!==false, pstOn: c.pst!==false, gstRate:B.gstRate, pstRate:B.pstRate, status:'Draft', payments:[], createdBy:ME(), createdAt:Date.now()};
+  const b = writeBatch(db); b.set(ref, v); ls.forEach(l => b.update(doc(db,'loads',l.id), {customerId:cid, invoiceId:ref.id, invoiceNo:no})); await b.commit();
+  toast(`🧾 Invoice ${no} drafted — ${ls.length} loads`); S.billTab = 'inv'; S.openCInv = ref.id; render(); window.scrollTo(0,0);
+}
+async function cinvSave(id, k, val){
+  const v = (S.cinv||[]).find(x=>x.id===id); if(!v) return;
+  if(k.startsWith('x')){ const [, i, f] = k.split('.'); const ex = JSON.parse(JSON.stringify(v.extras||[])); ex[+i][f] = val; await updateDoc(doc(db,'cinvoices',id), {extras:ex}); return; }
+  const upd = {[k]: val}; if(k==='date' || k==='terms'){ const d = k==='date'?val:v.date, t = k==='terms'?+val:+v.terms; upd.due = dayShift(d, t||0); }
+  await updateDoc(doc(db,'cinvoices',id), upd);
+}
+function cinvList(){
+  const all = arAll(), F = S.cinvF || 'all';
+  if(S.openCInv){ const v = all.find(x=>x.id===S.openCInv); if(v) return cinvDetail(v); return '<div class="empty">Opening invoice…</div>'; }
+  const list = all.filter(v => F==='all' || (F==='open' ? (v.st==='Sent'||v.st==='Part paid') : F==='overdue' ? v.overdue : v.st===F));
+  const chips = [['all','All'],['Draft','Drafts'],['open','Waiting for payment'],['overdue','Overdue'],['Paid','Paid']]
+    .map(([k,t])=>`<button class="chip ${F===k?'act':''}" data-act="cinvF" data-id="${k}">${t} (${all.filter(v=>k==='all'||(k==='open'?(v.st==='Sent'||v.st==='Part paid'):k==='overdue'?v.overdue:v.st===k)).length})</button>`).join('');
+  return `<div class="chips">${chips}</div><div class="tbl-wrap"><table class="ds hr" style="min-width:900px"><thead><tr><th>Invoice #</th><th>Customer</th><th>Month</th><th>Date</th><th>Due</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th><th></th></tr></thead><tbody>
+    ${list.map(v=>`<tr><td><b>${esc(v.no)}</b></td><td>${esc(v.cust?.name)}</td><td>${esc(monthTitle(v.month))}</td><td>${esc(mdY(v.date))}</td><td>${esc(mdY(v.due))}</td>
+      <td class="r">${money2(v.T.total)}</td><td class="r">${money2(v.T.paid)}</td><td class="r"><b>${money2(v.T.bal)}</b></td>
+      <td>${v.st==='Paid'?'<span class="okmark">Paid</span>':v.overdue?`<span class="warnmark">Overdue ${v.daysLate}d</span>`:v.st==='Draft'?'<span class="muted">Draft</span>':`<span class="waitmark">${v.st}</span>`}</td>
+      <td><button class="btn sm" data-act="cinvOpen" data-id="${v.id}">Open</button></td></tr>`).join('')}</tbody></table></div>${list.length?'':'<div class="empty">No invoices here.</div>'}`;
+}
+function cinvDetail(v){
+  const T = v.T, draft = v.status==='Draft';
+  const exRows = (v.extras||[]).map((x,i)=>`<tr><td colspan="6">${draft?`<input data-ci="${v.id}" data-k="x.${i}.desc" value="${esc(x.desc)}" placeholder="e.g. Ferry, wait time">`:esc(x.desc)}</td><td class="r">${draft?`<input class="w-qty" data-ci="${v.id}" data-k="x.${i}.amount" inputmode="decimal" value="${esc(x.amount)}">`:money2(x.amount)}</td>${draft?`<td><button class="iconbtn" data-act="cinvRmX" data-id="${v.id}" data-i="${i}">🗑</button></td>`:'<td></td>'}</tr>`).join('');
+  return `<button class="btn sm" data-act="cinvBack">‹ All invoices</button>
+  <div class="card" style="cursor:default;margin-top:10px">
+    <div class="row"><div style="flex:1"><b style="font-size:18px">Invoice ${esc(v.no)} · ${esc(v.cust?.name)}</b><div class="small muted">${monthTitle(v.month)} · made by ${esc(v.createdBy||'')} ${fmt(v.createdAt)}${v.sentAt?' · sent '+fmt(v.sentAt)+(v.sentBy?' by '+esc(v.sentBy):''):''}</div></div>
+      <span>${v.st==='Paid'?'<span class="okmark">✅ Paid</span>':v.overdue?`<span class="warnmark">Overdue ${v.daysLate} days</span>`:esc(v.st)}</span></div>
+    <div class="row" style="margin-top:8px;align-items:flex-end">
+      <div><label>Invoice date</label><input type="date" ${draft?'':'disabled'} data-ci="${v.id}" data-k="date" value="${esc(v.date)}"></div>
+      <div><label>Terms (days)</label><input class="w-qty" ${draft?'':'disabled'} data-ci="${v.id}" data-k="terms" value="${esc(v.terms)}"></div>
+      <div><label>Due</label><div style="padding:10px 0"><b>${esc(mdY(v.due))}</b></div></div>
+      <div><label>Fuel surcharge %</label><input class="w-qty" ${draft?'':'disabled'} data-ci="${v.id}" data-k="fuelPct" inputmode="decimal" value="${esc(v.fuelPct||'')}" placeholder="0"></div>
+      <label style="margin:0 0 10px;text-transform:none;display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ${draft?'':'disabled'} data-ci="${v.id}" data-k="gstOn" ${v.gstOn?'checked':''}> GST ${esc(v.gstRate)}%</label>
+      <label style="margin:0 0 10px;text-transform:none;display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" ${draft?'':'disabled'} data-ci="${v.id}" data-k="pstOn" ${v.pstOn?'checked':''}> PST ${esc(v.pstRate)}%</label></div>
+    <div class="tbl-wrap" style="margin-top:10px"><table class="ds hr" style="min-width:820px"><thead><tr><th>Date</th><th>Load #</th><th>PIN</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th><th></th></tr></thead><tbody>
+      ${(v.lines||[]).map(x=>`<tr><td>${esc(mdY(x.date))}</td><td>${esc(x.loadNo)}</td><td>${esc(x.pin)}</td><td>${esc(x.desc)}</td><td class="r">${esc(x.qty)} ${esc(x.unit)}</td><td class="r">${money2(x.rate)}</td><td class="r">${money2(x.amount)}</td><td>${draft?`<button class="iconbtn" title="Take this load off the invoice" data-act="cinvRmL" data-id="${v.id}" data-i="${esc(x.loadId)}">✕</button>`:''}</td></tr>`).join('')}
+      ${exRows}
+      ${draft?`<tr><td colspan="8"><button class="btn sm" data-act="cinvAddX" data-id="${v.id}">＋ Extra charge</button></td></tr>`:''}
+      <tr class="tot"><td colspan="6">Subtotal</td><td class="r">${money2(T.sub)}</td><td></td></tr>
+      ${T.fuel?`<tr><td colspan="6">Fuel surcharge ${esc(v.fuelPct)}%</td><td class="r">${money2(T.fuel)}</td><td></td></tr>`:''}
+      ${v.gstOn?`<tr><td colspan="6">GST ${esc(v.gstRate)}%</td><td class="r">${money2(T.gst)}</td><td></td></tr>`:''}
+      ${v.pstOn?`<tr><td colspan="6">PST ${esc(v.pstRate)}%</td><td class="r">${money2(T.pst)}</td><td></td></tr>`:''}
+      <tr class="tot"><td colspan="6"><b>Total</b></td><td class="r"><b>${money2(T.total)}</b></td><td></td></tr>
+      ${(v.payments||[]).map((p,i)=>`<tr><td colspan="6" class="okmark">Payment ${esc(mdY(p.date))}${p.ref?' · '+esc(p.ref):''} · by ${esc(p.by||'')} ${v.status!=='Draft'?`<button class="iconbtn" data-act="cinvRmPay" data-id="${v.id}" data-i="${i}">🗑</button>`:''}</td><td class="r">−${money2(p.amount)}</td><td></td></tr>`).join('')}
+      ${T.paid?`<tr class="tot"><td colspan="6"><b>Balance owing</b></td><td class="r"><b>${money2(T.bal)}</b></td><td></td></tr>`:''}
+    </tbody></table></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" data-act="cinvPrint" data-id="${v.id}">🖨 Print / Save PDF</button>
+      ${v.cust?.email?`<a class="btn" href="mailto:${esc(v.cust.email)}?subject=${encodeURIComponent('Invoice '+v.no+' — '+monthTitle(v.month))}&body=${encodeURIComponent(`Hello,\n\nPlease find attached invoice ${v.no} for ${monthTitle(v.month)}: ${money2(T.total)}, due ${mdY(v.due)}.\n\nThank you.`)}">✉️ Email (attach the PDF)</a>`:''}
+      ${draft?`<button class="btn pri" data-act="cinvSend" data-id="${v.id}">✅ Mark as sent</button>`:''}
+      ${!draft && T.bal>0.005?`<button class="btn pri" data-act="cinvPay" data-id="${v.id}">💵 Record payment</button>`:''}
+      <span style="flex:1"></span>
+      ${draft?`<button class="btn bad" data-act="cinvDel" data-id="${v.id}">Delete draft</button>`:`<button class="btn sm" data-act="cinvReopen" data-id="${v.id}">↺ Back to draft</button>`}</div>
+    <div class="small muted" style="margin-top:6px">Drafts can be changed. "Mark as sent" locks it and starts the due date clock.</div>
+  </div>`;
+}
+function arView(){
+  const open = arAll().filter(v=>v.st==='Sent'||v.st==='Part paid');
+  const bucket = v => !v.overdue ? 'cur' : v.daysLate<=30 ? 'b30' : v.daysLate<=60 ? 'b60' : 'b90';
+  const byC = new Map(); open.forEach(v => { if(!byC.has(v.customerId)) byC.set(v.customerId, {name:v.cust?.name, cur:0,b30:0,b60:0,b90:0, n:0}); const r = byC.get(v.customerId); r[bucket(v)] += v.T.bal; r.n++; });
+  const tot = k => [...byC.values()].reduce((t,r)=>t+r[k],0);
+  const rows = [...byC.values()].map(r=>`<tr><td><b>${esc(r.name)}</b><div class="small muted">${r.n} invoice${r.n>1?'s':''}</div></td><td class="r">${money2(r.cur)}</td><td class="r ${r.b30?'dwarn':''}">${money2(r.b30)}</td><td class="r ${r.b60?'dbad':''}">${money2(r.b60)}</td><td class="r ${r.b90?'dbad':''}">${money2(r.b90)}</td><td class="r"><b>${money2(r.cur+r.b30+r.b60+r.b90)}</b></td></tr>`).join('');
+  const all = tot('cur')+tot('b30')+tot('b60')+tot('b90');
+  return `<div class="stats"><div class="stat"><b>${money2(all)}</b><small>Customers owe</small></div><div class="stat"><b class="${all-tot('cur')>0?'dbad':''}">${money2(all-tot('cur'))}</b><small>Overdue</small></div><div class="stat"><b>${open.length}</b><small>Unpaid invoices</small></div></div>
+    <div class="tbl-wrap"><table class="ds hr" style="min-width:700px"><thead><tr><th>Customer</th><th class="r">Not due yet</th><th class="r">1–30 days late</th><th class="r">31–60 late</th><th class="r">60+ late</th><th class="r">Total owed</th></tr></thead>
+    <tbody>${rows}${rows?`<tr class="tot"><td><b>Total</b></td><td class="r">${money2(tot('cur'))}</td><td class="r">${money2(tot('b30'))}</td><td class="r">${money2(tot('b60'))}</td><td class="r">${money2(tot('b90'))}</td><td class="r"><b>${money2(all)}</b></td></tr>`:''}</tbody></table></div>
+    ${rows?'':'<div class="empty">Nobody owes you anything right now. 🎉</div>'}
+    <div class="small muted" style="margin-top:8px">Only invoices marked as sent count. Record payments on each invoice.</div>`;
+}
+function printCInv(v){
+  const w = window.open('', '_blank'); if(!w){ alert('Allow pop-ups to print.'); return; }
+  const T = invTotals(v), B = billSet(), co = (S.settings.stmtCompany || DEFAULT_COMPANY);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${escS(v.no)}</title><style>body{font:13px Arial;margin:30px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}th{text-align:left;border-bottom:2px solid #111;padding:5px;font-size:11px;text-transform:uppercase}td{border-bottom:1px solid #ddd;padding:5px;vertical-align:top}.r{text-align:right;white-space:nowrap}h1{font-size:24px;margin:0 0 6px}.top{display:flex;justify-content:space-between;gap:20px}.box{border:1px solid #ccc;padding:10px;margin-top:14px;width:45%}.tot td{border-top:2px solid #111;font-weight:700}.sum{width:320px;margin-left:auto}</style></head><body>
+    <div class="top"><div style="white-space:pre-line">${escS(co).replace(/^([^\n]*)/,'<b style="font-size:16px">$1</b>')}${B.gstNo?`\nGST #: ${escS(B.gstNo)}`:''}${B.pstNo&&v.pstOn?`\nPST #: ${escS(B.pstNo)}`:''}</div>
+      <div style="text-align:right"><h1>INVOICE</h1>Invoice #: <b>${escS(v.no)}</b><br>Date: ${mdY(v.date)}<br>Due: <b>${mdY(v.due)}</b> (net ${escS(v.terms)})<br>Period: ${escS(monthTitle(v.month))}</div></div>
+    <div class="box"><b>Bill to</b><br>${escS(v.cust?.name)}<br><span style="white-space:pre-line">${escS(v.cust?.address||'')}</span></div>
+    <table><thead><tr><th>Date</th><th>Load #</th><th>Ticket / PIN</th><th>Truck</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>
+    ${(v.lines||[]).map(x=>`<tr><td>${mdY(x.date)}</td><td>${escS(x.loadNo)}</td><td>${escS(x.pin)}</td><td>${escS(x.truck||'')}</td><td>${escS(x.desc)}</td><td class="r">${escS(x.qty)} ${escS(x.unit)}</td><td class="r">${num2(x.rate)}</td><td class="r">${num2(x.amount)}</td></tr>`).join('')}
+    ${(v.extras||[]).map(x=>`<tr><td colspan="7">${escS(x.desc)}</td><td class="r">${num2(x.amount)}</td></tr>`).join('')}</tbody></table>
+    <table class="sum"><tbody><tr><td>Subtotal</td><td class="r">${money2(T.sub)}</td></tr>${T.fuel?`<tr><td>Fuel surcharge ${escS(v.fuelPct)}%</td><td class="r">${money2(T.fuel)}</td></tr>`:''}
+    ${v.gstOn?`<tr><td>GST ${escS(v.gstRate)}%</td><td class="r">${money2(T.gst)}</td></tr>`:''}${v.pstOn?`<tr><td>PST ${escS(v.pstRate)}%</td><td class="r">${money2(T.pst)}</td></tr>`:''}
+    <tr class="tot"><td>TOTAL (CAD)</td><td class="r">${money2(T.total)}</td></tr>${T.paid?`<tr><td>Paid</td><td class="r">−${money2(T.paid)}</td></tr><tr class="tot"><td>BALANCE DUE</td><td class="r">${money2(T.bal)}</td></tr>`:''}</tbody></table>
+    <p style="margin-top:30px;font-size:12px">Thank you for your business. Please quote invoice # ${escS(v.no)} with your payment.</p><script>print()<\/script></body></html>`);
+  w.document.close();
+}
+
 // ---------- Team (manager) ----------
 function teamView(){
   const all = (S.staff||[]).slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
@@ -960,15 +1334,18 @@ function render(){
   const iw = can('hr') ? (S.invoices||[]).filter(v=>v.status==='Submitted').length : 0;
   if($('#invbadge')) $('#invbadge').innerHTML = iw ? `<span class="badge">${iw}</span>` : '';
   if(officeStarted) remBar();
+  const od = can('hr') ? arAll().filter(v=>v.overdue).length : 0;
+  if($('#arbadge')) $('#arbadge').innerHTML = od ? `<span class="badge">${od}</span>` : '';
   $('#fab').style.display = 'none';
   const m = $('#main');
   if(!officeStarted) return;
-  m.classList.toggle('wide', ['board','hr','stmt','fleet','invoices','overview'].includes(S.tab));
+  m.classList.toggle('wide', ['board','hr','stmt','fleet','invoices','overview','billing'].includes(S.tab));
   if(!ready && S.tab!=='settings'){ m.innerHTML='<div class="empty">Connecting…</div>'; return; }
   const ae = document.activeElement;
   if(S.tab==='board' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.closest('table.ds')){ S.sheetDirty = true; return; }
   if(S.tab==='hr' && ae && m.contains(ae) && ae.classList.contains('hrprice')){ S.sheetDirty = true; return; }
   if(S.tab==='fleet' && ae && m.contains(ae) && ae.tagName==='INPUT'){ S.sheetDirty = true; return; }
+  if(S.tab==='billing' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){ S.sheetDirty = true; return; }
   if(S.tab==='stmt' && ae && m.contains(ae) && ae.closest('.dedtbl, .cohead, .paybox')){ S.sheetDirty = true; return; }
   if(S.tab==='timeoff' && ae && m.contains(ae) && ae.tagName==='INPUT' && ae.value){ S.sheetDirty = true; return; }
   if(S.tab==='repairs' && ae && m.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.value){ S.sheetDirty = true; return; }
@@ -977,6 +1354,7 @@ function render(){
   else if(S.tab==='overview') m.innerHTML = S.ovMode==='day' ? dayRO() : monthView(false);
   else if(S.tab==='team') m.innerHTML = teamView();
   else if(S.tab==='fleet') m.innerHTML = fleetView();
+  else if(S.tab==='billing') m.innerHTML = billingView();
   else if(S.tab==='invoices') m.innerHTML = invoicesView();
   else if(S.tab==='hr') m.innerHTML = hrView();
   else if(S.tab==='stmt') m.innerHTML = statementsView();
@@ -993,14 +1371,14 @@ function boardView(){
   const unsent = S.loads.filter(l=>!isSent(l) && l.status!=='Cancelled');
   const byTruck = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
   const F = S.filter;
-  let list = F==='active' ? active : F==='unsent' ? unsent : F==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : F==='cancelled' ? S.loads.filter(l=>l.status==='Cancelled') : F==='all' ? S.loads
+  let list = F==='active' ? active : F==='unsent' ? unsent : F==='delivered' ? S.loads.filter(l=>l.status==='Delivered') : F==='cancelled' ? S.loads.filter(l=>l.status==='Cancelled') : F==='nobol' ? S.loads.filter(needsBol) : F==='all' ? S.loads
     : S.loads.filter(l=>(l.driverId||l.planDriverId)===F && isOpen(l));
   const q = (S.search||'').toLowerCase();
   if(q) list = list.filter(l => [l.loadNo, l.pin, l.ref, l.material, placeTxt(l.pickup), placeTxt(l.delivery), l.notes, driverName(l.driverId), truckOf(l.driverId||l.planDriverId)].join(' ').toLowerCase().includes(q));
   list = list.slice().sort((a,b)=> loadDate(b).localeCompare(loadDate(a)) || (a.createdAt||0)-(b.createdAt||0));
-  const chips = [['active',`Active (${active.length})`],['unsent',`Not sent (${unsent.length})`],['delivered','Delivered'],['cancelled','Cancelled'],['all','All'], ...byTruck.map(d=>[d.id,(d.truck?'Truck '+d.truck:d.name)])]
+  const chips = [['active',`Active (${active.length})`],['unsent',`Not sent (${unsent.length})`],['delivered','Delivered'],['cancelled','Cancelled'],['nobol',`📄 No BOL (${S.loads.filter(needsBol).length})`],['all','All'], ...byTruck.map(d=>[d.id,(d.truck?'Truck '+d.truck:d.name)])]
     .map(([k,t])=>`<button class="chip ${F===k?'act':''}" data-filter="${esc(k)}">${esc(t)}</button>`).join('');
-  return `${viewSwitch()}
+  return `${viewSwitch()}${bolBar()}
     <div class="daybar"><span class="dname">All loads</span><span class="muted small">${list.length} shown · newest day first</span>
       <input id="loadSearch" placeholder="Search PIN, customer, truck…" value="${esc(S.search||'')}" style="width:240px;margin-left:auto"></div>
     <div class="chips">${chips}</div>
@@ -1027,9 +1405,22 @@ function monthView(isDispatch){
       ${isDispatch?'':`<div class="seg" style="display:flex;margin-left:8px"><button data-act="ovMode" data-id="day">Day</button><button class="act" data-act="ovMode" data-id="month">Month</button></div>`}
       <span style="margin-left:auto">${truckFilter()}</span></div>
     <div class="row small" style="margin-bottom:8px;gap:14px"><span><b>${live.length}</b> loads</span><span>✅ <b>${del.length}</b> delivered</span><span><b>${Math.round(tons*10)/10}</b> T</span><span><b>${Object.keys(byDay).length}</b> days with loads</span>${L.length-live.length?`<span style="color:var(--bad)">❌ ${L.length-live.length} cancelled</span>`:''}</div>
+    ${monthList(L)}
+    <h3 class="teamh">📅 Calendar</h3>
     ${calGrid(ym, byDay, 'calDay')}
     ${perRows?`<div class="tbl-wrap" style="margin-top:12px"><table class="ds"><thead><tr><th>Truck</th><th>Driver</th><th class="r">Loads</th><th class="r">Delivered</th><th class="r">Tonnes</th><th class="r">Days</th></tr></thead><tbody>${perRows}</tbody></table></div>`:''}
-    <div class="small muted" style="margin-top:8px">Tap a day to see its loads.</div>`;
+    <div class="small muted" style="margin-top:8px">Tap a load or a day to open it.</div>`;
+}
+function monthList(L){
+  const rows = L.slice().sort((a,b)=>loadDate(a).localeCompare(loadDate(b)) || String(truckOf(a.driverId||a.planDriverId)).localeCompare(String(truckOf(b.driverId||b.planDriverId)),undefined,{numeric:true}) || (a.createdAt||0)-(b.createdAt||0));
+  let day = '', out = '';
+  for(const l of rows){
+    const d = loadDate(l);
+    if(d!==day){ day = d; const n = rows.filter(x=>loadDate(x)===d && x.status!=='Cancelled').length;
+      out += `<tr class="dayrow"><td colspan="11"><b>${esc(new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}))}</b> <span class="small muted">· ${n} load${n===1?'':'s'}</span></td></tr>`; }
+    out += `<tr class="${l.status==='Cancelled'?'cxl':''}" style="cursor:pointer" data-act="${can('dispatch')?'openRow':'calDay'}" data-id="${can('dispatch')?l.id:d}"><td>${esc(mdY(d))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(truckOf(l.driverId||l.planDriverId))}</td><td>${esc((l.driverId||l.planDriverId)?driverName(l.driverId||l.planDriverId):'—')}</td><td>${esc(placeTxt(l.pickup))}</td><td>${esc(placeTxt(l.delivery))}</td><td>${esc(l.pin)}</td><td>${esc(l.material)}</td><td>${esc(l.qty)}</td><td>${esc(l.trailer)}</td><td>${pill(l.status)}</td></tr>`;
+  }
+  return `<div class="tbl-wrap"><table class="ds hr mlist" style="min-width:1050px"><thead><tr><th>Date</th><th>Load #</th><th>Truck</th><th>Driver</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty (T)</th><th>Trailer</th><th>Status</th></tr></thead><tbody>${out}</tbody></table></div>${rows.length?'':'<div class="empty">No loads this month.</div>'}`;
 }
 function dayRO(){
   if(!S.day) S.day = todayYmd();
@@ -1063,7 +1454,7 @@ const photoTxt = l => photoAuto(l) ? 'Driver sent '+fmt(l.podFirstAt||l.podAt) :
 const HR_COLS = [
   ['Date', l=>loadDate(l)], ['Load #', l=>l.loadNo], ['Truck', l=>truckOf(l.driverId)], ['Driver', l=>driverName(l.driverId)],
   ['Pickup from', l=>placeTxt(l.pickup)], ['Delivery address', l=>placeTxt(l.delivery)], ['PIN no', l=>l.pin], ['PO #', l=>l.ref],
-  ['Material', l=>l.material], ['Qty (T)', l=>l.qty], ['Trailer', l=>l.trailer], ['Ferry', l=>needsFerry(l)?'Yes':''],
+  ['Material', l=>l.material], ['Qty (T)', l=>l.qty], ['BOL #', l=>l.bolNo||''], ['Trailer', l=>l.trailer], ['Ferry', l=>needsFerry(l)?'Yes':''],
   ['Status', l=>l.status], ['Dispatched by', l=>l.sentBy||''], ['Delivered', l=>deliveredAt(l)],
   ['BOL photo', l=>photoTxt(l)], ['Photos', l=>l.podCount||''],
   ['Originals received', l=>hasOriginals(l)?fmt(l.originalsAt):''], ['Price ($)', l=>l.price||''], ['Special instructions', l=>l.notes],
@@ -1350,7 +1741,7 @@ function sheetRows(list, withDate){
       <td><input class="w-qty" data-f="qty" data-id="${l.id}" inputmode="decimal" value="${esc(l.qty)}"></td>
       <td><select class="w-trl" data-f="trailer" data-id="${l.id}" data-prev="${esc(l.trailer)}">${trailerOptions(l.trailer||'')}</select></td>
       <td><textarea data-f="notes" data-id="${l.id}" rows="1">${esc(l.notes)}</textarea></td>
-      <td style="white-space:nowrap">${done ? pill(l.status)+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>`}</td>
+      <td style="white-space:nowrap">${done ? pill(l.status)+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>`}</td>
       <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}</td>
     </tr>`;
   };
@@ -1363,7 +1754,7 @@ function sheetView(){
   const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   const sent = rows.filter(isSent).length;
   const dn = new Date(S.day+'T12:00').toLocaleDateString([], {weekday:'long', month:'short', day:'numeric', year:'numeric'});
-  return `${viewSwitch()}
+  return `${viewSwitch()}${bolBar()}
   <div class="daybar">
     <button class="btn sm" data-act="day" data-id="-1">◀</button>
     <input type="date" id="dayPick" value="${S.day}">
@@ -1371,6 +1762,7 @@ function sheetView(){
     ${S.day!==todayYmd()?'<button class="btn sm" data-act="day" data-id="0">Today</button>':''}
     <span class="dname">${esc(dn)}</span>
     <span class="muted small">${rows.length} load${rows.length===1?'':'s'} · ${sent} sent</span>
+    <button class="btn sm" data-act="importOpen" style="margin-left:auto">📥 Import</button>
   </div>
   <div class="tbl-wrap"><table class="ds">
     ${sheetHead(false)}
@@ -1467,7 +1859,8 @@ function loadCard(l){
 $('#main').addEventListener('click', e => {
   const f = e.target.closest('[data-filter]'); if(f){ S.filter=f.dataset.filter; render(); return; }
   const c = e.target.closest('[data-load]'); if(c){ showLoad(c.dataset.load); return; }
-  const a = e.target.closest('[data-act]'); if(a) actions[a.dataset.act]?.(a.dataset.id, a);
+  const a = e.target.closest('[data-act]'); if(a && a.tagName==='A' && a.getAttribute('href')==='#') e.preventDefault();
+  if(a){ const ae = document.activeElement; if(a.tagName==='BUTTON' && ae && ae!==a && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && $('#main').contains(ae)) ae.blur(); actions[a.dataset.act]?.(a.dataset.id, a); }
 });
 $('#sheet').addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if(a) actions[a.dataset.act]?.(a.dataset.id, a);
@@ -1494,6 +1887,12 @@ function showLoad(id, refresh){
     ${l.status==='Cancelled'?`<div class="card" style="cursor:default;border-color:var(--bad);background:var(--badbg);margin-top:10px"><b style="color:var(--bad)">❌ Cancelled</b> <span class="small">${fmt(l.cancelledAt)}${l.cancelledBy?' by '+esc(l.cancelledBy):''}</span>${l.cancelReason?`<div class="small">Reason: ${esc(l.cancelReason)}</div>`:''}</div>`:''}
     ${redTags(l.trailer).length && isOpen(l)?`<div class="card" style="cursor:default;border-color:var(--bad);background:var(--badbg);margin-top:10px"><b style="color:var(--bad)">🚫 Red-tagged trailer on this load:</b> <span class="small">${esc(redTagTxt(redTags(l.trailer)))}</span></div>`:''}
     ${assignBox}${filesBox}
+    <div class="sec"><h3>BOL (bill of lading)</h3>
+      ${l.bolNo?`<div><b style="font-size:16px">#${esc(l.bolNo)}</b>${l.bolQty?` · <b>${esc(l.bolQty)} T</b> actual`:''}${l.qtyPlanned?` <span class="small muted">(ordered ${esc(l.qtyPlanned)} T)</span>`:''}</div><div class="small muted">${l.bolBy==='email'?'📧 from Heidelberg email':l.bolBy==='driver'?'🚛 typed by driver'+(l.bolWho?' ('+esc(l.bolWho)+')':''):'✍️ entered by '+esc(l.bolWho||'dispatch')} · ${fmt(l.bolAt)}</div>`
+        : `<div class="small ${needsBol(l)?'warnmark':'muted'}">${needsBol(l)?'⚠️ Loaded but no BOL yet — email may not have arrived.':'Comes in by email when the truck is loaded, or the driver types it in.'}</div>`}
+      ${l.bolMismatch?`<div class="small warnmark" style="max-width:none">⚠️ Email says <b>${esc(l.bolEmail)}</b>, driver typed <b>${esc(l.bolDriver)}</b> — check the paper BOL.</div>`:''}
+      <div class="row" style="margin-top:8px"><input id="oBol" placeholder="BOL #" value="${esc(l.bolNo||'')}" style="flex:1;min-width:120px"><input id="oBolQty" placeholder="Actual T" inputmode="decimal" value="${esc(l.bolQty||'')}" style="width:110px">
+        <button class="btn sm pri" data-act="bolSave" data-id="${l.id}">Save BOL</button><button class="btn sm" data-act="bolPdf" data-id="${l.id}">📎 Attach BOL PDF</button><input type="file" id="oBolPdf" accept="application/pdf,.pdf,image/*" style="display:none"></div></div>
     <div class="sec"><h3>Pickup</h3><div><b>${esc(l.pickup?.name)}</b></div>${l.pickup?.addr?`<a href="${mapsLink(l.pickup.addr)}" target="_blank">${esc(l.pickup.addr)}</a>`:''}<div class="muted small">${fmtT(l.pickup?.time)}</div></div>
     <div class="sec"><h3>Delivery</h3><div><b>${esc(l.delivery?.name)}</b></div>${l.delivery?.addr?`<a href="${mapsLink(l.delivery.addr)}" target="_blank">${esc(l.delivery.addr)}</a>`:''}<div class="muted small">${fmtT(l.delivery?.time)}</div></div>
     <div class="sec"><h3>Details</h3>${[['Truck', truckOf(l.driverId)], ['PIN no', l.pin], ['Material', l.material], ['Quantity', qtyTxt(l)], ['Trailer', l.trailer], ['PO #', l.ref], ['⛴️ Ferry', needsFerry(l)?(l.ferry||'Yes'):'']].filter(r=>r[1]).map(r=>`<div>${r[0]}: <b>${esc(r[1])}</b></div>`).join('')||'<div class="muted small">—</div>'}</div>
@@ -1793,6 +2192,42 @@ const actions = {
     toast(`✅ Fixed — ${to.size} driver${to.size===1?'':'s'} notified`);
   },
   newInvoice(id){ invoiceForm(null, id); },
+  importOpen(){ importForm(); },
+  async bolSave(id){ const l = S.loads.find(x=>x.id===id); const no = ($('#oBol').value||'').trim().toUpperCase(), q = ($('#oBolQty').value||'').trim().replace(/[^\d.]/g,'');
+    if(!no) return toast('Enter the BOL #'); await applyBol(l, {bolNo:no, qty:q, by:'dispatch', who:ME()}); toast(`BOL #${no} saved${l.driverId?' — driver told':''}`); },
+  bolPdf(id){ const inp = $('#oBolPdf'); inp.onchange = async () => { const f = inp.files[0]; if(!f) return; if(f.size > 900000) return toast('File too big (max ~900 KB)');
+    const b64 = bytesToB64(new Uint8Array(await f.arrayBuffer())); let info = {bolNo:'', qty:''};
+    if(/pdf/i.test(f.type)){ try{ const p = await parseHeidelberg(new Uint8Array(await f.arrayBuffer())); info = parseBOL(p.text||''); }catch{} }
+    const l = S.loads.find(x=>x.id===id); const no = (info.bolNo || $('#oBol').value || l.bolNo || '').trim().toUpperCase();
+    if(no){ await applyBol(l, {bolNo:no, qty: info.qty || ($('#oBolQty').value||'').trim(), by:'dispatch', who:ME(), pdf:b64, name:f.name}); toast(`📎 BOL attached${info.bolNo?' — read #'+info.bolNo:''}`); }
+    else { await addDoc(collection(db,'files'), {loadId:id, name:f.name, kind:'bol', data:b64, ts:Date.now()}); toast('📎 BOL file attached — type the BOL # too'); } };
+    inp.click(); },
+  async bolMatch(id){ const u = (S.bolUnmatched||[]).find(x=>x.id===id); const sel = document.querySelector(`.bolpick[data-id="${id}"]`); const l = S.loads.find(x=>x.id===sel?.value);
+    if(!l) return toast('Pick the load first'); await applyBol(l, {bolNo:u.bolNo, qty:u.bolQty, by:'email', pdf:u.pdf, name:u.name});
+    await updateDoc(doc(db,'inbox',id), {status:'done', loadId:l.id, pdf:deleteField(), matchedBy:ME()}); toast(`📄 BOL #${u.bolNo} → load #${l.loadNo}`); },
+  async bolIgnore(id){ if(confirm('Ignore this BOL email?')) await updateDoc(doc(db,'inbox',id), {status:'ignored', pdf:deleteField(), ignoredBy:ME()}); },
+  billTab(k){ S.billTab = k; S.openCInv = null; render(); },
+  custEdit(id){ custForm(id); },
+  mkCInv(id){ makeCInvoice(id); },
+  cinvF(k){ S.cinvF = k; render(); },
+  cinvOpen(id){ S.openCInv = id; render(); window.scrollTo(0,0); },
+  cinvBack(){ S.openCInv = null; render(); },
+  cinvPrint(id){ const v = (S.cinv||[]).find(x=>x.id===id); if(v) printCInv(v); },
+  async cinvAddX(id){ await updateDoc(doc(db,'cinvoices',id), {extras: arrayUnion({desc:'', amount:'', k:Date.now()})}); },
+  async cinvRmX(id, el){ const v = (S.cinv||[]).find(x=>x.id===id); const ex = (v.extras||[]).slice(); ex.splice(+el.dataset.i,1); await updateDoc(doc(db,'cinvoices',id), {extras:ex}); },
+  async cinvRmL(id, el){ const v = (S.cinv||[]).find(x=>x.id===id); const lid = el.dataset.i;
+    const b = writeBatch(db); b.update(doc(db,'cinvoices',id), {lines:(v.lines||[]).filter(x=>x.loadId!==lid)}); b.update(doc(db,'loads',lid), {invoiceId:deleteField(), invoiceNo:deleteField()}); await b.commit(); toast('Load taken off — it is back in "Loads to invoice"'); },
+  async cinvSend(id){ const v = (S.cinv||[]).find(x=>x.id===id); if(!confirm(`Mark invoice ${v.no} as sent to ${v.cust?.name}? It locks the invoice.`)) return; await updateDoc(doc(db,'cinvoices',id), {status:'Sent', sentAt:Date.now(), sentBy:ME()}); toast('Invoice marked as sent'); },
+  async cinvReopen(id){ const v = (S.cinv||[]).find(x=>x.id===id); if((v.payments||[]).length) return toast('Remove the payments first'); if(confirm('Put this invoice back to draft so it can be changed?')) await updateDoc(doc(db,'cinvoices',id), {status:'Draft'}); },
+  async cinvPay(id){ const v = arAll().find(x=>x.id===id);
+    const amt = prompt(`Payment received for ${v.no} — amount ($). Balance is ${money2(v.T.bal)}:`, v.T.bal.toFixed(2)); if(amt===null || !(+amt>0)) return;
+    const ref = prompt('Cheque / EFT # (optional):','') ?? '';
+    await updateDoc(doc(db,'cinvoices',id), {payments: arrayUnion({date:todayYmd(), amount:r2(+amt), ref:ref.trim(), by:ME(), ts:Date.now()})}); toast(`💵 ${money2(+amt)} recorded on ${v.no}`); },
+  async cinvRmPay(id, el){ const v = (S.cinv||[]).find(x=>x.id===id); if(!confirm('Remove this payment?')) return; const p = (v.payments||[]).slice(); p.splice(+el.dataset.i,1); await updateDoc(doc(db,'cinvoices',id), {payments:p}); },
+  async cinvDel(id){ const v = (S.cinv||[]).find(x=>x.id===id); if(!confirm(`Delete draft ${v.no}? Its loads go back to "Loads to invoice".`)) return;
+    const b = writeBatch(db); (v.lines||[]).forEach(x => b.update(doc(db,'loads',x.loadId), {invoiceId:deleteField(), invoiceNo:deleteField()})); b.delete(doc(db,'cinvoices',id)); await b.commit(); S.openCInv = null; toast('Draft deleted'); },
+  async billSettings(){ const g = id => $(id).value.trim();
+    await setDoc(doc(db,'settings','main'), {gstRate:+g('#bsGst')||0, pstRate:+g('#bsPst')||0, gstNo:g('#bsGstNo'), pstNo:g('#bsPstNo'), terms:+g('#bsTerms')||0}, {merge:true}); document.activeElement?.blur(); toast('Invoice settings saved'); },
   openInvoice(id){ invoiceForm(id); },
   invFilter(k){ S.invFilter = k; render(); },
   fleetFilter(k){ S.fleetFilter = k; render(); },
@@ -2077,7 +2512,8 @@ function driverCal(){
   const pay = del.reduce((a,l)=>a+(parseFloat(l.driverPay)||0),0), t = live.reduce((a,l)=>a+(parseFloat(l.qty)||0),0);
   return `${dvSeg()}<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><button class="btn sm" data-act="dvMonShift" data-id="-1">◀</button><b style="flex:1;text-align:center">${monthTitle(ym)}</b><button class="btn sm" data-act="dvMonShift" data-id="1">▶</button></div>
     <div class="small dvstats"><span><b>${live.length}</b> loads</span><span>✅ <b>${del.length}</b></span><span><b>${Math.round(t*10)/10}</b> T</span><span><b>${Object.keys(byDay).length}</b> days</span>${pay?`<span>My pay <b>${money2(pay)}</b></span>`:''}</div>
-    ${calGrid(ym, byDay, 'dvCalDay')}<div class="small muted" style="margin-top:6px">Tap a day to see its loads.</div>`;
+    ${L.slice().sort((a,b)=>dDate(a).localeCompare(dDate(b))).map((l,i,arr)=>`${i===0||dDate(arr[i-1])!==dDate(l)?`<div class="lbl" style="margin:12px 0 6px">${esc(new Date(dDate(l)+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}))}</div>`:''}${card(l)}`).join('') || '<div class="empty">No loads this month.</div>'}
+    <h2>📅 Calendar</h2>${calGrid(ym, byDay, 'dvCalDay')}<div class="small muted" style="margin-top:6px">Tap a day to see its loads.</div>`;
 }
 $('#main').addEventListener('change', e => { if(e.target.id==='dvDay' && e.target.value){ S.dvDay = e.target.value; render(); } });
 // date a load was delivered (from its history), as YYYY-MM-DD
@@ -2102,10 +2538,11 @@ function deliveredSheet(all){
   let lastDay = '', rows = '';
   for(const l of list){
     const d = deliveredOn(l);
-    if(d!==lastDay){ lastDay = d; rows += `<tr class="day"><td colspan="10">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td></tr>`; }
+    if(d!==lastDay){ lastDay = d; rows += `<tr class="day"><td colspan="11">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td></tr>`; }
     rows += `<tr data-open="${l.id}">
       <td class="d">${esc(l.loadNo)}</td>
       <td class="paytd">$ <input class="pay" data-pay="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.driverPay||'')}"></td>
+      <td class="paytd"><input class="pay bolcell" data-bol="${l.id}" placeholder="BOL #" value="${esc(l.bolNo||'')}" ${l.bolBy==='email'?'readonly title="From Heidelberg email"':''}>${l.bolMismatch?' ⚠️':''}</td>
       <td>${esc(place(l.pickup))}</td>
       <td>${esc(place(l.delivery))}</td>
       <td>${esc(l.pin||'—')}</td>
@@ -2119,7 +2556,7 @@ function deliveredSheet(all){
       <select id="dMonth">${months.map(m=>`<option value="${m}" ${S.dMonth===m?'selected':''}>${mName(m)}</option>`).join('')}<option value="all" ${S.dMonth==='all'?'selected':''}>All time</option></select></div>
     <div class="dtotals"><div><b>${list.length}</b><span class="small muted">loads</span></div><div><b>${+tonnes.toFixed(1)} T</b><span class="small muted">tonnes</span></div><div><b>${days}</b><span class="small muted">days worked</span></div><div><b>${money(pay)}</b><span class="small muted">pay${unpriced?` · ${unpriced} not priced`:''}</span></div></div>
     <div class="dwrap"><table class="dsheet">
-      <thead><tr><th>Load #</th><th>Pay ($)</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
+      <thead><tr><th>Load #</th><th>Pay ($)</th><th>BOL #</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="small muted" style="margin-top:6px">Swipe sideways to see all columns. Tap a row to open the load and its PDF.</div>`;
 }
@@ -2146,6 +2583,10 @@ function loadDetail(){
     ${place('Pickup', l.pickup)}${place('Delivery', l.delivery)}
     ${(l.pin||l.material||l.qty||l.trailer||l.ref||needsFerry(l))?`<div class="sec">${[['PIN no', l.pin], ['Material', l.material], ['Quantity', l.qty?l.qty+' T':''], ['Trailer', l.trailer], ['PO #', l.ref], ['Ferry', needsFerry(l)?'⛴️ '+(l.ferry||'Yes'):'']].filter(r=>r[1]).map(r=>`<div><span class="lbl">${r[0]}</span> <b>${esc(r[1])}</b></div>`).join('')}</div>`:''}
     ${l.notes?`<div class="sec"><div class="lbl">Special instructions</div><div style="white-space:pre-wrap">${esc(l.notes)}</div></div>`:''}
+    ${l.status!=='Cancelled'&&l.status!=='Assigned'?`<div class="sec ${needsBol(l)?'bolneed':''}"><div class="lbl">BOL # (from your printout)</div>
+      ${l.bolNo?`<div><b style="font-size:18px">#${esc(l.bolNo)}</b>${l.bolQty?` · ${esc(l.bolQty)} T`:''} <span class="small muted">${l.bolBy==='email'?'📧 from Heidelberg':l.bolBy==='driver'?'✅ saved':'✅ by dispatch'}</span></div>`:needsBol(l)?'<div class="small" style="color:var(--bad)">Type the BOL # from your printout — dispatch hasn\'t got it yet.</div>':''}
+      ${l.bolMismatch?`<div class="small" style="color:var(--bad)">⚠️ Heidelberg email says ${esc(l.bolEmail)}, you typed ${esc(l.bolDriver)}. Check your paper.</div>`:''}
+      <div class="row" style="margin-top:6px"><input class="pay" id="dBol" placeholder="BOL #" value="${esc(l.bolBy==='email'?'':(l.bolNo||''))}" style="flex:1"><input class="pay" id="dBolQty" placeholder="Actual T" inputmode="decimal" value="${esc(l.bolBy==='email'?'':(l.bolQty||''))}" style="width:100px"><button class="btn sm pri" data-act="saveBol">Save</button></div></div>`:''}
     ${docsBox}
   </div>
   ${nx.map((s,i)=>`<button class="btn big ${i===0?'pri':''}" data-act="status" data-s="${s}">${LABEL[s]||s}</button>`).join('')}
@@ -2373,6 +2814,8 @@ $('#main').addEventListener('click', async e => {
   const l = S.loads.find(x=>x.id===S.open);
   switch(a.dataset.act){
     case 'back': S.open=null; render(); break;
+    case 'saveBol': { const no = ($('#dBol').value||'').trim().toUpperCase(), q = ($('#dBolQty').value||'').trim().replace(/[^\d.]/g,'');
+      if(!no){ toast('Type the BOL #'); break; } a.disabled = true; await driverBol(l, no, q); a.disabled = false; document.activeElement?.blur(); S.payDirty = false; render(); break; }
     case 'dv': S.dv = a.dataset.id; render(); break;
     case 'dvDayShift': S.dvDay = dayShift(S.dvDay||ymdNow(), +a.dataset.id); render(); break;
     case 'dvMonShift': S.dvMon = monShift(S.dvMon||ymdNow().slice(0,7), +a.dataset.id); render(); break;
@@ -2411,8 +2854,17 @@ $('#main').addEventListener('click', async e => {
     case 'submitRepair': a.disabled = true; if(await submitRepair()){ S.repForm = null; render(); } else a.disabled = false; break;
   }
 });
+async function driverBol(l, no, q){
+  const now = Date.now(), me = S.drivers.find(x=>x.id===S.me)||{};
+  const upd = {bolDriver:no, updatedAt:now, history: arrayUnion({s:l.status, ts:now, by:'driver', note:`BOL #${no}${q?' · '+q+' T':''} typed by driver`})};
+  if(l.bolEmail){ upd.bolMismatch = l.bolEmail!==no; }
+  else { upd.bolNo = no; upd.bolBy = 'driver'; upd.bolWho = me.name||''; upd.bolAt = now; if(q){ upd.bolQty = q; upd.qty = q; if(!l.qtyPlanned && l.qty && l.qty!==q) upd.qtyPlanned = l.qty; } }
+  try{ await updateDoc(doc(db,'loads',l.id), upd); toast(upd.bolMismatch ? '⚠️ Saved — but Heidelberg\'s email has a different BOL #. Dispatch will check.' : `BOL #${no} saved — dispatch can see it`); }
+  catch(err){ toast('Save failed: '+(err.code||err.message)); }
+}
 $('#main').addEventListener('change', e => {
   if(e.target.id==='dMonth'){ S.dMonth = e.target.value; render(); return; }
+  if(e.target.dataset.bol){ const l = S.loads.find(x=>x.id===e.target.dataset.bol); const no = e.target.value.trim().toUpperCase(); if(l && no && no!==(l.bolNo||'')) driverBol(l, no, ''); return; }
   const id = e.target.dataset.pay; if(!id) return;
   const raw = e.target.value.replace(/[$,\s]/g,'');
   if(raw && isNaN(+raw)){ toast('Enter a number, like 450 or 450.50'); return; }
