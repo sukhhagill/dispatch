@@ -262,6 +262,7 @@ a{color:var(--blue)}
 .dtotals div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .dtotals b{display:block;font-size:18px}
 .dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+div.dvnav{display:flex;gap:8px;margin:0 0 12px}div.lgform{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}div.lgform input{flex:1;min-width:110px}div.lgform .btn{flex:0 0 auto}.dtotals .lgnet{background:var(--okbg);border-color:var(--ok)}.dtotals .lgnet b{color:var(--ok);font-size:20px}.dtotals .lgnet.neg{background:var(--badbg);border-color:var(--bad)}.dtotals .lgnet.neg b{color:var(--bad)}table.dsheet.lg{min-width:0}table.dsheet.lg td.r,table.dsheet.lg th.r{text-align:right}table.dsheet.lg tr{cursor:default}div.dvnav .btn{flex:1;justify-content:center;padding:12px 10px;font-size:15px}
 table.dsheet{border-collapse:collapse;min-width:820px;width:100%;font-size:13px}
 table.dsheet th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:8px;white-space:nowrap}
 table.dsheet td{border-top:1px solid var(--line);padding:9px 8px;vertical-align:top}
@@ -295,6 +296,7 @@ table.dsheet tr.day td{background:var(--panel2);font-weight:700;color:var(--text
 <div class="tabs" id="tabs" style="display:none">
   <button data-t="loads" class="act"><b>📦</b>Loads</button>
   <button data-t="chat"><b>💬</b>Dispatch<span id="unread"></span></button>
+  <button data-t="ledger"><b>📒</b>Ledger</button>
   <button data-t="repairs"><b>🔧</b>Repairs</button>
   <button data-t="me"><b>👤</b>Me</button>
 </div>
@@ -2617,7 +2619,7 @@ function afterLogin(){
     const prev = new Set(S.loads.map(l=>l.id));
     S.loads = s.docs.map(d=>({id:d.id,...d.data()})).filter(l=>!l.deleted);
     if(!first){ const fresh = S.loads.filter(l=>!prev.has(l.id) && l.status!=='Delivered'); if(fresh.length){ buzz(); toast(`🚨 New load #${fresh.map(l=>l.loadNo).join(', #')}`); } }
-    first = false; render();
+    first = false; lgMigrate(); render();
   }, e => toast('Sync error: '+(e.code||e.message)));
   let firstM = true;
   let firstTO = true;
@@ -2633,6 +2635,11 @@ function afterLogin(){
     if(prev.size && S.statements.some(x=>!prev.has(x.id+':'+x.publishedAt))){ buzz(); toast('💵 New pay statement available — see Me'); }
     if(!S.repForm && !S.pod) render();
   });
+  onSnapshot(doc(db,'ledgers',S.me), s => {
+    S.ledger = s.exists() ? s.data() : {};
+    lgMigrate();
+    if(S.tab==='ledger' || S.tab==='me') render();
+  }, e => {});
   let firstRep = true;
   onSnapshot(query(collection(db,'repairs'), where('driverId','==',S.me)), s => {
     if(!firstRep) s.docChanges().forEach(c => { if(c.type==='modified'){ const r=c.doc.data(); const h=(r.history||[]).slice(-1)[0]; if(h && h.by!=='driver' && Date.now()-h.ts<60000){ buzz(); toast(`🔧 Trailer ${r.trailerNo}: ${h.s}`); } } });
@@ -2666,6 +2673,7 @@ function render(){
   if(S.tab==='loads') m.innerHTML = S.open ? loadDetail() : loadsList();
   else if(S.tab==='chat'){ m.innerHTML = chatView(); const ms=$('#msgs'); if(ms) ms.scrollTop=ms.scrollHeight; markRead(); }
   else if(S.tab==='repairs'){ if(!S.repForm) m.innerHTML = driverRepairsView(); }
+  else if(S.tab==='ledger') m.innerHTML = ledgerView();
   else if(!S.toForm) m.innerHTML = meView();
 }
 
@@ -2687,7 +2695,7 @@ function loadsList(){
   return `${tagged.length?`<div class="card" style="border-color:var(--bad);background:var(--badbg);cursor:default"><b style="color:var(--bad)">🚫 RED TAG — do not use</b><div class="small">${esc(redTagTxt(tagged))}</div><div class="small muted">Out of service by the shop. Call dispatch for another unit.</div></div>`:''}
     ${cxl.map(l=>`<div class="card" style="border-color:var(--bad);cursor:default"><div class="h"><b>❌ #${esc(l.loadNo)} cancelled</b>${pill('Cancelled')}</div><div class="small">${esc(l.delivery?.name||placeTxt(l.delivery)||'')}${l.cancelReason?' — '+esc(l.cancelReason):''}</div></div>`).join('')}
     ${divCard.map(l=>`<div class="card bolneed tap" data-open="${l.id}"><b style="color:var(--bad)">📍 Delivery changed — load #${esc(l.loadNo)}</b><div class="small">Now: <b>${esc(l.diverted.to)}</b> · tap to confirm</div></div>`).join('')}
-    <h2 style="margin-top:0">Active (${act.length})</h2>${act.map(card).join('') || '<div class="empty">No active loads. You\'ll get a buzz when dispatch sends one.</div>'}
+    <div class="dvnav"><button class="btn pri" data-act="dvGo" data-id="active">🚛 Active (${act.length})</button><button class="btn ${S.dMonth===ymdNow().slice(0,7)?'pri':''}" data-act="dvGo" data-id="month">📅 This month</button></div>${act.map(card).join('') || '<div class="empty">No active loads. You\'ll get a buzz when dispatch sends one.</div>'}
     ${deliveredSheet(doneAll)}`;
 }
 const dvSeg = () => `<div class="seg" style="display:flex;margin:0 0 12px">${[['active','Active'],['day','Day'],['month','Month']].map(([k,t])=>`<button style="flex:1" class="${(S.dv||'active')===k?'act':''}" data-act="dv" data-id="${k}">${t}</button>`).join('')}</div>`;
@@ -2706,7 +2714,7 @@ function driverCal(){
   const ym = S.dvMon || (S.dvMon = ymdNow().slice(0,7));
   const L = S.loads.filter(l=>dDate(l).startsWith(ym)), byDay = {}; L.forEach(l => (byDay[dDate(l)] ||= []).push(l));
   const live = L.filter(l=>l.status!=='Cancelled'), del = live.filter(l=>l.status==='Delivered');
-  const pay = del.reduce((a,l)=>a+(parseFloat(l.driverPay)||0),0), t = live.reduce((a,l)=>a+(parseFloat(l.qty)||0),0);
+  const pay = del.reduce((a,l)=>a+(parseFloat((S.ledger?.pay||{})[l.id])||0),0), t = live.reduce((a,l)=>a+(parseFloat(l.qty)||0),0);
   return `${dvSeg()}<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><button class="btn sm" data-act="dvMonShift" data-id="-1">◀</button><b style="flex:1;text-align:center">${monthTitle(ym)}</b><button class="btn sm" data-act="dvMonShift" data-id="1">▶</button></div>
     <div class="small dvstats"><span><b>${live.length}</b> loads</span><span>✅ <b>${del.length}</b></span><span><b>${Math.round(t*10)/10}</b> T</span><span><b>${Object.keys(byDay).length}</b> days</span>${pay?`<span>My pay <b>${money2(pay)}</b></span>`:''}</div>
     ${L.slice().sort((a,b)=>dDate(b).localeCompare(dDate(a))).map((l,i,arr)=>`${i===0||dDate(arr[i-1])!==dDate(l)?`<div class="lbl" style="margin:12px 0 6px">${esc(new Date(dDate(l)+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}))}</div>`:''}${card(l)}`).join('') || '<div class="empty">No loads this month.</div>'}
@@ -2720,15 +2728,12 @@ function deliveredOn(l){
   return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
 }
 function deliveredSheet(all){
-  if(!all.length) return '';
-  const months = [...new Set(all.map(l=>dDate(l).slice(0,7)))].sort().reverse();
+  const months = [...new Set([ymdNow().slice(0,7), ...all.map(l=>dDate(l).slice(0,7))])].sort().reverse();
   if(!S.dMonth || (S.dMonth!=='all' && !months.includes(S.dMonth))) S.dMonth = months[0];
   const list = all.filter(l=>S.dMonth==='all' || dDate(l).startsWith(S.dMonth))
     .sort((a,b)=>dDate(b).localeCompare(dDate(a)) || (a.createdAt||0)-(b.createdAt||0));
   const mName = m => new Date(m+'-15T12:00').toLocaleDateString([], {month:'long', year:'numeric'});
   const tonnes = list.reduce((t,l)=>t+(parseFloat(l.qty)||0),0);
-  const pay = list.reduce((t,l)=>t+(parseFloat(l.driverPay)||0),0);
-  const unpriced = list.filter(l=>!(parseFloat(l.driverPay)>0)).length;
   const money = n => '$' + n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
   const days = new Set(list.map(dDate)).size;
   const place = p => [p?.name, p?.addr].filter(Boolean).join(', ') || '—';
@@ -2738,7 +2743,6 @@ function deliveredSheet(all){
     if(d!==lastDay){ lastDay = d; rows += `<tr class="day"><td colspan="11">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td></tr>`; }
     rows += `<tr data-open="${l.id}">
       <td class="d">${esc(l.loadNo)}${dd && dd!==d?`<div class="small muted" style="white-space:nowrap">delivered ${esc(new Date(dd+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'}))}</div>`:''}</td>
-      <td class="paytd">$ <input class="pay" data-pay="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.driverPay||'')}"></td>
       <td class="paytd"><input class="pay bolcell" data-bol="${l.id}" placeholder="BOL #" value="${esc(l.bolNo||'')}" ${l.bolBy==='email'?'readonly title="From Heidelberg email"':''}>${l.bolMismatch?' ⚠️':''}</td>
       <td>${esc(place(l.pickup))}</td>
       <td>${esc(place(l.delivery))}</td>
@@ -2749,14 +2753,89 @@ function deliveredSheet(all){
       <td>${needsFerry(l)?'⛴️':''}</td>
       <td>${esc(l.notes||'')}</td></tr>`;
   }
-  return `<div class="dhead"><h2>Delivered</h2>
+  return `<div class="dhead" id="dvDelivered"><h2>Delivered</h2>
       <select id="dMonth">${months.map(m=>`<option value="${m}" ${S.dMonth===m?'selected':''}>${mName(m)}</option>`).join('')}<option value="all" ${S.dMonth==='all'?'selected':''}>All time</option></select></div>
-    <div class="dtotals"><div><b>${list.length}</b><span class="small muted">loads</span></div><div><b>${+tonnes.toFixed(1)} T</b><span class="small muted">tonnes</span></div><div><b>${days}</b><span class="small muted">days worked</span></div><div><b>${money(pay)}</b><span class="small muted">pay${unpriced?` · ${unpriced} not priced`:''}</span></div></div>
+    <div class="dtotals"><div><b>${list.length}</b><span class="small muted">loads</span></div><div><b>${+tonnes.toFixed(1)} T</b><span class="small muted">tonnes</span></div><div><b>${days}</b><span class="small muted">days worked</span></div><div class="tap" data-act="goLedger"><b>📒 Ledger</b><span class="small muted">my pay & expenses ›</span></div></div>
     <div class="dwrap"><table class="dsheet">
-      <thead><tr><th>Load #</th><th>Pay ($)</th><th>BOL #</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
+      <thead><tr><th>Load #</th><th>BOL #</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="small muted" style="margin-top:6px">Swipe sideways to see all columns. Tap a row to open the load and its PDF.</div>`;
 }
+// ---------- 📒 Driver ledger (private to the driver) ----------
+// move any pay typed on the old Delivered table into the private ledger, then remove it from the load
+let lgMigrating = false;
+function lgMigrate(){
+  if(lgMigrating || !S.ledger || !S.loads.length) return;
+  const old = S.loads.filter(l => l.driverPay !== undefined && l.driverPay !== ''); if(!old.length) return;
+  lgMigrating = true; const pay = {}; old.forEach(l => { if(!(S.ledger.pay||{})[l.id]) pay[l.id] = String(l.driverPay); });
+  (Object.keys(pay).length ? setDoc(doc(db,'ledgers',S.me), {pay, driverId:S.me, updatedAt:Date.now()}, {merge:true}) : Promise.resolve())
+    .then(()=>Promise.all(old.map(l=>updateDoc(doc(db,'loads',l.id), {driverPay:deleteField()})))).catch(()=>{}).finally(()=>{ lgMigrating = false; });
+}
+const LCATS = ['Fuel','Truck insurance','Medical','Phone','Repairs & maintenance','Tires','Truck payment','DEF','Licences & permits','Parking','Meals','Truck wash','Accounting','Other'];
+const lgMoney = n => (n<0?'−':'') + '$' + Math.abs(n).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+const lgPrevMonth = m => { const [y,mo] = m.split('-').map(Number); const d = new Date(y, mo-2, 15); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; };
+function lgData(m){
+  const L = S.ledger||{};
+  const loads = S.loads.filter(l=>l.status==='Delivered' && dDate(l).startsWith(m)).sort((a,b)=>dDate(b).localeCompare(dDate(a)) || (a.createdAt||0)-(b.createdAt||0));
+  const st = (S.statements||[]).find(x=>x.month===m), T = st ? stmtTotals(st) : null;
+  const stPay = {}; (st?.lines||[]).forEach(x=>{ stPay[x.loadId] = +x.pay||0; });
+  const my = id => { const v = (L.pay||{})[id]; return v===undefined || v==='' ? null : +v; };
+  const myTotal = loads.reduce((t,l)=>t+(my(l.id)||0),0);
+  const rec = (L.recurring||[]).filter(r=>r.from<=m && (!r.until || r.until>=m));
+  const exp = (L.expenses||[]).filter(e=>(e.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.at||0)-(a.at||0));
+  const expTotal = rec.reduce((t,r)=>t+(+r.amount||0),0) + exp.reduce((t,e)=>t+(+e.amount||0),0);
+  const income = T ? T.net : myTotal;
+  return {L, loads, st, T, stPay, my, myTotal, rec, exp, expTotal, income, net: income - expTotal};
+}
+function ledgerView(){
+  const cur = ymdNow().slice(0,7); if(!S.lMonth) S.lMonth = cur;
+  const L = S.ledger||{};
+  const months = [...new Set([cur, ...S.loads.filter(l=>l.status==='Delivered').map(l=>dDate(l).slice(0,7)), ...(L.expenses||[]).map(e=>(e.date||'').slice(0,7)), ...(S.statements||[]).map(x=>x.month)].filter(Boolean))].sort().reverse();
+  const m = S.lMonth, D = lgData(m);
+  const mName = x => new Date(x+'-15T12:00').toLocaleDateString([], {month:'long', year:'numeric'});
+  const cats = [...new Set([...LCATS, ...(L.expenses||[]).map(e=>e.cat), ...(L.recurring||[]).map(r=>r.cat)].filter(Boolean))];
+  const byCat = {}; D.rec.forEach(r=>byCat[r.cat]=(byCat[r.cat]||0)+(+r.amount||0)); D.exp.forEach(e=>byCat[e.cat]=(byCat[e.cat]||0)+(+e.amount||0));
+  const today = ymdNow(), defDate = m===cur ? today : m+'-01';
+  const loadRows = D.loads.map(l => { const mv = D.my(l.id), sv = D.st ? (D.stPay[l.id] ?? null) : null, diff = mv!=null && sv!=null ? sv - mv : null;
+    return `<tr><td style="white-space:nowrap">${esc(new Date(dDate(l)+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'}))}</td><td><b>${esc(l.loadNo)}</b><div class="small muted">${esc(l.delivery?.name||l.delivery?.addr||'')}</div></td>
+      <td class="paytd">$ <input class="pay" data-lpay="${l.id}" inputmode="decimal" placeholder="0.00" value="${mv!=null?esc(String(mv)):''}"></td>
+      <td class="r">${sv!=null?lgMoney(sv):'<span class="muted small">—</span>'}</td>
+      <td class="r">${diff==null?'':Math.abs(diff)<0.005?'<span class="okmark">✅</span>':`<span class="${diff<0?'warnmark':'okmark'}">${diff>0?'+':''}${lgMoney(diff)}</span>`}</td></tr>`; }).join('');
+  const del = (list, act, label) => list.map(x=>`<tr><td style="white-space:nowrap">${label(x)}</td><td>${esc(x.cat)}${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</td><td class="r"><b>${lgMoney(+x.amount||0)}</b></td><td class="r"><button class="iconbtn" data-act="${act}" data-id="${x.id}" title="Remove">✕</button></td></tr>`).join('');
+  const form = (kind) => `<div class="lgform">${kind==='exp'?`<input type="date" class="pay" id="lgDate" value="${defDate}">`:''}<input class="pay" id="${kind}Cat" list="lgCats" placeholder="Category (type any)"><input class="pay" id="${kind}Amt" inputmode="decimal" placeholder="$ Amount"><input class="pay" id="${kind}Note" placeholder="Note (optional)"><button class="btn pri" data-act="${kind==='exp'?'lgAddExp':'lgAddRec'}">＋ Add</button></div>`;
+  return `<div class="dvnav"><button class="btn ${m===cur?'pri':''}" data-act="lgThis">📅 This month</button><select id="lMonth" style="flex:1">${months.map(x=>`<option value="${x}" ${x===m?'selected':''}>${mName(x)}</option>`).join('')}</select></div>
+    <div class="dtotals">
+      <div><b>${lgMoney(D.myTotal)}</b><span class="small muted">my pay (typed)</span></div>
+      <div><b>${D.T?lgMoney(D.T.pay):'—'}</b><span class="small muted">${D.T?'statement pay':'statement not out yet'}</span></div>
+      <div><b>${lgMoney(D.expTotal)}</b><span class="small muted">my expenses</span></div>
+      <div class="lgnet ${D.net<0?'neg':''}"><b>${lgMoney(D.net)}</b><span class="small">NET for ${esc(mName(m).split(' ')[0])}</span></div>
+    </div>
+    <div class="small muted" style="margin:-4px 0 12px">${D.T?`Net = statement net pay ${lgMoney(D.T.net)}${D.T.ded?` (after ${lgMoney(D.T.ded)} company deductions)`:''} − my expenses ${lgMoney(D.expTotal)}`:`Net = my typed pay ${lgMoney(D.myTotal)} − my expenses ${lgMoney(D.expTotal)}. When the office sends the statement, its pay is used instead.`} 🔒 Only you can see this ledger.</div>
+
+    <h2>Load pay</h2>
+    <div class="dwrap"><table class="dsheet lg"><thead><tr><th>Date</th><th>Load</th><th>My pay</th><th class="r">Statement</th><th class="r">Diff</th></tr></thead>
+      <tbody>${loadRows || '<tr><td colspan="5" class="muted">No delivered loads this month.</td></tr>'}</tbody></table></div>
+    ${D.T && D.T.ded ? `<div class="small" style="margin-top:6px">Company deductions on the statement: <b>${lgMoney(D.T.ded)}</b>${(D.st.deductions||[]).length?' — '+(D.st.deductions||[]).map(x=>esc(x.desc||x.code||'')+' '+lgMoney(+x.amount||0)).join(', '):''}</div>`:''}
+
+    <h2 style="margin-top:18px">Monthly fixed expenses <span class="small muted" style="text-transform:none;letter-spacing:0">(repeat every month — insurance, phone, truck payment…)</span></h2>
+    <div class="dwrap"><table class="dsheet lg"><tbody>${del(D.rec, 'lgStopRec', r=>'every month') || '<tr><td class="muted">None yet.</td></tr>'}</tbody></table></div>
+    ${form('rec')}
+
+    <h2 style="margin-top:18px">Expenses in ${esc(mName(m))} <span class="small muted" style="text-transform:none;letter-spacing:0">(fuel, repairs, medical…)</span></h2>
+    <div class="dwrap"><table class="dsheet lg"><tbody>${del(D.exp, 'lgDelExp', e=>esc(new Date(e.date+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'}))) || '<tr><td class="muted">None yet.</td></tr>'}</tbody></table></div>
+    ${form('exp')}
+
+    ${Object.keys(byCat).length?`<h2 style="margin-top:18px">By category</h2><div class="dwrap"><table class="dsheet lg"><tbody>${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(c)}</td><td class="r"><b>${lgMoney(v)}</b></td></tr>`).join('')}<tr><td><b>Total</b></td><td class="r"><b>${lgMoney(D.expTotal)}</b></td></tr></tbody></table></div>`:''}
+    <datalist id="lgCats">${cats.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist>`;
+}
+async function lgSave(fields){ try{ await setDoc(doc(db,'ledgers',S.me), {...fields, driverId:S.me, updatedAt:Date.now()}, {merge:true}); return true; }catch(err){ toast('Save failed: '+(err.code||err.message)); return false; } }
+function lgRead(kind){
+  const cat = ($('#'+kind+'Cat').value||'').trim(), raw = ($('#'+kind+'Amt').value||'').replace(/[$,\s]/g,''), note = ($('#'+kind+'Note').value||'').trim();
+  if(!cat){ toast('Type a category, like Fuel'); return null; }
+  if(!raw || isNaN(+raw) || +raw<=0){ toast('Enter the amount, like 420 or 420.50'); return null; }
+  return {id: Math.random().toString(36).slice(2,10), cat, amount: Math.round(+raw*100)/100, note, at: Date.now()};
+}
+
 function loadDetail(){
   const l = S.loads.find(x=>x.id===S.open); if(!l){ S.open=null; return loadsList(); }
   if(!S.seen.has(l.id)){ S.seen.add(l.id); LS.set('seen_loads',[...S.seen].slice(-200)); }
@@ -2991,7 +3070,7 @@ function meView(){
     S.viewStmt = null;
   }
   const sts = S.statements||[];
-  const stBox = `<h2>💵 My pay statements</h2>${sts.map(st=>{ const T = stmtTotals(st); return `<div class="card tap" data-act="openStmt" data-id="${st.id}"><div class="h"><b>${monthLabel(st.month)}</b><b>${money2(T.net)}</b></div><div class="small muted">${(st.lines||[]).length} loads · pay ${money2(T.pay)} · deductions ${money2(T.ded)}</div>${(()=>{ const exp = S.loads.filter(l=>l.status==='Delivered' && dDate(l).startsWith(st.month) && parseFloat(l.driverPay)>0).reduce((t,l)=>t+(+l.driverPay),0); return exp?`<div class="small" style="margin-top:4px">My expected pay: <b>${money2(exp)}</b>${Math.abs(exp-T.pay)>0.005?` <span class="warnmark">(${money2(T.pay-exp)} vs statement)</span>`:' ✅'}</div>`:''; })()}<div class="small" style="margin-top:4px">${st.paidAmount!=null?`<span class="okmark">✅ Paid ${money2(st.paidAmount)}${st.paidDate?' on '+mdY(st.paidDate):''}${st.paidRef?' · '+esc(st.paidRef):''}</span>`:'<span class="muted">Not paid yet</span>'}</div></div>`; }).join('') || '<div class="empty" style="padding:16px">No statements yet. The office sends one each month.</div>'}`;
+  const stBox = `<h2>💵 My pay statements</h2>${sts.map(st=>{ const T = stmtTotals(st); return `<div class="card tap" data-act="openStmt" data-id="${st.id}"><div class="h"><b>${monthLabel(st.month)}</b><b>${money2(T.net)}</b></div><div class="small muted">${(st.lines||[]).length} loads · pay ${money2(T.pay)} · deductions ${money2(T.ded)}</div>${(()=>{ const exp = lgData(st.month).myTotal; return exp?`<div class="small" style="margin-top:4px">My expected pay: <b>${money2(exp)}</b>${Math.abs(exp-T.pay)>0.005?` <span class="warnmark">(${money2(T.pay-exp)} vs statement)</span>`:' ✅'}</div>`:''; })()}<div class="small" style="margin-top:4px">${st.paidAmount!=null?`<span class="okmark">✅ Paid ${money2(st.paidAmount)}${st.paidDate?' on '+mdY(st.paidDate):''}${st.paidRef?' · '+esc(st.paidRef):''}</span>`:'<span class="muted">Not paid yet</span>'}</div></div>`; }).join('') || '<div class="empty" style="padding:16px">No statements yet. The office sends one each month.</div>'}`;
   return `<div class="card"><h2 style="margin-top:0">${esc(d.name)}</h2>${d.truck?`<div>Truck ${esc(d.truck)}</div>`:''}${d.trailer?`<div>Trailer ${esc(d.trailer)}</div>`:''}
     <div class="small muted" style="margin-top:8px">Loads completed: ${S.loads.filter(l=>l.status==='Delivered').length}</div></div>
     <h2>🌴 Time off</h2>
@@ -3030,6 +3109,18 @@ $('#main').addEventListener('click', async e => {
     case 'saveBol': { const no = ($('#dBol').value||'').trim().toUpperCase(), q = ($('#dBolQty').value||'').trim().replace(/[^\d.]/g,'');
       if(!no){ toast('Type the BOL #'); break; } a.disabled = true; await driverBol(l, no, q); a.disabled = false; document.activeElement?.blur(); S.payDirty = false; render(); break; }
     case 'dv': S.dv = a.dataset.id; render(); break;
+    case 'goLedger': S.tab = 'ledger'; render(); window.scrollTo(0,0); break;
+    case 'lgThis': S.lMonth = ymdNow().slice(0,7); render(); break;
+    case 'lgAddExp': { const x = lgRead('exp'); if(!x) break; x.date = $('#lgDate').value || ymdNow(); a.disabled = true;
+      if(await lgSave({expenses: arrayUnion(x)})){ toast(`Added ${x.cat} $${x.amount.toFixed(2)}`); S.lMonth = x.date.slice(0,7); } document.activeElement?.blur(); S.payDirty = false; render(); break; }
+    case 'lgAddRec': { const x = lgRead('rec'); if(!x) break; x.from = S.lMonth || ymdNow().slice(0,7); a.disabled = true;
+      if(await lgSave({recurring: arrayUnion(x)})) toast(`${x.cat} $${x.amount.toFixed(2)} added — repeats every month from ${x.from}`); document.activeElement?.blur(); S.payDirty = false; render(); break; }
+    case 'lgDelExp': { const list = (S.ledger?.expenses||[]); const x = list.find(e=>e.id===a.dataset.id); if(!x || !confirm(`Remove ${x.cat} $${(+x.amount).toFixed(2)} (${x.date})?`)) break;
+      await lgSave({expenses: list.filter(e=>e.id!==x.id)}); toast('Removed'); break; }
+    case 'lgStopRec': { const list = (S.ledger?.recurring||[]); const x = list.find(r=>r.id===a.dataset.id); if(!x) break; const m = S.lMonth || ymdNow().slice(0,7);
+      if(!confirm(`Stop ${x.cat} $${(+x.amount).toFixed(2)} from ${m} onward?\n\nEarlier months keep it.`)) break;
+      await lgSave({recurring: x.from>=m ? list.filter(r=>r.id!==x.id) : list.map(r=>r.id===x.id ? {...r, until: lgPrevMonth(m)} : r)}); toast('Stopped from '+m); break; }
+    case 'dvGo': if(a.dataset.id==='month'){ S.dMonth = ymdNow().slice(0,7); render(); setTimeout(()=>document.getElementById('dvDelivered')?.scrollIntoView({behavior:'smooth', block:'start'}), 50); } else window.scrollTo({top:0, behavior:'smooth'}); break;
     case 'dvDayShift': S.dvDay = dayShift(S.dvDay||ymdNow(), +a.dataset.id); render(); break;
     case 'dvMonShift': S.dvMon = monShift(S.dvMon||ymdNow().slice(0,7), +a.dataset.id); render(); break;
     case 'dvCalDay': S.dvDay = a.dataset.id; S.dv = 'day'; render(); window.scrollTo(0,0); break;
@@ -3077,6 +3168,11 @@ async function driverBol(l, no, q){
 }
 $('#main').addEventListener('change', e => {
   if(e.target.id==='dMonth'){ S.dMonth = e.target.value; render(); return; }
+  if(e.target.id==='lMonth'){ S.lMonth = e.target.value; render(); return; }
+  if(e.target.dataset.lpay){ const id = e.target.dataset.lpay, raw = e.target.value.replace(/[$,\s]/g,'');
+    if(raw && isNaN(+raw)){ toast('Enter a number, like 450 or 450.50'); return; }
+    const v = raw ? String(Math.round(+raw*100)/100) : '';
+    lgSave({pay: {[id]: v ? v : deleteField()}}).then(ok=>ok && toast(v ? 'Pay saved: $'+(+v).toFixed(2) : 'Pay cleared')); return; }
   if(e.target.dataset.bol){ const l = S.loads.find(x=>x.id===e.target.dataset.bol); const no = e.target.value.trim().toUpperCase(); if(l && no && no!==(l.bolNo||'')) driverBol(l, no, ''); return; }
   const id = e.target.dataset.pay; if(!id) return;
   const raw = e.target.value.replace(/[$,\s]/g,'');
