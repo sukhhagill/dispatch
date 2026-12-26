@@ -809,6 +809,7 @@ function bolBar(){
 const EARLY = ['Assigned','Accepted','At pickup'];
 async function reassignLoad(l, drv, from){
   if(!drv || drv===l.driverId) return false;
+  if(locked(l)){ lockMsg(); return false; }
   const old = l.driverId, loaded = l.status && !EARLY.includes(l.status) && l.status!=='Unassigned' && l.status!=='Draft';
   if(old && loaded && !confirm(`${driverName(old)} is already "${l.status}" on load #${l.loadNo}.\n\nGive it to ${driverName(drv)} anyway?`)) return false;
   let why = '';
@@ -839,6 +840,7 @@ function declinedBar(){
 // ---------- 🗑 recycle bin: deleting moves a load here; only a manager erases for good ----------
 async function binLoad(id){
   const l = S.loads.find(x=>x.id===id); if(!l) return;
+  if(locked(l)) return lockMsg();
   if(isSent(l) && isOpen(l)){
     if(confirm(`Load #${l.loadNo} is with ${driverName(l.driverId)} (${l.status}).\n\nCANCEL it instead? The driver gets a message and the load stays visible as cancelled.\n\nOK = Cancel the load · Cancel = keep going and delete`)) return actions.cancelLoad(id);
   }
@@ -1862,10 +1864,12 @@ const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())
 const todayYmd = () => ymd(new Date());
 const loadDate = l => l.date || (l.delivery?.time||l.pickup?.time||'').slice(0,10) || (l.createdAt ? ymd(new Date(l.createdAt)) : '');
 const isSent = l => !!l.driverId && l.status!=='Draft' && l.status!=='Unassigned';
+const locked = l => !!l && l.status==='Delivered' && !can('manager');   // delivered loads: only a manager can change them
+const lockMsg = () => toast('🔒 This load is delivered — only a manager can change it');
 const isBillable = l => isSent(l) && l.status!=='Cancelled';
 const placeTxt = p => [p?.name, p?.addr].filter(Boolean).join(', ');
 function viewSwitch(){
-  return `<div class="seg" style="margin:0 0 10px auto;display:flex;width:max-content"><button data-act="view" data-id="sheet" class="${S.view==='sheet'?'act':''}">📋 Daily sheet</button><button data-act="view" data-id="month" class="${S.view==='month'?'act':''}">📅 Month</button><button data-act="view" data-id="cards" class="${S.view==='cards'?'act':''}">🗂 All loads</button></div>`;
+  return `<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap">${can('dispatch')?'<button class="btn pri" data-act="newLoad">＋ New load</button>':''}<div class="seg" style="margin-left:auto;display:flex;width:max-content"><button data-act="view" data-id="sheet" class="${S.view==='sheet'?'act':''}">📋 Daily sheet</button><button data-act="view" data-id="month" class="${S.view==='month'?'act':''}">📅 Month</button><button data-act="view" data-id="cards" class="${S.view==='cards'?'act':''}">🗂 All loads</button></div></div>`;
 }
 function sheetRows(list, withDate){
   const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
@@ -1890,10 +1894,10 @@ function sheetRows(list, withDate){
       <td><select class="w-trl" data-f="trailer" data-id="${l.id}" data-prev="${esc(l.trailer)}">${trailerOptions(l.trailer||'')}</select></td>
       <td><textarea data-f="notes" data-id="${l.id}" rows="1">${esc(l.notes)}</textarea></td>
       <td style="white-space:nowrap">${done ? pill(l.status)+(l.diverted&&!l.diverted.ack&&isOpen(l)?'<div class="small warnmark" style="display:block;margin-top:2px">📍 diverted — not seen yet</div>':'')+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>${l.declined?`<div class="small warnmark" style="display:block;margin-top:2px">🙅 ${esc(l.declined.name)} can't do it</div>`:''}`}</td>
-      <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}</td>
+      <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}${locked(l)?'<div title="Delivered — only a manager can change it">🔒</div>':''}</td>
     </tr>`;
   };
-  return list.map(row).join('');
+  return list.map((l,i) => { const h = row(l,i); return locked(l) ? h.replace(/<(input|select|textarea) /g, '<$1 disabled ') : h; }).join('');
 }
 const sheetHead = withDate => `<thead><tr><th>#</th>${withDate?'<th>Date</th>':''}<th>Truck #</th><th>Driver</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material type</th><th>Qty (T)</th><th>Trailer</th><th>Special instructions</th><th>Send / status</th><th></th></tr></thead>`;
 const sheetLists = `<datalist id="trList2"><option value="B-train"></option></datalist><datalist id="matList2"><option value="Fly ash"></option><option value="Cement"></option></datalist>`;
@@ -1924,6 +1928,7 @@ function sheetView(){
 // save a cell as soon as it changes
 async function saveCell(el){
   const l = S.loads.find(x=>x.id===el.dataset.id); if(!l) return;
+  if(locked(l)){ lockMsg(); render(); return; }
   const f = el.dataset.f, v = el.value.trim(), now = Date.now();
   let upd = {updatedAt: now};
   if(f==='pickup') upd.pickup = {...(l.pickup||{}), name:v, addr:''};
@@ -2061,9 +2066,9 @@ function showLoad(id, refresh){
     ${l.noPhotoReason?`<div class="sec"><div class="card" style="border-color:var(--bad);cursor:default;background:var(--badbg)"><b style="color:var(--bad)">⚠️ Delivered without a BOL photo</b><div class="small">Driver's reason: ${esc(l.noPhotoReason)}</div></div></div>`:''}
     <div class="sec"><h3>Proof of delivery / documents (${photos.length+sigs.length})</h3>
       ${photos.length||sigs.length?`<div class="pods">${photos.map(p=>`<img src="${p.img}" alt="doc">`).join('')}${sigs.map(p=>`<img src="${p.img}" alt="signature" title="${esc(p.signer||'')}">`).join('')}</div>${sigs.map(p=>`<div class="small muted">Signed by ${esc(p.signer||'—')} · ${fmt(p.ts)}</div>`).join('')}`:'<div class="muted small">None yet.</div>'}</div>
-    <div class="sec"><h3>Set status</h3><div class="row"><select id="setStatus" style="flex:1">${STATUSES.filter(s=>s!=='On ferry'||needsFerry(l)||l.status==='On ferry').map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn" data-act="setStatus" data-id="${l.id}">Update</button></div></div>
+    ${locked(l)?`<div class="sec"><div class="card" style="cursor:default">🔒 <b>Delivered — locked.</b> <span class="small muted">Only a manager can change this load. BOL can still be added.</span></div></div>`:`<div class="sec"><h3>Set status</h3><div class="row"><select id="setStatus" style="flex:1">${STATUSES.filter(s=>s!=='On ferry'||needsFerry(l)||l.status==='On ferry').map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn" data-act="setStatus" data-id="${l.id}">Update</button></div></div>`}
     <div class="sec"><h3>History</h3><div class="tl">${hist||'<div class="muted">—</div>'}</div></div>
-    <div class="row" style="margin-top:16px"><button class="btn" data-act="edit" data-id="${l.id}">Edit</button><button class="btn" data-act="msgDriver" data-id="${l.driverId}">Message driver</button>${l.status==='Cancelled'?`<button class="btn" data-act="restoreLoad" data-id="${l.id}">↺ Restore load</button>`:l.status!=='Delivered'?`<button class="btn bad" data-act="cancelLoad" data-id="${l.id}">❌ Cancel load</button>`:''}<span style="flex:1"></span><button class="btn bad" data-act="delLoad" data-id="${l.id}">Delete</button></div>`);
+    <div class="row" style="margin-top:16px">${locked(l)?'':`<button class="btn" data-act="edit" data-id="${l.id}">Edit</button>`}<button class="btn" data-act="msgDriver" data-id="${l.driverId}">Message driver</button>${l.status==='Cancelled'?`<button class="btn" data-act="restoreLoad" data-id="${l.id}">↺ Restore load</button>`:l.status!=='Delivered'?`<button class="btn bad" data-act="cancelLoad" data-id="${l.id}">❌ Cancel load</button>`:''}<span style="flex:1"></span>${locked(l)?'':`<button class="btn bad" data-act="delLoad" data-id="${l.id}">Delete</button>`}</div>`);
 }
 
 function loadForm(id){
@@ -2274,7 +2279,8 @@ service cloud.firestore {
 // ---------- actions ----------
 const actions = {
   close: closeSheet,
-  edit: id => loadForm(id),
+  newLoad: () => loadForm(),
+  edit: id => { const l = S.loads.find(x=>x.id===id); if(locked(l)) return lockMsg(); loadForm(id); },
   addDriver: () => driverForm(),
   editDriver: id => driverForm(id),
   openChat: id => { S.chatDriver=id; render(); },
@@ -2484,6 +2490,7 @@ const actions = {
     await reassignLoad(l, drv);
   },
   async setStatus(id){
+    if(locked(S.loads.find(x=>x.id===id))) return lockMsg();
     const s = $('#setStatus').value, now = Date.now();
     await updateDoc(doc(db,'loads',id), {status:s, updatedAt:now, history:arrayUnion({s,ts:now,by:'dispatch', who:ME()})}); toast('Status set to '+s);
   },
