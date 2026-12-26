@@ -653,6 +653,7 @@ function subscribe(){
   let firstSet = true;
   onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(firstSet){ firstSet = false; } if(S.tab==='settings') render(); }, err);
   // Emails dropped in by the Gmail script → Unassigned loads
+  onSnapshot(query(collection(db,'inbox'), where('status','==','review')), s => { S.emailReview = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','bol-unmatched')), s => { S.bolUnmatched = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','new')), s => {
     s.docs.forEach(d => processInbox(d.id, d.data()));
@@ -663,6 +664,7 @@ async function processInbox(id, item){
   if(S.inboxBusy.has(id)) return; S.inboxBusy.add(id);
   const now = Date.now();
   try{
+    if(!item.pdf && item.body!==undefined) return await importTextEmail(id, item);
     let p = null;
     try{ p = await parseHeidelberg(b64ToBytes(item.pdf)); }catch(e){ console.error('PDF read failed', e); }
     if(p && !p.isNotice){ const b = parseBOL(p.text||''); if(b.ok) return await importBol(id, item, b, p.text||''); }
@@ -680,6 +682,65 @@ async function processInbox(id, item){
     await updateDoc(doc(db,'inbox',id), {status: created ? (ok ? 'done' : 'error') : 'duplicate', loadId, pdf: deleteField(), processedAt: now});
     if(created) toast(ok ? `📧 New load #${p.shipmentId} — ${p.customer}. Assign a driver.` : '📧 New email load — PDF needs checking');
   }catch(e){ console.error(e); S.inboxBusy.delete(id); }
+}
+// ---------- 📧 text emails from any customer (Amrize/Keller and others) ----------
+const DEFAULT_SENDERS = ['heidelbergmaterials.com','amrize.com','james.castleden@bobell.com'];
+const COMPANY = {'heidelbergmaterials.com':'Heidelberg Materials', 'amrize.com':'Amrize', 'bobell.com':'Bobell'};
+const companyOf = dom => { dom = String(dom||'').toLowerCase(); const k = Object.keys(COMPANY).find(d => dom.endsWith(d)); return k ? COMPANY[k] : dom.replace(/^mail\.|\.(com|ca|net|org)$/g,'').split('.').pop().replace(/^./,c=>c.toUpperCase()); };
+const ymdOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function hhmm(t){ const m = String(t||'').match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/i); if(!m) return ''; let h = +m[1]; if(h>23) return ''; if(m[3]) h = h%12 + (/p/i.test(m[3])?12:0); return `${String(h).padStart(2,'0')}:${m[2]||'00'}`; }
+function parseOrderEmail(item){
+  const subj = String(item.subject||'').replace(/^\s*((fw|fwd|re)\s*:\s*)+/i,'').trim();
+  const body = String(item.body||'').replace(/\r/g,'');
+  const recv = new Date(item.receivedAt || Date.now());
+  const note = body.split(/\n\s*(?:Regards|Thanks,?\s*$|From:|-{3,}|On .{5,80} wrote:|Sent from my)/i)[0].replace(/\s+/g,' ').trim().slice(0,200);
+  const innerFrom = (body.match(/From:\s*[^\n<]*<([^>\s]+@[^>\s]+)>/i)||[])[1] || item.from || '';
+  const customer = companyOf((String(innerFrom).match(/@([\w.-]+)/)||[])[1]);
+  // date: 12/16 in subject → tomorrow → weekday → day received
+  let date = '', m;
+  if((m = subj.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))){ let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : recv.getFullYear(); if(!m[3] && +m[1] < recv.getMonth()+1-6) y++; date = `${y}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; }
+  else if(/\btomorrow\b/i.test(subj + ' ' + body.slice(0,1500))){ const d = new Date(recv); d.setDate(d.getDate()+1); date = ymdOf(d); }
+  else if((m = subj.match(/\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/i))){ const want = ['sun','mon','tue','wed','thu','fri','sat'].indexOf(m[1].toLowerCase()); const d = new Date(recv); while(d.getDay()!==want) d.setDate(d.getDate()+1); date = ymdOf(d); }
+  else date = ymdOf(recv);
+  const matOf = t => ((String(t).match(/\b(GUL|PLC|GU|SLAG|FLY ASH|CEMENT|LIME)\b/i)||[])[1]||'').toUpperCase();
+  const firstTime = (subj.match(/@\s*(\d{1,2}:\d{2})|(\d{1,2}:\d{2}\s*(?:am|pm)?)|(\d{1,2}\s*(?:am|pm))/i)||[]).slice(1).find(Boolean) || (body.match(/(\d{1,2}:\d{2}\s*(?:am|pm)?)/i)||[])[1] || '';
+  const orders = [], seen = new Set();
+  // only the newest part of the email (above quoted history) counts for new order numbers, plus the forwarded original
+  for(const line of body.split('\n')){
+    if(/^\s*>/.test(line) || !/(order|load\s*#|po\s*#|po\s*number|ticket|release)/i.test(line)) continue;
+    const no = (line.match(/\b(\d{6,12})\b/)||[])[1]; if(!no || seen.has(no)) continue; seen.add(no);
+    const tm = (line.match(/^\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/i)||[])[1];
+    orders.push({no, time: hhmm(tm && (/:|am|pm/i.test(tm)) ? tm : firstTime), material: matOf(line) || matOf(subj) || matOf(body.slice(0,1500)), willCall: /will\s*call|w\/c/i.test(line)});
+  }
+  const pin = (body.match(/PIN\s*(?:Number|No\.?|#)?\s*[:#]?\s*([A-Z0-9]{5,8})\b/i)||[])[1] || '';
+  if(!orders.length && pin) orders.push({no:pin, pin, time:hhmm(firstTime), material:matOf(subj+' '+body)});
+  const site = subj.split(/\b(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\b|\btomorrow\b|\btoday\b|\b\d{1,2}\/\d{1,2}|\b\d+\s*x\b|@|\bwill call\b|\d{1,2}:\d{2}|\b\d{1,2}\s*(?:am|pm)\b|\b(?:full|required|loads?|GUL|PLC)\b|\s-\s|-\s/i)[0].replace(/[\s,:-]+$/,'').trim() || subj;
+  return {subj, note, customer, date, orders, site, pin};
+}
+async function importTextEmail(id, item){
+  const now = Date.now(), e = parseOrderEmail(item);
+  if(!e.orders.length){ await updateDoc(doc(db,'inbox',id), {status:'review', kind:'text', customer:e.customer, site:e.site, date:e.date, processedAt:now}); S.inboxBusy.delete(id);
+    toast(`📧 Email from ${e.customer} needs a look — no order # found`); return; }
+  let added = 0, dup = 0;
+  for(const o of e.orders){
+    if(S.loads.some(l => [l.ref, l.loadNo, l.pin].includes(o.no) || l.id.endsWith(o.no))){ dup++; continue; }
+    const lid = 'EM-' + o.no.replace(/[^\w-]/g,'');
+    const ok = await runTransaction(db, async tx => {
+      const ref = doc(db,'loads',lid); if((await tx.get(ref)).exists()) return false;
+      tx.set(ref, {loadNo:o.no, ref:o.pin?'':o.no, pin:o.pin||'', date:e.date, pickup:{name:e.customer, addr:'', time:''}, delivery:{name:e.site, addr:'', time: o.time ? `${e.date}T${o.time}` : ''},
+        material:o.material||'', qty:'', trailer:'', notes:[e.note, o.willCall?'Will call':''].filter(Boolean).join(' · '), driverId:'', status:'Unassigned', source:'email', customerName:e.customer, emailSubject:item.subject||'',
+        createdAt:now, updatedAt:now, history:[{s:'Unassigned', ts:now, by:'email', note:`From ${e.customer} email: ${item.subject||''}`.slice(0,200)}]});
+      return true; });
+    ok ? added++ : dup++;
+  }
+  await updateDoc(doc(db,'inbox',id), {status: added ? 'done' : 'duplicate', kind:'text', added, body:deleteField(), processedAt:now});
+  if(added) toast(`📧 ${added} new load${added>1?'s':''} from ${e.customer} — ${e.site} ${mdY(e.date)}. Pick a truck and Send.`);
+  S.inboxBusy.delete(id);
+}
+function emailReviewBar(){
+  const R = S.emailReview||[]; if(!R.length) return '';
+  return `<div class="card" style="cursor:default;margin-bottom:10px;border-color:var(--line)">${R.map(r=>`<div class="row" style="margin-bottom:6px"><span style="flex:1;min-width:220px">📧 <b>${esc(r.customer||'Email')}</b>: ${esc(String(r.subject||'').replace(/^((fw|fwd|re):\s*)+/i,''))} <span class="small muted">— no order # found</span></span>
+    <button class="btn sm" data-act="emView" data-id="${r.id}">Read</button><button class="btn sm pri" data-act="emMake" data-id="${r.id}">Make load</button><button class="btn sm" data-act="emIgnore" data-id="${r.id}">Ignore</button></div>`).join('')}</div>`;
 }
 // ---------- BOL: from Heidelberg email, driver, or dispatch ----------
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1383,7 +1444,7 @@ function boardView(){
   list = list.slice().sort((a,b)=> loadDate(b).localeCompare(loadDate(a)) || (a.createdAt||0)-(b.createdAt||0));
   const chips = [['active',`Active (${active.length})`],['unsent',`Not sent (${unsent.length})`],['delivered','Delivered'],['cancelled','Cancelled'],['nobol',`📄 No BOL (${S.loads.filter(needsBol).length})`],['all','All'], ...byTruck.map(d=>[d.id,(d.truck?'Truck '+d.truck:d.name)])]
     .map(([k,t])=>`<button class="chip ${F===k?'act':''}" data-filter="${esc(k)}">${esc(t)}</button>`).join('');
-  return `${viewSwitch()}${bolBar()}
+  return `${viewSwitch()}${emailReviewBar()}${bolBar()}
     <div class="daybar"><span class="dname">All loads</span><span class="muted small">${list.length} shown · newest day first</span>
       <input id="loadSearch" placeholder="Search PIN, customer, truck…" value="${esc(S.search||'')}" style="width:240px;margin-left:auto"></div>
     <div class="chips">${chips}</div>
@@ -1759,7 +1820,7 @@ function sheetView(){
   const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   const sent = rows.filter(isSent).length;
   const dn = new Date(S.day+'T12:00').toLocaleDateString([], {weekday:'long', month:'short', day:'numeric', year:'numeric'});
-  return `${viewSwitch()}${bolBar()}
+  return `${viewSwitch()}${emailReviewBar()}${bolBar()}
   <div class="daybar">
     <button class="btn sm" data-act="day" data-id="-1">◀</button>
     <input type="date" id="dayPick" value="${S.day}">
@@ -2082,7 +2143,10 @@ function settingsView(){
     <button class="btn" style="margin-top:8px" data-act="savePlant">Save</button></div>
   <div class="sec"><h3>Email import</h3>
     <div class="small">${S.settings.lastGmailCheck?`Gmail last checked ${ago(S.settings.lastGmailCheck)}${S.settings.lastGmailFound?` · last email found ${ago(S.settings.lastGmailFound)}`:''}`:'<span class="muted">Not connected yet — the Gmail script hasn\'t run.</span>'}</div>
-    <div class="small muted" style="margin-top:6px">Heidelberg "Shipment Notification" emails become <b>Unassigned</b> loads with the PDF attached. They're added the next time this dispatch screen is open.</div></div>
+    <label style="margin-top:10px">Read emails from (one per line — an address or a whole domain)</label>
+    <textarea id="emailSenders" rows="4" placeholder="heidelbergmaterials.com">${esc((S.settings.emailSenders||DEFAULT_SENDERS).join('\n'))}</textarea>
+    <button class="btn" style="margin-top:8px" data-act="saveSenders">Save senders</button>
+    <div class="small muted" style="margin-top:6px">Heidelberg PDFs become loads with the PDF attached; BOL PDFs go onto their load. Text emails from other customers (Amrize/Keller…) become one load per order #. Anything it can't read shows as "📧 needs a look" on the Loads screen. New loads arrive <b>Unassigned</b> — pick a truck and press Send. They're added the next time this dispatch screen is open.</div></div>
   <div class="sec"><h3>Firebase connection ${cfg?(ready?'· <span style="color:var(--ok)">connected</span>':''):''}</h3>
     <label>Paste your firebaseConfig</label><textarea id="cfgIn" style="min-height:140px" placeholder='const firebaseConfig = { apiKey: "...", ... };'>${cfg?esc(JSON.stringify(cfg,null,2)):''}</textarea>
     <button class="btn pri" style="margin-top:8px" data-act="saveCfg">Save & connect</button></div>
@@ -2198,6 +2262,14 @@ const actions = {
   },
   newInvoice(id){ invoiceForm(null, id); },
   importOpen(){ importForm(); },
+  emView(id){ const r = (S.emailReview||[]).find(x=>x.id===id); if(!r) return; openSheet(`<h2>📧 ${esc(r.subject||'Email')} <button class="x" data-act="close">×</button></h2><div class="small muted">${esc(r.from||'')} · ${fmt(r.receivedAt)}</div><pre style="white-space:pre-wrap;font:inherit;font-size:14px;margin-top:10px">${esc(r.body||'')}</pre>`); },
+  async emMake(id){ const r = (S.emailReview||[]).find(x=>x.id===id); if(!r) return; const now = Date.now(), lid = 'EM-' + id.replace(/[^\w-]/g,'');
+    await setDoc(doc(db,'loads',lid), {loadNo: String(1000 + S.loads.length + 1), date: r.date || todayYmd(), pickup:{name:r.customer||'', addr:'', time:''}, delivery:{name:r.site||'', addr:'', time:''}, pin:'', ref:'', material:'', qty:'', trailer:'',
+      notes: String(r.subject||'').slice(0,150), driverId:'', status:'Unassigned', source:'email', emailSubject:r.subject||'', createdAt:now, updatedAt:now, history:[{s:'Unassigned', ts:now, by:'dispatch', who:ME(), note:'Made from email'}]});
+    await updateDoc(doc(db,'inbox',id), {status:'done', loadId:lid, body:deleteField(), madeBy:ME()}); S.day = r.date || todayYmd(); S.view = 'sheet'; toast('Load added to '+mdY(S.day)+' — fill in the details'); },
+  async emIgnore(id){ if(confirm('Ignore this email?')) await updateDoc(doc(db,'inbox',id), {status:'ignored', body:deleteField(), ignoredBy:ME()}); },
+  async saveSenders(){ const list = ($('#emailSenders').value||'').split(/[\n,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+    await setDoc(doc(db,'settings','main'), {emailSenders:list}, {merge:true}); toast(`Email agent will read ${list.length} sender${list.length===1?'':'s'}`); },
   async bolSave(id){ const l = S.loads.find(x=>x.id===id); const no = ($('#oBol').value||'').trim().toUpperCase(), q = ($('#oBolQty').value||'').trim().replace(/[^\d.]/g,'');
     if(!no) return toast('Enter the BOL #'); await applyBol(l, {bolNo:no, qty:q, by:'dispatch', who:ME()}); toast(`BOL #${no} saved${l.driverId?' — driver told':''}`); },
   bolPdf(id){ const inp = $('#oBolPdf'); inp.onchange = async () => { const f = inp.files[0]; if(!f) return; if(f.size > 900000) return toast('File too big (max ~900 KB)');
