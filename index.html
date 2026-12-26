@@ -840,6 +840,7 @@ function declinedBar(){
 // ---------- 🗑 recycle bin: deleting moves a load here; only a manager erases for good ----------
 async function binLoad(id){
   const l = S.loads.find(x=>x.id===id); if(!l) return;
+  if(l.status==='Delivered'){ alert(`Load #${l.loadNo} is delivered — it can't be deleted, not even by a manager.\n\nIt's part of the driver's pay statement, HR and billing. If something on it is wrong, a manager can edit it (every change is kept in its history).`); return; }
   if(locked(l)) return lockMsg();
   if(isSent(l) && isOpen(l)){
     if(confirm(`Load #${l.loadNo} is with ${driverName(l.driverId)} (${l.status}).\n\nCANCEL it instead? The driver gets a message and the load stays visible as cancelled.\n\nOK = Cancel the load · Cancel = keep going and delete`)) return actions.cancelLoad(id);
@@ -859,13 +860,13 @@ async function eraseLoads(ids){
 }
 function binView(){
   const B = S.binLoads||[];
-  return `<div class="daybar"><span class="dname">🗑 Recycle bin</span><span class="muted small">${B.length} deleted load${B.length===1?'':'s'}</span>${can('manager')&&B.length?'<button class="btn sm bad" data-act="binEmpty" style="margin-left:auto">Empty bin</button>':''}</div>
+  return `<div class="daybar"><span class="dname">🗑 Recycle bin</span><span class="muted small">${B.length} deleted load${B.length===1?'':'s'}</span>${can('manager')&&B.some(l=>!wasSent(l))?'<button class="btn sm bad" data-act="binEmpty" style="margin-left:auto">Empty bin</button>':''}</div>
     <div class="tbl-wrap"><table class="ds hr fit"><thead><tr><th>Date</th><th>Load #</th><th>Truck</th><th>Delivery</th><th>PIN</th><th>Was</th><th>Deleted by</th><th>Reason</th><th></th></tr></thead><tbody>
     ${B.map(l=>`<tr><td>${esc(mdY(loadDate(l)))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(truckOf(l.driverId||l.planDriverId))}</td><td>${esc(placeTxt(l.delivery)||l.delivery?.name||'')}</td><td>${esc(l.pin)}</td><td>${pill(l.deleted.status||l.status)}</td>
       <td>${esc(l.deleted.by||'')}<div class="small muted">${fmt(l.deleted.at)}</div></td><td>${esc(l.deleted.reason||'')}</td>
-      <td style="white-space:nowrap"><button class="btn sm pri" data-act="binRestore" data-id="${l.id}">↺ Restore</button>${can('manager')?` <button class="btn sm bad" data-act="binForever" data-id="${l.id}">Delete forever</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+      <td style="white-space:nowrap"><button class="btn sm pri" data-act="binRestore" data-id="${l.id}">↺ Restore</button>${(l.deleted.status||l.status)==='Delivered'?'<div class="small warnmark" style="display:block;margin-top:2px">Delivered — please restore</div>':wasSent(l)?'<div class="small muted" style="margin-top:2px">🔒 went to a driver — kept for records</div>':can('manager')?` <button class="btn sm bad" data-act="binForever" data-id="${l.id}">Delete forever</button>`:''}</td></tr>`).join('')}</tbody></table></div>
     ${B.length?'':'<div class="empty">Nothing deleted. 👍</div>'}
-    <div class="small muted" style="margin-top:8px">Deleted loads are hidden from the sheets, the driver app, HR, statements and billing. Restore puts a load back exactly as it was. Only a manager can delete for good.</div>`;
+    <div class="small muted" style="margin-top:8px">Deleted loads are hidden from the sheets, the driver app, HR, statements and billing. Restore puts a load back exactly as it was. Only loads that never went to a driver can be deleted for good (manager only) — anything a driver had stays here for the records.</div>`;
 }
 // ---------- 📥 Import: Heidelberg PDFs (shipment notices or BOLs) + CSV/Excel rows ----------
 function parseCSV(t){
@@ -1865,6 +1866,7 @@ const todayYmd = () => ymd(new Date());
 const loadDate = l => l.date || (l.delivery?.time||l.pickup?.time||'').slice(0,10) || (l.createdAt ? ymd(new Date(l.createdAt)) : '');
 const isSent = l => !!l.driverId && l.status!=='Draft' && l.status!=='Unassigned';
 const locked = l => !!l && l.status==='Delivered' && !can('manager');   // delivered loads: only a manager can change them
+const wasSent = l => !!(l.sentAt || (l.prevDrivers||[]).length || (l.history||[]).some(h=>['Assigned','Accepted','At pickup','Loaded','On ferry','At delivery','Delivered'].includes(h.s)));   // ever went to a driver → keep for the records
 const lockMsg = () => toast('🔒 This load is delivered — only a manager can change it');
 const isBillable = l => isSent(l) && l.status!=='Cancelled';
 const placeTxt = p => [p?.name, p?.addr].filter(Boolean).join(', ');
@@ -2068,7 +2070,7 @@ function showLoad(id, refresh){
       ${photos.length||sigs.length?`<div class="pods">${photos.map(p=>`<img src="${p.img}" alt="doc">`).join('')}${sigs.map(p=>`<img src="${p.img}" alt="signature" title="${esc(p.signer||'')}">`).join('')}</div>${sigs.map(p=>`<div class="small muted">Signed by ${esc(p.signer||'—')} · ${fmt(p.ts)}</div>`).join('')}`:'<div class="muted small">None yet.</div>'}</div>
     ${locked(l)?`<div class="sec"><div class="card" style="cursor:default">🔒 <b>Delivered — locked.</b> <span class="small muted">Only a manager can change this load. BOL can still be added.</span></div></div>`:`<div class="sec"><h3>Set status</h3><div class="row"><select id="setStatus" style="flex:1">${STATUSES.filter(s=>s!=='On ferry'||needsFerry(l)||l.status==='On ferry').map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn" data-act="setStatus" data-id="${l.id}">Update</button></div></div>`}
     <div class="sec"><h3>History</h3><div class="tl">${hist||'<div class="muted">—</div>'}</div></div>
-    <div class="row" style="margin-top:16px">${locked(l)?'':`<button class="btn" data-act="edit" data-id="${l.id}">Edit</button>`}<button class="btn" data-act="msgDriver" data-id="${l.driverId}">Message driver</button>${l.status==='Cancelled'?`<button class="btn" data-act="restoreLoad" data-id="${l.id}">↺ Restore load</button>`:l.status!=='Delivered'?`<button class="btn bad" data-act="cancelLoad" data-id="${l.id}">❌ Cancel load</button>`:''}<span style="flex:1"></span>${locked(l)?'':`<button class="btn bad" data-act="delLoad" data-id="${l.id}">Delete</button>`}</div>`);
+    <div class="row" style="margin-top:16px">${locked(l)?'':`<button class="btn" data-act="edit" data-id="${l.id}">Edit</button>`}<button class="btn" data-act="msgDriver" data-id="${l.driverId}">Message driver</button>${l.status==='Cancelled'?`<button class="btn" data-act="restoreLoad" data-id="${l.id}">↺ Restore load</button>`:l.status!=='Delivered'?`<button class="btn bad" data-act="cancelLoad" data-id="${l.id}">❌ Cancel load</button>`:''}<span style="flex:1"></span>${l.status==='Delivered'?'<span class="small muted">🔒 Delivered loads are kept for the records</span>':`<button class="btn bad" data-act="delLoad" data-id="${l.id}">Delete</button>`}</div>`);
 }
 
 function loadForm(id){
@@ -2502,12 +2504,13 @@ const actions = {
   },
   async binForever(id){
     if(!can('manager')) return toast('Only a manager can delete for good');
-    const l = (S.binLoads||[]).find(x=>x.id===id); if(!l || !confirm(`Delete load #${l.loadNo} FOREVER with its PDFs and photos?\n\nThis can't be undone.`)) return;
+    const l = (S.binLoads||[]).find(x=>x.id===id); if(l && wasSent(l)) return toast('This load went to a driver — it is kept for the records');
+    if(!l || !confirm(`Delete load #${l.loadNo} FOREVER with its PDFs and photos?\n\nThis can't be undone.`)) return;
     await eraseLoads([id]); toast(`Load #${l.loadNo} deleted for good`);
   },
   async binEmpty(){
-    if(!can('manager')) return; const B = S.binLoads||[];
-    if(!B.length || !confirm(`Empty the recycle bin? ${B.length} load${B.length>1?'s':''} will be deleted FOREVER with their PDFs and photos.\n\nThis can't be undone.`)) return;
+    if(!can('manager')) return; const B = (S.binLoads||[]).filter(l=>!wasSent(l));
+    if(!B.length || !confirm(`Empty the recycle bin? ${B.length} load${B.length>1?'s':''} that never went to a driver will be deleted FOREVER with their PDFs and photos.\n\nThis can't be undone.`)) return;
     await eraseLoads(B.map(l=>l.id)); toast('Recycle bin emptied');
   },
   async delDriver(id){
@@ -2669,21 +2672,22 @@ function render(){
 // ---------- loads ----------
 function loadsList(){
   const divCard = S.loads.filter(l => isOpen(l) && l.diverted && !l.diverted.ack);
-  const act = S.loads.filter(isOpen).sort((a,b)=>(a.pickup?.time||'').localeCompare(b.pickup?.time||'') || (a.createdAt||0)-(b.createdAt||0));
+  const act = S.loads.filter(isOpen).sort((a,b)=>dDate(a).localeCompare(dDate(b)) || (a.pickup?.time||'').localeCompare(b.pickup?.time||'') || (a.createdAt||0)-(b.createdAt||0));
+  const yd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`, tdy = yd(new Date()), tmw = yd(new Date(Date.now()+864e5));
+  const dayTag = l => { const d = dDate(l); if(!d) return ''; const t = d===tdy ? '📍 Today' : d===tmw ? 'Tomorrow' : new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}); return `<span class="small ${d===tdy?'okmark':d<tdy?'warnmark':'muted'}" style="margin-left:6px">${t}</span>`; };
   const doneAll = S.loads.filter(l=>l.status==='Delivered');
   const card = l => `<div class="card tap ${S.seen.has(l.id)||l.status!=='Assigned'?'':'new'}" data-open="${l.id}">
-    <div class="h"><b>#${esc(l.loadNo)}</b>${pill(l.status)}</div>
+    <div class="h"><b>#${esc(l.loadNo)}${dayTag(l)}</b>${pill(l.status)}</div>
     <div class="route small"><i style="background:var(--blue)"></i><div>${esc(l.pickup?.name||l.pickup?.addr||'—')}<div class="muted">${fmtT(l.pickup?.time)}</div></div>
     <i style="background:var(--ok)"></i><div>${esc(l.delivery?.name||l.delivery?.addr||'—')}<div class="muted">${fmtT(l.delivery?.time)}</div></div></div>
     ${l.trailer?`<div class="small muted">Trailer ${esc(l.trailer)}</div>`:''}</div>`;
-  if(S.dv==='day' || S.dv==='month') return driverCal();
   const me = S.drivers.find(x=>x.id===S.me)||{};
   const tagged = redTags([me.truck, me.trailer, ...act.map(l=>l.trailer)].join(' '));
   const cxl = S.loads.filter(l=>l.status==='Cancelled' && Date.now()-(l.cancelledAt||0) < 3*864e5);
   return `${tagged.length?`<div class="card" style="border-color:var(--bad);background:var(--badbg);cursor:default"><b style="color:var(--bad)">🚫 RED TAG — do not use</b><div class="small">${esc(redTagTxt(tagged))}</div><div class="small muted">Out of service by the shop. Call dispatch for another unit.</div></div>`:''}
     ${cxl.map(l=>`<div class="card" style="border-color:var(--bad);cursor:default"><div class="h"><b>❌ #${esc(l.loadNo)} cancelled</b>${pill('Cancelled')}</div><div class="small">${esc(l.delivery?.name||placeTxt(l.delivery)||'')}${l.cancelReason?' — '+esc(l.cancelReason):''}</div></div>`).join('')}
     ${divCard.map(l=>`<div class="card bolneed tap" data-open="${l.id}"><b style="color:var(--bad)">📍 Delivery changed — load #${esc(l.loadNo)}</b><div class="small">Now: <b>${esc(l.diverted.to)}</b> · tap to confirm</div></div>`).join('')}
-    ${dvSeg()}<h2 style="margin-top:0">Active (${act.length})</h2>${act.map(card).join('') || '<div class="empty">No active loads. You\'ll get a buzz when dispatch sends one.</div>'}
+    <h2 style="margin-top:0">Active (${act.length})</h2>${act.map(card).join('') || '<div class="empty">No active loads. You\'ll get a buzz when dispatch sends one.</div>'}
     ${deliveredSheet(doneAll)}`;
 }
 const dvSeg = () => `<div class="seg" style="display:flex;margin:0 0 12px">${[['active','Active'],['day','Day'],['month','Month']].map(([k,t])=>`<button style="flex:1" class="${(S.dv||'active')===k?'act':''}" data-act="dv" data-id="${k}">${t}</button>`).join('')}</div>`;
@@ -2717,23 +2721,23 @@ function deliveredOn(l){
 }
 function deliveredSheet(all){
   if(!all.length) return '';
-  const months = [...new Set(all.map(l=>deliveredOn(l).slice(0,7)))].sort().reverse();
+  const months = [...new Set(all.map(l=>dDate(l).slice(0,7)))].sort().reverse();
   if(!S.dMonth || (S.dMonth!=='all' && !months.includes(S.dMonth))) S.dMonth = months[0];
-  const list = all.filter(l=>S.dMonth==='all' || deliveredOn(l).startsWith(S.dMonth))
-    .sort((a,b)=>deliveredOn(b).localeCompare(deliveredOn(a)) || (b.updatedAt||0)-(a.updatedAt||0));
+  const list = all.filter(l=>S.dMonth==='all' || dDate(l).startsWith(S.dMonth))
+    .sort((a,b)=>dDate(b).localeCompare(dDate(a)) || (a.createdAt||0)-(b.createdAt||0));
   const mName = m => new Date(m+'-15T12:00').toLocaleDateString([], {month:'long', year:'numeric'});
   const tonnes = list.reduce((t,l)=>t+(parseFloat(l.qty)||0),0);
   const pay = list.reduce((t,l)=>t+(parseFloat(l.driverPay)||0),0);
   const unpriced = list.filter(l=>!(parseFloat(l.driverPay)>0)).length;
   const money = n => '$' + n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
-  const days = new Set(list.map(deliveredOn)).size;
+  const days = new Set(list.map(dDate)).size;
   const place = p => [p?.name, p?.addr].filter(Boolean).join(', ') || '—';
   let lastDay = '', rows = '';
   for(const l of list){
-    const d = deliveredOn(l);
+    const d = dDate(l), dd = deliveredOn(l);
     if(d!==lastDay){ lastDay = d; rows += `<tr class="day"><td colspan="11">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td></tr>`; }
     rows += `<tr data-open="${l.id}">
-      <td class="d">${esc(l.loadNo)}</td>
+      <td class="d">${esc(l.loadNo)}${dd && dd!==d?`<div class="small muted" style="white-space:nowrap">delivered ${esc(new Date(dd+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'}))}</div>`:''}</td>
       <td class="paytd">$ <input class="pay" data-pay="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.driverPay||'')}"></td>
       <td class="paytd"><input class="pay bolcell" data-bol="${l.id}" placeholder="BOL #" value="${esc(l.bolNo||'')}" ${l.bolBy==='email'?'readonly title="From Heidelberg email"':''}>${l.bolMismatch?' ⚠️':''}</td>
       <td>${esc(place(l.pickup))}</td>
@@ -2987,7 +2991,7 @@ function meView(){
     S.viewStmt = null;
   }
   const sts = S.statements||[];
-  const stBox = `<h2>💵 My pay statements</h2>${sts.map(st=>{ const T = stmtTotals(st); return `<div class="card tap" data-act="openStmt" data-id="${st.id}"><div class="h"><b>${monthLabel(st.month)}</b><b>${money2(T.net)}</b></div><div class="small muted">${(st.lines||[]).length} loads · pay ${money2(T.pay)} · deductions ${money2(T.ded)}</div>${(()=>{ const exp = S.loads.filter(l=>l.status==='Delivered' && (deliveredOn(l)||'').startsWith(st.month) && parseFloat(l.driverPay)>0).reduce((t,l)=>t+(+l.driverPay),0); return exp?`<div class="small" style="margin-top:4px">My expected pay: <b>${money2(exp)}</b>${Math.abs(exp-T.pay)>0.005?` <span class="warnmark">(${money2(T.pay-exp)} vs statement)</span>`:' ✅'}</div>`:''; })()}<div class="small" style="margin-top:4px">${st.paidAmount!=null?`<span class="okmark">✅ Paid ${money2(st.paidAmount)}${st.paidDate?' on '+mdY(st.paidDate):''}${st.paidRef?' · '+esc(st.paidRef):''}</span>`:'<span class="muted">Not paid yet</span>'}</div></div>`; }).join('') || '<div class="empty" style="padding:16px">No statements yet. The office sends one each month.</div>'}`;
+  const stBox = `<h2>💵 My pay statements</h2>${sts.map(st=>{ const T = stmtTotals(st); return `<div class="card tap" data-act="openStmt" data-id="${st.id}"><div class="h"><b>${monthLabel(st.month)}</b><b>${money2(T.net)}</b></div><div class="small muted">${(st.lines||[]).length} loads · pay ${money2(T.pay)} · deductions ${money2(T.ded)}</div>${(()=>{ const exp = S.loads.filter(l=>l.status==='Delivered' && dDate(l).startsWith(st.month) && parseFloat(l.driverPay)>0).reduce((t,l)=>t+(+l.driverPay),0); return exp?`<div class="small" style="margin-top:4px">My expected pay: <b>${money2(exp)}</b>${Math.abs(exp-T.pay)>0.005?` <span class="warnmark">(${money2(T.pay-exp)} vs statement)</span>`:' ✅'}</div>`:''; })()}<div class="small" style="margin-top:4px">${st.paidAmount!=null?`<span class="okmark">✅ Paid ${money2(st.paidAmount)}${st.paidDate?' on '+mdY(st.paidDate):''}${st.paidRef?' · '+esc(st.paidRef):''}</span>`:'<span class="muted">Not paid yet</span>'}</div></div>`; }).join('') || '<div class="empty" style="padding:16px">No statements yet. The office sends one each month.</div>'}`;
   return `<div class="card"><h2 style="margin-top:0">${esc(d.name)}</h2>${d.truck?`<div>Truck ${esc(d.truck)}</div>`:''}${d.trailer?`<div>Trailer ${esc(d.trailer)}</div>`:''}
     <div class="small muted" style="margin-top:8px">Loads completed: ${S.loads.filter(l=>l.status==='Delivered').length}</div></div>
     <h2>🌴 Time off</h2>
