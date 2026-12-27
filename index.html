@@ -107,10 +107,10 @@ table.ds tr.sent td{background:var(--sentbg)}
 table.ds td.num{color:var(--muted);font-size:12px;text-align:center;width:54px;position:sticky;left:0;background:var(--panel)}
 table.ds input,table.ds select,table.ds textarea{padding:7px 8px;border-radius:8px;font-size:14px;background:var(--bg)}
 table.ds textarea{min-height:36px;height:36px;resize:vertical}
-table.ds.hr{min-width:1250px}
+table.ds.hr{min-width:1100px}table.ds.hr td .wrapcell{white-space:normal;min-width:140px;max-width:240px}
 table.ds.hr td{vertical-align:middle}
 .okmark{color:var(--ok);font-weight:600;white-space:nowrap}
-input.hrprice{width:100px;padding:6px 8px;border-radius:8px;text-align:right}
+input.hrbill{width:110px;padding:6px 8px;border-radius:8px;text-transform:uppercase}input.hrprice{width:100px;padding:6px 8px;border-radius:8px;text-align:right}
 .waitmark{color:var(--warn);white-space:nowrap}
 .warnmark{color:var(--bad);font-weight:600;white-space:normal;display:inline-block;max-width:340px}
 table.ds.hr td{padding:9px 8px;white-space:nowrap}
@@ -162,7 +162,7 @@ a{color:var(--blue)}
 .cdn{font-weight:700;font-size:13px}.ccnt{font-size:12px;font-weight:600;color:var(--ok)}.cmeta{font-size:11px;color:var(--muted)}
 @media (max-width:600px){.cald{min-height:56px;padding:3px}.ccnt{font-size:10.5px}.cmeta{font-size:10px}}
 tr.cxl td{opacity:.55;text-decoration:line-through}
-div.qtyw{display:flex;align-items:center;gap:4px}#cobarw:empty{display:none}.cobar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:1400px;margin:10px auto 0;padding:0 16px}.cobar button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.cobar button.act{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}.sheet.wide{max-width:980px}a.drvlink{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}a.drvlink:hover{color:var(--ok)}.dfcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}@media(max-width:640px){.dfcards{grid-template-columns:repeat(2,1fr)}}.dfc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column}.dfc b{font-size:18px}.dfc span{font-size:12px;color:var(--muted)}.dfc.low b{color:#c77700}.dfc.off b{color:#4a90d9}tr.tap{cursor:pointer}tr.tap:hover td{background:var(--panel2)}table.bal td{vertical-align:middle}.balbar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;min-width:80px}.balbar span{display:block;height:100%;border-radius:3px;background:var(--ok)}.balbar span.low{background:#e08a00}.balnext{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:10px;background:#fff3e0;color:#b26a00;font-size:11px;font-weight:700;white-space:nowrap}.bstrip{display:flex;gap:2px;flex-wrap:nowrap}.bd{display:inline-flex;align-items:center;justify-content:center;width:11px;height:16px;border-radius:3px;font-size:9px;font-style:normal;color:#fff;font-weight:700;vertical-align:middle}.bd-work{background:var(--ok)}.bd-off{background:#4a90d9}.bd-idle{background:#e0a030}.bd-wknd{background:var(--line)}.bd-future{background:transparent;border:1px dashed var(--line)}.baleg{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.baleg .bd{margin-left:6px}div.qtyw span{color:var(--muted);font-weight:600;font-size:13px}
+div.qtyw{display:flex;align-items:center;gap:4px}.bchip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--okbg);color:var(--ok);margin-bottom:3px}.bchip.bad{background:var(--badbg);color:var(--bad)}tr.hirow td{background:#fff3c4!important;transition:background 1s}.seg button.duebtn.red{background:var(--bad)!important;color:#fff!important;font-weight:700}.seg button.duebtn.warn{background:#e0a030!important;color:#fff!important;font-weight:700}.remsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;padding:8px 12px;border-radius:10px;background:#fff6e5;border:1px solid #f0c674;font-size:14px}.remsum.over{background:var(--badbg);border-color:var(--bad)}.remover{color:var(--bad)}.remchip{font-size:12px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.06)}.remmore{margin-left:auto;font-weight:700;font-size:13px}.remlist{max-height:230px;overflow:auto;margin-top:6px}[data-theme=dark] .remsum{background:#3a2f12;border-color:#8a6d1f}#cobarw:empty{display:none}.cobar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:1400px;margin:10px auto 0;padding:0 16px}.cobar button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.cobar button.act{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}.sheet.wide{max-width:980px}a.drvlink{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}a.drvlink:hover{color:var(--ok)}.dfcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}@media(max-width:640px){.dfcards{grid-template-columns:repeat(2,1fr)}}.dfc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column}.dfc b{font-size:18px}.dfc span{font-size:12px;color:var(--muted)}.dfc.low b{color:#c77700}.dfc.off b{color:#4a90d9}tr.tap{cursor:pointer}tr.tap:hover td{background:var(--panel2)}table.bal td{vertical-align:middle}.balbar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;min-width:80px}.balbar span{display:block;height:100%;border-radius:3px;background:var(--ok)}.balbar span.low{background:#e08a00}.balnext{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:10px;background:#fff3e0;color:#b26a00;font-size:11px;font-weight:700;white-space:nowrap}.bstrip{display:flex;gap:2px;flex-wrap:nowrap}.bd{display:inline-flex;align-items:center;justify-content:center;width:11px;height:16px;border-radius:3px;font-size:9px;font-style:normal;color:#fff;font-weight:700;vertical-align:middle}.bd-work{background:var(--ok)}.bd-off{background:#4a90d9}.bd-idle{background:#e0a030}.bd-wknd{background:var(--line)}.bd-future{background:transparent;border:1px dashed var(--line)}.baleg{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.baleg .bd{margin-left:6px}div.qtyw span{color:var(--muted);font-weight:600;font-size:13px}
 table.ds.hr.fit,table.ds.fit{table-layout:fixed;width:100%;min-width:880px}
 table.ds.fit th,table.ds.fit td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}
 table.mlist tr.waitrow td{background:var(--badbg)!important;color:var(--bad)}table.mlist tr.todayrow td{background:var(--okbg)!important}
@@ -389,6 +389,12 @@ const needsBol = l => BOL_STAGES.includes(l.status) && !l.bolNo && l.source!=='i
   && (l.status!=='Delivered' || Date.now() - delivTs(l) < 3*864e5);
 // Does this load cross on the ferry? (old loads: yes if a ferry booking was typed)
 const needsFerry = l => l.viaFerry ?? !!l.ferry;
+// 🛃 cross-border loads (Bellingham etc.) need an ACE manifest to enter the US and an ACI manifest to come back into Canada
+const US_RX = /\bbellingham\b|\bferndale\b|\bblaine\b|\bsumas\b|\blynden\b|\bseattle\b|\btacoma\b|\bwashington\b|\busa\b|\bu\.s\.a\b|united states|,\s*(WA|OR|ID|MT|CA|AK)\b(\s+\d{5})?|\b(WA|OR|ID)\s+\d{5}\b/i;
+const isBorder = l => l?.border?.on===true || (l?.border?.on!==false && US_RX.test([l?.pickup?.name, l?.pickup?.addr, l?.delivery?.name, l?.delivery?.addr].join(' ')));
+const mfOk = (l, k) => l?.border?.[k]?.status==='filed' || l?.border?.[k]?.status==='sent';
+const mfTag = (l, k) => { const m = l?.border?.[k]; return m?.status==='filed' ? '✅' : m?.status==='sent' ? '📄' : '⏳'; };
+const borderMissing = l => isBorder(l) ? ['ace','aci'].filter(k=>!mfOk(l,k)).map(k=>k.toUpperCase()) : [];
 // Quantity shown with its unit
 const qtyTxt = l => l.qty ? l.qty + ' T' : '';
 // Turn parsed PDF fields into load fields
@@ -463,13 +469,13 @@ const stmtTotals = st => {
 };
 // Printable statement, laid out like the company's Vendor - Driver Pay Statement
 function statementHTML(st){
-  const lines = (st.lines||[]).slice().sort((a,b)=>a.date.localeCompare(b.date) || String(a.loadNo).localeCompare(String(b.loadNo)));
+  const lines = (st.lines||[]).slice().sort((a,b)=>a.date.localeCompare(b.date) || String(a.billNo||a.loadNo).localeCompare(String(b.billNo||b.loadNo),undefined,{numeric:true}));
   let rows = '', day = '', dayTot = 0;
   const flush = () => { if(day) rows += `<tr class="sub"><td>${mdY(day)}</td><td colspan="5"></td><td class="r">${num2(dayTot)}</td></tr>`; };
   for(const l of lines){
     if(l.date!==day){ flush(); day = l.date; dayTot = 0; }
     dayTot += +l.pay||0;
-    rows += `<tr><td>${mdY(l.date)}</td><td>${escS(l.loadNo)}</td><td>${escS(l.pin)}</td><td>${escS(l.origin)}</td><td>${escS(l.dest)}</td><td class="r">${escS(l.qty)}</td><td class="r">${num2(l.pay)}</td></tr>`;
+    rows += `<tr><td>${mdY(l.date)}</td><td>${escS(l.billNo||'')}</td><td>${escS(l.ticket ?? (l.bolNo||l.loadNo||l.pin||''))}</td><td>${escS(l.origin)}</td><td>${escS(l.dest)}</td><td class="r">${escS(l.qty)}</td><td class="r">${num2(l.pay)}</td></tr>`;
   }
   flush();
   const T = stmtTotals(st);
@@ -480,7 +486,7 @@ function statementHTML(st){
     <div class="who"><div>Driver ID / Truck: <b>${escS(st.truck||'—')}</b></div><div>Statement period: <b>${monthLabel(st.month)}</b></div>
       <div>Name: <b>${escS(st.name||'')}</b></div><div>Address: ${escS(st.address||'')}</div></div>
     <h2>Payment Details</h2>
-    <table><thead><tr><th>Date</th><th>Bill #</th><th>Ticket # / PIN</th><th>Origin</th><th>Destination</th><th class="r">Qty</th><th class="r">Pay Amount</th></tr></thead>
+    <table><thead><tr><th>Date</th><th>Bill Number</th><th>Ticket Number</th><th>Origin</th><th>Destination</th><th class="r">Qty</th><th class="r">Pay Amount</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="7">No loads this period.</td></tr>'}<tr class="tot"><td colspan="6">Total Payment</td><td class="r">${money2(T.pay)}</td></tr></tbody></table>
     <h2>Deduction Details</h2>
     <table><thead><tr><th>Date</th><th>Code</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
@@ -637,6 +643,20 @@ function coBar(){
   return `<div class="cobar"><span class="small muted">🏢</span>${['all', ...opts].map(id=>`<button class="${S.co===id?'act':''}" data-act="coPick" data-id="${id}">${id==='all'?'All companies':esc(coName(id))}</button>`).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('#cobarw [data-act=coPick]'); if(b){ S.co = b.dataset.id; applyCo(); render(); } });
+// ---------- 🔢 Bill numbers: B500000, B500001 … given out in order as loads go to drivers ----------
+const BILL_START = 500000;
+async function giveBill(loadId){
+  try{
+    return await runTransaction(db, async tx => {
+      const lref = doc(db,'loads',loadId), cref = doc(db,'settings','main');
+      const [ls, cs] = [await tx.get(lref), await tx.get(cref)];
+      if(!ls.exists() || ls.data().billNo) return ls.data()?.billNo || null;     // already has one — never renumber
+      const n = Math.max(BILL_START, +(cs.data()?.nextBill || BILL_START));
+      tx.set(cref, {nextBill: n+1}, {merge:true}); tx.update(lref, {billNo: 'B'+n});
+      return 'B'+n;
+    });
+  }catch(e){ console.error(e); toast('Couldn\'t give a Bill #: '+(e.code||e.message)); return null; }
+}
 function subscribe(){
   const err = e => { console.error(e); toast('Sync error: '+(e.code||e.message)); };
   onSnapshot(collection(db,'drivers'), s => { S.driversAll = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); applyCo(); render(); }, err);
@@ -687,6 +707,8 @@ function subscribe(){
   // Emails dropped in by the Gmail script → Unassigned loads
   onSnapshot(query(collection(db,'inbox'), where('status','==','review')), s => { S.emailReview = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','bol-unmatched')), s => { S.bolUnmatched = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
+  onSnapshot(query(collection(db,'inbox'), where('status','==','border-wait')), s => { S.borderWait = s.docs.map(d=>({id:d.id,...d.data()})); }, err);
+  setInterval(()=>{ (S.borderWait||[]).filter(x=>Date.now()-(x.processedAt||0) > 20*60000).forEach(x=>{ if(!S.inboxBusy.has(x.id)){ S.inboxBusy.add(x.id); importBorder(x.id, x, true).finally(()=>S.inboxBusy.delete(x.id)); } }); }, 60000);
   onSnapshot(query(collection(db,'inbox'), where('status','==','new')), s => {
     s.docs.forEach(d => processInbox(d.id, d.data()));
   }, err);
@@ -696,6 +718,7 @@ async function processInbox(id, item){
   if(S.inboxBusy.has(id)) return; S.inboxBusy.add(id);
   const now = Date.now();
   try{
+    if(/borderconnect/i.test(item.from||'') || /\b(ACE|ACI)\b[^\n]*\b(eManifest|Trip)\b/i.test(item.subject||'')) return await importBorder(id, item);
     if(!item.pdf && item.body!==undefined) return await importTextEmail(id, item);
     let p = null;
     try{ p = await parseHeidelberg(b64ToBytes(item.pdf)); }catch(e){ console.error('PDF read failed', e); }
@@ -717,8 +740,51 @@ async function processInbox(id, item){
     if(created) toast(ok ? `📧 New load #${p.shipmentId} — ${p.customer}. Assign a driver.` : '📧 New email load — PDF needs checking');
   }catch(e){ console.error(e); S.inboxBusy.delete(id); }
 }
+// ---------- 🛃 BorderConnect: ACE / ACI eManifest emails → the matching Bellingham load ----------
+function parseBorder(item){
+  const subj = String(item.subject||''), body = String(item.body||'');
+  const kind = /\bACE\b/i.test(subj) ? 'ace' : /\bACI\b/i.test(subj) ? 'aci' : '';
+  const trip = ((subj.match(/Trip(?:\s+Number)?\s+([A-Z0-9]{6,})/i)||[])[1] || '').toUpperCase();
+  const truck = (body.match(/\btruck:?\s*(\d{2,6})\b/i)||subj.match(/\btruck\s*(\d{2,6})\b/i)||[])[1] || '';
+  const earliest = ((body.match(/border arrival after\s+([0-9-]+\s+[0-9:]+\s*[AP]M(?:\s+\w+\s+Time)?)/i)||[])[1] || '').trim();
+  const dm = trip.match(/(\d{2})(\d{2})(\d{2})(AM|PM)$/i);
+  const date = dm ? `20${dm[3]}-${dm[1]}-${dm[2]}` : ymdOf(new Date(item.receivedAt||Date.now()));
+  return {kind, trip, truck, earliest, date, onFile: /\bON FILE\b/i.test(subj), slot: dm ? dm[4].toUpperCase() : ''};
+}
+function borderLoadFor(b){
+  const all = (S.loadsAll||S.loads||[]).filter(isBorder), dist = l => Math.abs((new Date(loadDate(l)+'T12:00') - new Date(b.date+'T12:00'))/864e5);
+  const same = all.find(l => l.border?.[b.kind]?.trip === b.trip); if(same) return same;
+  const near = all.filter(l => dist(l) <= 1 && !l.border?.[b.kind]?.trip);
+  const byTruck = b.truck ? near.filter(l => String(truckOf(l.driverId||l.planDriverId)) === String(b.truck)) : [];
+  if(byTruck.length) return byTruck.sort((x,y)=>dist(x)-dist(y))[0];
+  return !b.truck && near.length===1 ? near[0] : null;
+}
+async function importBorder(id, item, retry){
+  const now = Date.now(), b = parseBorder(item);
+  if(!b.kind || !b.trip){ await updateDoc(doc(db,'inbox',id), {status:'review', kind:'border', customer:'BorderConnect', site:item.subject||'', processedAt:now}); return; }
+  const l = borderLoadFor(b);
+  if(!l){
+    // a manifest PDF often lands a minute before the "ON FILE" email that names the truck — wait for it
+    await updateDoc(doc(db,'inbox',id), retry || !item.pdf ? {status:'review', kind:'border', customer:'BorderConnect', site:`${b.kind.toUpperCase()} ${b.trip}${b.truck?' · Truck '+b.truck:''} · ${b.date} — no matching US load found`, date:b.date, processedAt:now}
+                                                             : {status:'border-wait', trip:b.trip, processedAt:now});
+    S.inboxBusy.delete(id); return;
+  }
+  const k = 'border.'+b.kind+'.', cur = l.border?.[b.kind] || {};
+  const upd = {[k+'trip']: b.trip, [k+'at']: now, updatedAt: now, [k+'status']: b.onFile ? 'filed' : (cur.status==='filed' ? 'filed' : 'sent')};
+  if(b.earliest) upd[k+'earliest'] = b.earliest;
+  const batch = writeBatch(db);
+  batch.update(doc(db,'loads',l.id), upd);
+  if(item.pdf) batch.set(doc(collection(db,'files')), {loadId:l.id, name:`${b.kind.toUpperCase()} eManifest ${b.trip}.pdf`, kind:'manifest', data:item.pdf, ts:now});
+  batch.update(doc(db,'inbox',id), {status:'done', kind:'border', loadId:l.id, pdf:deleteField(), processedAt:now});
+  await batch.commit();
+  toast(`🛃 ${b.kind.toUpperCase()} ${b.onFile?'ON FILE':'manifest'} — load #${l.loadNo}${b.truck?' · Truck '+b.truck:''}`);
+  if(b.onFile){ // now we know the truck — attach any manifest PDF that was waiting for this trip
+    const w = await getDocs(query(collection(db,'inbox'), where('status','==','border-wait')));
+    for(const d of w.docs) if(d.data().trip===b.trip) await importBorder(d.id, d.data(), true);
+  }
+}
 // ---------- 📧 text emails from any customer (Amrize/Keller and others) ----------
-const DEFAULT_SENDERS = ['heidelbergmaterials.com','amrize.com','james.castleden@bobell.com'];
+const DEFAULT_SENDERS = ['heidelbergmaterials.com','amrize.com','james.castleden@bobell.com','borderconnect.com'];
 const COMPANY = {'heidelbergmaterials.com':'Heidelberg Materials', 'amrize.com':'Amrize', 'bobell.com':'Bobell'};
 const companyOf = dom => { dom = String(dom||'').toLowerCase(); const k = Object.keys(COMPANY).find(d => dom.endsWith(d)); return k ? COMPANY[k] : dom.replace(/^mail\.|\.(com|ca|net|org)$/g,'').split('.').pop().replace(/^./,c=>c.toUpperCase()); };
 const ymdOf = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1117,12 +1183,17 @@ function dueItems(all){
 function remBar(){
   let bar = document.getElementById('remBar');
   if(!bar){ bar = document.createElement('div'); bar.id = 'remBar'; $('#main').parentNode.insertBefore(bar, $('#main')); }
-  const items = dueItems();
-  bar.innerHTML = !items.length || S.tab==='fleet' ? '' : `<div class="rembar">${items.slice(0,4).map(x=>`<div class="remi ${x.st}">
-      <span>${x.st==='over'?'❗':'⏰'} <b>${esc(x.label)}</b> — ${esc(x.u.kind)} ${esc(x.u.no)} · ${x.d<0?`<b>OVERDUE ${-x.d} day${x.d===-1?'':'s'}</b>`:x.d===0?'<b>due TODAY</b>':`due ${dShort(x.date)} (${x.d} day${x.d===1?'':'s'})`}</span>
-      ${x.st==='over'?'':`<button class="btn sm" data-act="remAck" data-id="${esc(x.u.id)}" data-k="${x.k}" data-v="${esc(x.key)}">Got it</button>`}</div>`).join('')}
-      ${items.length>4?`<div class="small"><a href="#" data-act="remGo">+${items.length-4} more in Fleet</a></div>`:''}</div>`;
+  bar.innerHTML = '';   // due items now live behind the 🔔 Due button next to Daily sheet / Month
   bar.onclick = e => { const a = e.target.closest('[data-act]'); if(!a) return; e.preventDefault(); actions[a.dataset.act]?.(a.dataset.id, a); };
+}
+function dueSheet(){
+  const items = dueItems(true).filter(x=>x.st==='over' || x.d<=30);
+  const line = x => `<div class="remi ${x.st} tap" data-act="dueOpen" data-id="${esc(x.u.id)}" style="cursor:pointer">
+      <span>${x.st==='over'?'❗':'⏰'} <b>${esc(x.label)}</b> — ${esc(x.u.kind)} ${esc(x.u.no)} · ${x.d<0?`<b>OVERDUE ${-x.d} day${x.d===-1?'':'s'}</b>`:x.d===0?'<b>due TODAY</b>':`due ${dShort(x.date)} (${x.d} day${x.d===1?'':'s'})`}</span>
+      ${x.st==='over' || x.u.ack?.[x.k]===x.key ? '' : `<button class="btn sm" data-act="remAck" data-id="${esc(x.u.id)}" data-k="${x.k}" data-v="${esc(x.key)}">Got it</button>`}</div>`;
+  openSheet(`<h2>🔔 Due soon <button class="x" data-act="close">×</button></h2>
+    ${items.length ? `<div class="small muted" style="margin-bottom:8px">${items.filter(x=>x.st==='over').length} overdue · ${items.filter(x=>x.st!=='over').length} coming up in the next 30 days. Tap one to open it in Fleet.</div>${items.map(line).join('')}` : '<div class="empty">Nothing due in the next 30 days. 👍</div>'}
+    <button class="btn pri" style="width:100%;margin-top:12px" data-act="dueOpen">Open Fleet</button>`);
 }
 function fleetView(){
   const all = fleetList(), F = S.fleetFilter || 'all';
@@ -1136,7 +1207,7 @@ function fleetView(){
     return can(role) ? `<td><input type="date" class="fdate ${st}" data-unit="${esc(u.id)}" data-k="${k}" value="${esc(v)}">${tag}</td>`
       : `<td>${v?`<span class="${st==='over'?'dbad':st?'dwarn':''}">${dShort(v)}</span>${tag}`:'<span class="muted">—</span>'}</td>`;
   };
-  const rows = list.map(u => `<tr class="${u.redTag?.on?'redrow':''}">
+  const rows = list.map(u => `<tr class="${u.redTag?.on?'redrow':''} ${S.fleetHi===u.id?'hirow':''}" ${S.fleetHi===u.id?'id="fleetHi"':''}>
       <td><b>${esc(u.no)}</b></td><td>${esc(u.kind)}${u.tType?`<div class="small muted">${esc(u.tType)}</div>`:''}</td><td>${esc(u.driver||'')}</td>
       ${FLEET_DUES.map(([k,,role])=>cell(u,k,role)).join('')}
       <td>${u.redTag?.on?`<b style="color:var(--bad)">🚫 RED TAG</b><div class="small">${esc(u.redTag.reason||'')}</div><div class="small muted">${esc(u.redTag.by||'')} · ${fmt(u.redTag.at)}</div>`:'<span class="okmark small">In service</span>'}
@@ -1511,7 +1582,7 @@ function render(){
   if(!ready && S.tab!=='settings'){ m.innerHTML='<div class="empty">Connecting…</div>'; return; }
   const ae = document.activeElement;
   if(S.tab==='board' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && ae.closest('table.ds')){ S.sheetDirty = true; return; }
-  if(S.tab==='hr' && ae && m.contains(ae) && ae.classList.contains('hrprice')){ S.sheetDirty = true; return; }
+  if(S.tab==='hr' && ae && m.contains(ae) && (ae.classList.contains('hrprice')||ae.classList.contains('hrbill'))){ S.sheetDirty = true; return; }
   if(S.tab==='fleet' && ae && m.contains(ae) && ae.tagName==='INPUT'){ S.sheetDirty = true; return; }
   if(S.tab==='billing' && ae && m.contains(ae) && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){ S.sheetDirty = true; return; }
   if(S.tab==='stmt' && ae && m.contains(ae) && ae.closest('.dedtbl, .cohead, .paybox')){ S.sheetDirty = true; return; }
@@ -1561,6 +1632,8 @@ function truckFilter(){
   return `<select id="ovTruck" style="width:auto"><option value="">All trucks</option>${S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true})).map(d=>`<option value="${d.id}" ${S.ovTruck===d.id?'selected':''}>${esc(d.truck?d.truck+' · '+d.name:d.name)}</option>`).join('')}</select>`;
 }
 // ---------- ⚖️ Driver balance: revenue, work days and days off per driver, per month ----------
+// revenue of a load: HR's typed price (Dispatched loads) wins, otherwise the customer rate from Customer billing
+const loadRev = l => parseFloat(l.price)>0 ? r2(+l.price) : billOf(l).amount;
 // one driver, one month: loads, revenue, worked / time off / no work days (shared by Driver balance and Driver file)
 function drvMonth(d, ym, sat){
   const today = todayYmd(), [y, mo] = ym.split('-').map(Number), nDays = new Date(y, mo, 0).getDate();
@@ -1569,7 +1642,7 @@ function drvMonth(d, ym, sat){
   const ls = S.loads.filter(l => isSent(l) && l.status!=='Cancelled' && l.driverId===d.id && loadDate(l).startsWith(ym)), byDay = {};
   ls.forEach(l => (byDay[loadDate(l)] ||= []).push(l));
   const off = dd => offOn(d.id, dd).some(o=>o.allDay);
-  const rev = r2(ls.reduce((t,l)=>t+billOf(l).amount,0)), unpriced = ls.filter(l=>!(billOf(l).amount>0)).length;
+  const rev = r2(ls.reduce((t,l)=>t+loadRev(l),0)), unpriced = ls.filter(l=>!(loadRev(l)>0)).length;
   const kind = dd => byDay[dd] ? 'work' : off(dd) ? 'off' : dd>today ? 'future' : isWork(dd) ? 'idle' : 'wknd';
   const strip = days.map(dd => ({dd, k: kind(dd), n: (byDay[dd]||[]).length}));
   const worked = Object.keys(byDay).length;
@@ -1595,7 +1668,7 @@ function driverFile(id){
   const msgs = (S.messages||[]).filter(m=>m.driverId===id).slice(-4);
   const noBol = M.ls.filter(needsBol).length, prevDel = (S.binLoads||[]).filter(l=>l.driverId===id && loadDate(l).startsWith(ym)).length;
   const card = (v, t, cls='') => `<div class="dfc ${cls}"><b>${v}</b><span>${t}</span></div>`;
-  const loadRows = M.ls.slice().sort((a,b)=>loadDate(b).localeCompare(loadDate(a))).map(l=>`<tr class="tap" data-act="openRow" data-id="${l.id}"><td style="white-space:nowrap">${esc(mdY(loadDate(l)))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(l.pickup?.name||placeTxt(l.pickup))} → ${esc(l.delivery?.name||placeTxt(l.delivery))}</td><td style="white-space:nowrap">${l.qty?esc(l.qty)+' T':''}</td><td>${pill(l.status)}${needsBol(l)?' <span class="small warnmark">no BOL</span>':''}</td><td class="r">${billOf(l).amount>0?money2(billOf(l).amount):'<span class="small muted">not priced</span>'}</td></tr>`).join('');
+  const loadRows = M.ls.slice().sort((a,b)=>loadDate(b).localeCompare(loadDate(a))).map(l=>`<tr class="tap" data-act="openRow" data-id="${l.id}"><td style="white-space:nowrap">${esc(mdY(loadDate(l)))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(l.pickup?.name||placeTxt(l.pickup))} → ${esc(l.delivery?.name||placeTxt(l.delivery))}</td><td style="white-space:nowrap">${l.qty?esc(l.qty)+' T':''}</td><td>${pill(l.status)}${needsBol(l)?' <span class="small warnmark">no BOL</span>':''}</td><td class="r">${loadRev(l)>0?money2(loadRev(l)):'<span class="small muted">not priced</span>'}</td></tr>`).join('');
   openSheet(`<h2>🧑‍✈️ ${esc(d.name)} <button class="x" data-act="close">×</button></h2>
     <div class="row small" style="gap:12px;margin-bottom:8px">${d.truck?`<span>🚛 Truck <b>${esc(d.truck)}</b></span>`:''}${d.trailer?`<span>Trailer <b>${esc(d.trailer)}</b></span>`:''}${d.phone?`<a href="tel:${esc(d.phone)}">📞 ${esc(d.phone)}</a>`:''}${M.offToday?'<span class="warnmark">Off today</span>':''}
       <span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" data-act="msgDriver" data-id="${id}">💬 Message</button>${can('manager')||can('dispatch')?`<button class="btn sm" data-act="editDriver" data-id="${id}">Edit</button>`:''}</span></div>
@@ -1604,7 +1677,7 @@ function driverFile(id){
     <div class="dfcards">${card(money2(M.rev), `revenue${rank&&fleet.length>1?` · #${rank} of ${fleet.length}`:''}`)}${card(avg?`${M.rev>=avg?'+':'−'}${money2(Math.abs(M.rev-avg)).replace('$','$')}`:'—', 'vs fleet average', avg && M.rev<avg*0.85?'low':'')}${card(M.ls.length, `loads · ${M.delivered} delivered`)}${card(money2(M.perDay), 'per day worked')}${card(M.worked, 'days worked')}${card(M.off, 'time off', 'off')}${card(M.idle, 'no work given', M.idle?'low':'')}${card(noBol, 'missing BOL', noBol?'low':'')}</div>
     <div class="bstrip" style="margin:8px 0 2px;flex-wrap:wrap">${M.strip.map(stripCell).join('')}</div>
     <div class="baleg small muted" style="margin-top:2px"><i class="bd bd-work"></i> worked <i class="bd bd-off"></i> time off <i class="bd bd-idle"></i> no work given <i class="bd bd-wknd"></i> weekend</div>
-    ${M.unpriced?`<div class="small warnmark" style="margin-top:4px;display:block">${M.unpriced} load${M.unpriced>1?'s have':' has'} no customer rate — revenue is short until rates are set in Customer billing.</div>`:''}
+    ${M.unpriced?`<div class="small warnmark" style="margin-top:4px;display:block">${M.unpriced} load${M.unpriced>1?'s have':' has'} no customer rate — revenue is short until HR types the price in Dispatched loads (or rates are set in Customer billing).</div>`:''}
 
     <div class="sec"><h3>On the go now (${open.length})</h3>${open.map(l=>`<div class="card tap" data-act="openRow" data-id="${l.id}" style="padding:8px 10px"><div class="h"><b>#${esc(l.loadNo)}</b> <span class="small muted">${esc(mdY(loadDate(l)))}</span> ${pill(l.status)}</div><div class="small">${esc(l.pickup?.name||placeTxt(l.pickup))} → ${esc(l.delivery?.name||placeTxt(l.delivery))}</div></div>`).join('') || '<div class="small muted">Nothing open.</div>'}</div>
 
@@ -1628,7 +1701,7 @@ function balanceView(){
   const rows = drivers.map(d => {
     const ls = sent.filter(l=>l.driverId===d.id), byDay = {};
     ls.forEach(l => (byDay[loadDate(l)] ||= []).push(l));
-    const rev = r2(ls.reduce((t,l)=>t+billOf(l).amount,0)), unpriced = ls.filter(l=>!(billOf(l).amount>0)).length;
+    const rev = r2(ls.reduce((t,l)=>t+loadRev(l),0)), unpriced = ls.filter(l=>!(loadRev(l)>0)).length;
     const kind = dd => byDay[dd] ? 'work' : offOn(d.id, dd).some(o=>o.allDay) ? 'off' : dd>today ? (offOn(d.id, dd).some(o=>o.allDay)?'off':'future') : isWork(dd) ? 'idle' : 'wknd';
     const strip = days.map(dd => ({dd, k: kind(dd), n: (byDay[dd]||[]).length}));
     const worked = Object.keys(byDay).length, off = upto.filter(dd=>!byDay[dd] && offOn(d.id, dd).some(o=>o.allDay)).length;
@@ -1661,7 +1734,7 @@ function balanceView(){
     <div class="tbl-wrap"><table class="ds bal"><thead><tr><th>Truck</th>${showCo?'<th>Company</th>':''}<th>Driver</th><th class="r">Loads</th><th class="r">Revenue</th><th class="r">Per day</th><th class="r">Days worked</th><th class="r">Time off</th><th class="r">No work</th><th>Day by day</th></tr></thead>
       <tbody>${body || '<tr><td colspan="10" class="muted">No drivers yet.</td></tr>'}</tbody></table></div>
     <div class="baleg small muted"><i class="bd bd-work"></i> worked <i class="bd bd-off"></i> time off (driver asked, approved) <i class="bd bd-idle"></i> no work given (work day, no load, no time off) <i class="bd bd-wknd"></i> weekend <i class="bd bd-future"></i> coming up</div>
-    <div class="small muted" style="margin-top:6px">Revenue = what each load bills the customer (rate × tonnes / hours / per load + extras), from Customer billing. Only loads sent to a driver count; cancelled loads don't. “Give next load” = lowest revenue this month among drivers not off today.${anyUnpriced?' Loads with no customer rate show as “not priced” — set rates in Customer billing to make the totals fair.':''}</div>`;
+    <div class="small muted" style="margin-top:6px">Revenue = the price HR typed for the load in Dispatched loads, or if there is none, the customer rate from Customer billing (rate × tonnes / hours / per load + extras). Only loads sent to a driver count; cancelled loads don't. “Give next load” = lowest revenue this month among drivers not off today.${anyUnpriced?' Loads with no price show as “not priced” — HR can type the price in Dispatched loads → Price ($).':''}</div>`;
 }
 function monthView(isDispatch){
   const ym = S.mon || (S.mon = todayYmd().slice(0,7));
@@ -1732,7 +1805,7 @@ function hrRows(){
 const deliveredAt = l => { const h=(l.history||[]).filter(x=>x.s==='Delivered').pop(); return h ? fmt(h.ts) : ''; };
 const photoTxt = l => photoAuto(l) ? 'Driver sent '+fmt(l.podFirstAt||l.podAt) : l.photoManualAt ? 'Marked by HR '+fmt(l.photoManualAt) : l.noPhotoReason ? 'NO PHOTO: '+l.noPhotoReason : '';
 const HR_COLS = [
-  ['Date', l=>loadDate(l)], ['Load #', l=>l.loadNo], ['Truck', l=>truckOf(l.driverId)], ['Driver', l=>driverName(l.driverId)],
+  ['Date', l=>loadDate(l)], ['Load #', l=>l.loadNo], ['Bill #', l=>l.billNo||''], ['Truck', l=>truckOf(l.driverId)], ['Driver', l=>driverName(l.driverId)],
   ['Pickup from', l=>placeTxt(l.pickup)], ['Delivery address', l=>placeTxt(l.delivery)], ['PIN no', l=>l.pin], ['PO #', l=>l.ref],
   ['Material', l=>l.material], ['Qty (T)', l=>l.qty], ['BOL #', l=>l.bolNo||''], ['Trailer', l=>l.trailer], ['Ferry', l=>needsFerry(l)?'Yes':''],
   ['Status', l=>l.status], ['Dispatched by', l=>l.sentBy||''], ['Delivered', l=>deliveredAt(l)],
@@ -1755,16 +1828,17 @@ function hrView(){
       + (l.noPhotoReason && !l.photoManualAt ? `<div class="warnmark small" style="margin-top:4px">⚠️ ${esc(l.noPhotoReason)}</div>` : '');
   const origCell = l => tick(hasOriginals(l), 'hrOriginals', l.id, hasOriginals(l) ? 'Received · '+esc(fmt(l.originalsAt)) : 'Not received');
   const priceCell = l => `<span class="small muted">$</span> <input class="hrprice" data-price="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.price||'')}">`;
-  const cols = [['Date',l=>esc(loadDate(l))],['Load #',l=>esc(l.loadNo)],['Truck',l=>esc(truckOf(l.driverId))],['Driver',l=>esc(driverName(l.driverId))],
-    ['Delivery address',l=>esc(placeTxt(l.delivery))],['PIN no',l=>esc(l.pin||'')],['Material',l=>esc(l.material||'')],['Qty (T)',l=>l.qty?esc(l.qty)+' T':''],['Status',l=>pill(l.status)],
-    ['BOL photo', photoCell], ['Originals', origCell], ['Price ($)', priceCell]];
+  const cols = [['Date',l=>esc(loadDate(l))],['Load #',l=>esc(l.loadNo)],['Bill # (B…)', l=>`<input class="hrbill" data-billno="${l.id}" placeholder="B107178" value="${esc(l.billNo||'')}">`],['Price ($)', priceCell],['Truck',l=>esc(truckOf(l.driverId))],['Driver',l=>esc(driverName(l.driverId))],
+    ['Delivery address',l=>`<div class="wrapcell">${esc(placeTxt(l.delivery))}</div>`],['PIN no',l=>esc(l.pin||'')],['Material',l=>`<div class="wrapcell">${esc(l.material||'')}</div>`],['Qty (T)',l=>l.qty?esc(l.qty)+' T':''],['Status',l=>pill(l.status)],
+    ['BOL photo', photoCell], ['Originals', origCell]];
   const chips = [['all','All'],['nophoto',`No BOL photo (${base.length-photoN})`],['noorig',`No originals (${base.length-origN})`],['noprice',`No price (${base.length-priced.length})`],['done','Complete']]
     .map(([k,t])=>`<button class="chip ${S.hrShow===k?'act':''}" data-act="hrShow" data-id="${k}">${t}</button>`).join('');
   return `<div class="daybar">
       <select id="hrMonth" style="width:auto">${months.map(m=>`<option value="${m}" ${S.hrMonth===m?'selected':''}>${mName(m)}</option>`).join('')}<option value="all" ${S.hrMonth==='all'?'selected':''}>All time</option></select>
       <select id="hrTruck" style="width:auto"><option value="">All trucks</option>${trucks.map(d=>`<option value="${d.id}" ${S.hrTruck===d.id?'selected':''}>${d.truck?'Truck '+esc(d.truck)+' — ':''}${esc(d.name)}</option>`).join('')}</select>
       <span class="small muted">📷 ${photoN}/${base.length} photos · 📄 ${origN}/${base.length} originals · <b style="color:var(--text)">$${priceTotal.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</b> (${priced.length}/${base.length} priced)</span>
-      <button class="btn pri sm" data-act="hrExport" style="margin-left:auto">⬇ Export to Excel</button>
+      ${can('manager')&&base.some(l=>!l.billNo)?`<button class="btn sm" data-act="hrNumber" style="margin-left:auto" title="Gives B-numbers in date order to the loads shown that don't have one">🔢 Give Bill #s (${base.filter(l=>!l.billNo).length})</button>`:''}
+      <button class="btn pri sm" data-act="hrExport" style="${can('manager')&&base.some(l=>!l.billNo)?'':'margin-left:auto'}">⬇ Export to Excel</button>
     </div>
     <div class="chips">${chips}</div>
     <div class="tbl-wrap"><table class="ds hr"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead>
@@ -1788,7 +1862,7 @@ const DEFAULT_COMPANY = 'BOBELL EXPRESS LTD.\n7086 Brown Street, Delta BC V4G 1G
 const stId = (month, drv) => `${month}_${drv}`;
 function stLines(month, drv){
   return S.loads.filter(l => isBillable(l) && l.driverId===drv && loadDate(l).startsWith(month))
-    .map(l => ({loadId:l.id, date:loadDate(l), loadNo:l.loadNo||'', pin:l.pin||'', origin:placeTxt(l.pickup), dest:placeTxt(l.delivery), qty:l.qty||'', pay:+l.price||0, priced:parseFloat(l.price)>0}));
+    .map(l => ({loadId:l.id, date:loadDate(l), loadNo:l.loadNo||'', billNo:l.billNo||'', ticket:l.bolNo||l.loadNo||'', pin:l.pin||'', origin:placeTxt(l.pickup), dest:placeTxt(l.delivery), qty:l.qty||'', pay:+l.price||0, priced:parseFloat(l.price)>0}));
 }
 function stBuild(month, drv){
   const d = S.drivers.find(x=>x.id===drv)||{};
@@ -2000,7 +2074,7 @@ const lockMsg = () => toast('🔒 This load is delivered — only a manager can 
 const isBillable = l => isSent(l) && l.status!=='Cancelled';
 const placeTxt = p => [p?.name, p?.addr].filter(Boolean).join(', ');
 function viewSwitch(){
-  return `<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap">${can('dispatch')?'<button class="btn pri" data-act="newLoad">＋ New load</button>':''}<div class="seg" style="margin-left:auto;display:flex;width:max-content"><button data-act="view" data-id="sheet" class="${S.view==='sheet'?'act':''}">📋 Daily sheet</button><button data-act="view" data-id="month" class="${S.view==='month'?'act':''}">📅 Month</button><button data-act="view" data-id="cards" class="${S.view==='cards'?'act':''}">🗂 All loads</button>${can('dispatch')?`<button data-act="view" data-id="balance" class="${S.view==='balance'?'act':''}">⚖️ Driver balance</button>`:''}</div></div>`;
+  return `<div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap">${can('dispatch')?'<button class="btn pri" data-act="newLoad">＋ New load</button>':''}<div class="seg" style="margin-left:auto;display:flex;width:max-content"><button data-act="view" data-id="sheet" class="${S.view==='sheet'?'act':''}">📋 Daily sheet</button><button data-act="view" data-id="month" class="${S.view==='month'?'act':''}">📅 Month</button><button data-act="view" data-id="cards" class="${S.view==='cards'?'act':''}">🗂 All loads</button>${can('dispatch')?`<button data-act="view" data-id="balance" class="${S.view==='balance'?'act':''}">⚖️ Driver balance</button>`:''}${(()=>{ const it = dueItems(), ov = it.filter(x=>x.st==='over').length; return `<button data-act="dueList" class="duebtn ${it.length?(ov?'red':'warn'):''}" title="MVI, permits, insurance, prorate">🔔 Due${it.length?` <b>${it.length}</b>`:''}</button>`; })()}</div></div>`;
 }
 function sheetRows(list, withDate){
   const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
@@ -2024,7 +2098,7 @@ function sheetRows(list, withDate){
       <td><div class="qtyw"><input class="w-qty" data-f="qty" data-id="${l.id}" inputmode="decimal" value="${esc(l.qty)}"><span>T</span></div></td>
       <td><select class="w-trl" data-f="trailer" data-id="${l.id}" data-prev="${esc(l.trailer)}">${trailerOptions(l.trailer||'')}</select></td>
       <td><textarea data-f="notes" data-id="${l.id}" rows="1">${esc(l.notes)}</textarea></td>
-      <td style="white-space:nowrap">${done ? pill(l.status)+(l.diverted&&!l.diverted.ack&&isOpen(l)?'<div class="small warnmark" style="display:block;margin-top:2px">📍 diverted — not seen yet</div>':'')+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>${l.declined?`<div class="small warnmark" style="display:block;margin-top:2px">🙅 ${esc(l.declined.name)} can't do it</div>`:''}`}</td>
+      <td style="white-space:nowrap">${isBorder(l)&&l.status!=='Cancelled'?`<div class="bchip ${borderMissing(l).length&&isOpen(l)?'bad':''}" title="ACE = into the US · ACI = back into Canada">🛃 ACE ${mfTag(l,'ace')} ACI ${mfTag(l,'aci')}</div>`:''}${done ? pill(l.status)+(l.diverted&&!l.diverted.ack&&isOpen(l)?'<div class="small warnmark" style="display:block;margin-top:2px">📍 diverted — not seen yet</div>':'')+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>${l.declined?`<div class="small warnmark" style="display:block;margin-top:2px">🙅 ${esc(l.declined.name)} can't do it</div>`:''}`}</td>
       <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}${locked(l)?'<div title="Delivered — only a manager can change it">🔒</div>':''}</td>
     </tr>`;
   };
@@ -2097,6 +2171,16 @@ $('#main').addEventListener('change', e => {
     if((f==='qty'||f==='rate') && deds[i].qty!=='' && deds[i].rate!=='' && !isNaN(+deds[i].qty) && !isNaN(+deds[i].rate)) deds[i].amount = String(Math.round(+deds[i].qty * +deds[i].rate * 100)/100);
     stSaveDeds(deds); return;
   }
+  if(e.target.dataset.bk){
+    const v = e.target.value.trim().toUpperCase(), k = e.target.dataset.bk;
+    updateDoc(doc(db,'loads',e.target.dataset.bid), v ? {['border.'+k+'.trip']: v, updatedAt: Date.now()} : {['border.'+k+'.trip']: deleteField(), updatedAt: Date.now()}).then(()=>toast(`${k.toUpperCase()} trip # ${v?'saved':'cleared'}`)); return;
+  }
+  if(e.target.dataset.billno){
+    const v = e.target.value.trim().toUpperCase(); e.target.value = v;
+    updateDoc(doc(db,'loads',e.target.dataset.billno), v ? {billNo:v} : {billNo:deleteField()})
+      .then(()=>toast(v ? 'Bill # saved: '+v : 'Bill # cleared')).catch(err=>toast('Save failed: '+(err.code||err.message)));
+    return;
+  }
   if(e.target.dataset.price){
     const raw = e.target.value.replace(/[$,\s]/g,'');
     if(raw && isNaN(+raw)){ toast('Enter a number, like 850 or 850.50'); return; }
@@ -2160,6 +2244,18 @@ $('#sheet').addEventListener('click', e => {
   const img = e.target.closest('.pods img'); if(img){ const d=document.createElement('div'); d.className='lb'; d.innerHTML=`<img src="${img.src}">`; d.onclick=()=>d.remove(); document.body.appendChild(d); }
 });
 
+function borderBox(l){
+  const line = (k, t) => { const m = l.border?.[k] || {};
+    return `<div class="row" style="gap:8px;align-items:center;margin-bottom:6px"><b style="width:44px">${k.toUpperCase()}</b><span class="small muted" style="width:120px">${t}</span>
+      <span class="${m.status==='filed'?'okmark':m.status==='sent'?'':'warnmark'}" style="flex:1">${m.status==='filed'?'✅ On file':m.status==='sent'?'📄 Manifest received':'⏳ Not filed yet'}${m.trip?` · <b>${esc(m.trip)}</b>`:''}${m.earliest?`<div class="small muted">Cross after ${esc(m.earliest)}</div>`:''}</span>
+      <input class="bfld" data-bk="${k}" data-bid="${l.id}" placeholder="Trip #" value="${esc(m.trip||'')}" style="width:150px">
+      <button class="btn sm ${m.status==='filed'?'':'pri'}" data-act="mfToggle" data-id="${l.id}" data-k="${k}">${m.status==='filed'?'Undo':'Mark on file'}</button></div>`; };
+  return `<div class="sec" style="border:1px solid ${borderMissing(l).length?'var(--bad)':'var(--line)'};border-radius:12px;padding:10px"><h3>🛃 Border — US load</h3>
+    ${line('ace','into the US')}${line('aci','back into Canada')}
+    <div class="row" style="margin:8px 0 4px;gap:8px;align-items:center"><button class="btn sm pri" data-act="mfRequest" data-id="${l.id}">✉️ Request manifests</button>
+      <span class="small muted">${l.border?.requested?`Requested ${esc(fmt(l.border.requested.at))} by ${esc(l.border.requested.by||'')}`:'Opens a ready email in your mail app — you check it and press Send.'}</span></div>
+    <div class="small muted">BorderConnect emails (ACE / ACI eManifest and "ON FILE") fill this in by themselves and attach the manifest PDF. You can also type the trip # and mark it on file.</div></div>`;
+}
 function showLoad(id, refresh){
   const l = S.loads.find(x=>x.id===id); if(!l){ if(refresh) closeSheet(); return; }
   if(!refresh || S.openLoad!==id){
@@ -2182,7 +2278,7 @@ function showLoad(id, refresh){
     ${l.declined && !l.driverId?`<div class="card" style="cursor:default;border-color:var(--badline);background:var(--badbg);margin-top:10px">🙅 <b>${esc(l.declined.name)}</b> said he can't do this load ${fmt(l.declined.at)}${l.declined.reason?` — “${esc(l.declined.reason)}”`:''}. Choose another driver below.</div>`:''}
     ${l.diverted?`<div class="card" style="cursor:default;margin-top:10px;border-color:var(--warnline);background:var(--warnbg)">📍 <b>Diverted</b> ${fmt(l.diverted.at)} by ${esc(l.diverted.by||'')} (driver was ${esc(l.diverted.status||'')}): <s>${esc(l.diverted.from)}</s> → <b>${esc(l.diverted.to)}</b><div class="small">${l.diverted.ack?`✅ ${esc(driverName(l.driverId))} saw the change ${fmt(l.diverted.ackAt)}`:'<span class="warnmark">⏳ Driver hasn\'t confirmed yet — call him if urgent</span>'}</div></div>`:''}
     ${(l.prevDrivers||[]).length?`<div class="small muted" style="margin-top:6px">Earlier drivers on this load: ${(l.prevDrivers||[]).map(d=>esc(driverName(d))).join(', ')}</div>`:''}
-    ${assignBox}${filesBox}
+    ${assignBox}${isBorder(l)?borderBox(l):''}${filesBox}
     <div class="sec"><h3>BOL (bill of lading)</h3>
       ${l.bolNo?`<div><b style="font-size:16px">#${esc(l.bolNo)}</b>${l.bolQty?` · <b>${esc(l.bolQty)} T</b> actual`:''}${l.qtyPlanned?` <span class="small muted">(ordered ${esc(l.qtyPlanned)} T)</span>`:''}</div><div class="small muted">${l.bolBy==='email'?'📧 from Heidelberg email':l.bolBy==='driver'?'🚛 typed by driver'+(l.bolWho?' ('+esc(l.bolWho)+')':''):'✍️ entered by '+esc(l.bolWho||'dispatch')} · ${fmt(l.bolAt)}</div>`
         : `<div class="small ${needsBol(l)?'warnmark':'muted'}">${needsBol(l)?'⚠️ Loaded but no BOL yet — email may not have arrived.':'Comes in by email when the truck is loaded, or the driver types it in.'}</div>`}
@@ -2230,6 +2326,8 @@ function loadForm(id){
     <datalist id="matList"><option value="Fly ash"></option><option value="Cement"></option></datalist>
     <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);margin-top:14px;cursor:pointer"><input type="checkbox" name="viaFerry" id="viaFerry" style="width:20px;height:20px" ${l&&needsFerry(l)?'checked':''}> ⛴️ This load takes the ferry</label>
     <div id="ferryBox" style="display:${l&&needsFerry(l)?'block':'none'}"><label>Ferry booking (optional)</label><input name="ferry" placeholder="e.g. TSA→DUK 10:15, conf #" value="${esc(l?.ferry)}"></div>
+    <label style="display:flex;align-items:center;gap:10px;text-transform:none;font-size:15px;color:var(--text);margin-top:10px;cursor:pointer"><input type="checkbox" name="crossBorder" style="width:20px;height:20px" ${l&&isBorder(l)?'checked':''}> 🛃 Crosses the US border (needs ACE + ACI manifests)</label>
+    <div class="small muted">Ticks itself for Bellingham / US addresses.</div>
     <label>Special instructions</label><textarea name="notes" placeholder="e.g. Deliver anytime">${esc(l?.notes)}</textarea>
     <button class="btn pri" style="width:100%;margin-top:14px">${l?'Save changes':'Dispatch load'}</button>
   </form>`);
@@ -2268,8 +2366,9 @@ function loadForm(id){
   fm.onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     const now = Date.now();
-    const data = { loadNo:f.loadNo.trim(), driverId:f.driverId, trailer:f.trailer.trim(), ref:f.ref.trim(), pin:f.pin.trim(), material:f.material.trim(), qty:f.qty.trim(), viaFerry:!!f.viaFerry, ferry:f.viaFerry?f.ferry.trim():'', notes:f.notes.trim(),
+    const data = { loadNo:f.loadNo.trim(), driverId:f.driverId, trailer:f.trailer.trim(), ref:f.ref.trim(), pin:f.pin.trim(), material:f.material.trim(), qty:f.qty.trim(), viaFerry:!!f.viaFerry, _xb: !!f.crossBorder, ferry:f.viaFerry?f.ferry.trim():'', notes:f.notes.trim(),
       pickup:{name:f.pName.trim(),addr:f.pAddr.trim(),time:f.pTime}, delivery:{name:f.dName.trim(),addr:f.dAddr.trim(),time:f.dTime}, updatedAt:now };
+    { const xb = data._xb; delete data._xb; if(l) data['border.on'] = xb; else data.border = {on: xb}; }
     try{
       let loadId;
       if(l){
@@ -2286,7 +2385,7 @@ function loadForm(id){
           if(!data.driverId) data.status = 'Unassigned';
           data.history = arrayUnion({s:data.status||l.status,ts:now,by:'dispatch', who:ME(),note: data.driverId ? 'Sent to '+driverName(data.driverId) : 'Unassigned'});
         }
-        await updateDoc(doc(db,'loads',l.id), data); toast(data.diverted ? `Load updated — 📍 ${driverName(l.driverId)} told about the new delivery` : 'Load updated');
+        await updateDoc(doc(db,'loads',l.id), data); if(data.driverId && !l.billNo) giveBill(l.id); toast(data.diverted ? `Load updated — 📍 ${driverName(l.driverId)} told about the new delivery` : 'Load updated');
         if(moveTo) await reassignLoad({...l, ...data, driverId:l.driverId}, moveTo);
       } else {
         const st = data.driverId ? 'Assigned' : 'Unassigned';
@@ -2298,7 +2397,7 @@ function loadForm(id){
         loadId = ref.id;
         const b = writeBatch(db); b.set(ref, data);
         if(attach) b.set(doc(collection(db,'files')), {loadId, name:attach.name, kind:'pdf', data:attach.b64, ts:now});
-        b.commit().catch(err=>toast('Save failed: '+(err.code||err.message)));
+        b.commit().then(()=>{ if(data.driverId) giveBill(loadId); }).catch(err=>toast('Save failed: '+(err.code||err.message)));
         toast(data.driverId ? 'Load #'+data.loadNo+' sent to '+driverName(data.driverId) : 'Load #'+data.loadNo+' saved as Unassigned');
         attach = null;
       }
@@ -2386,6 +2485,10 @@ function settingsView(){
   <div class="sec"><h3>Heidelberg pickup</h3>
     <label>Delta plant address (filled into every email load)</label><input id="plantAddr" placeholder="Street, Delta, BC" value="${esc(S.settings.plantAddr||'')}">
     <button class="btn" style="margin-top:8px" data-act="savePlant">Save</button></div>
+  <div class="sec"><h3>🛃 Border manifests</h3>
+    <label>Send manifest requests to (the person who files ACE / ACI in BorderConnect)</label><input id="borderEmail" type="email" placeholder="e.g. border@yourcompany.com" value="${esc(S.settings.borderEmail||'')}">
+    <div class="small muted">Used by the <b>✉️ Request manifests</b> button on US loads. It only opens a ready email in the dispatcher's own mail app — nothing is sent until they press Send.</div>
+    <button class="btn" style="margin-top:8px" data-act="saveBorderEmail">Save</button></div>
   <div class="sec"><h3>Email import</h3>
     <div class="small">${S.settings.lastGmailCheck?`Gmail last checked ${ago(S.settings.lastGmailCheck)}${S.settings.lastGmailFound?` · last email found ${ago(S.settings.lastGmailFound)}`:''}`:'<span class="muted">Not connected yet — the Gmail script hasn\'t run.</span>'}</div>
     <label style="margin-top:10px">Read emails from (one per line — an address or a whole domain)</label>
@@ -2426,6 +2529,10 @@ const actions = {
   msgDriver: id => { closeSheet(); S.tab='chat'; S.chatDriver=id; render(); },
   view(v){ S.view = v; render(); },
   hrExport(){ hrExport(); },
+  async hrNumber(){ const {base} = hrRows(); const list = base.filter(l=>!l.billNo).sort((a,b)=>loadDate(a).localeCompare(loadDate(b)) || (a.sentAt||a.createdAt||0)-(b.sentAt||b.createdAt||0));
+    if(!list.length) return; const next = Math.max(BILL_START, +(S.settings.nextBill||BILL_START));
+    if(!confirm(`Give Bill #s to ${list.length} load${list.length>1?'s':''}, oldest date first?\n\nThey'll get B${next} to B${next+list.length-1}. Loads that already have a Bill # keep it.`)) return;
+    let n = 0; for(const l of list){ if(await giveBill(l.id)) n++; } toast(`🔢 ${n} Bill #${n>1?'s':''} given`); },
   staffRole(uid, el){
     const x = staffOf(uid), r = el.dataset.r, on = el.checked;
     if(!x) return;
@@ -2566,7 +2673,25 @@ const actions = {
     const kind = confirm(`Is ${no} a TRUCK?\n\nOK = Truck · Cancel = Trailer`) ? 'Truck' : 'Trailer';
     await setDoc(doc(db,'units',no), {no, kind, createdAt:Date.now(), createdBy:ME()}, {merge:true}); toast(`${kind} ${no} added`);
   },
-  async remAck(id, el){ await setDoc(doc(db,'units',id), {ack:{[el.dataset.k]: el.dataset.v}}, {merge:true}); },
+  async remAck(id, el){ event?.stopPropagation?.(); await setDoc(doc(db,'units',id), {ack:{[el.dataset.k]: el.dataset.v}}, {merge:true}); setTimeout(()=>{ if($('#scrim').classList.contains('show') && $('#sheet h2')?.textContent.includes('Due soon')) dueSheet(); }, 300); },
+  dueList(){ dueSheet(); },
+  async mfRequest(id){
+    const l = S.loads.find(x=>x.id===id); if(!l) return;
+    const d = S.drivers.find(x=>x.id===(l.driverId||l.planDriverId)) || {}, day = new Date(loadDate(l)+'T12:00').toLocaleDateString('en-CA',{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+    const need = ['ace','aci'].filter(k=>!mfOk(l,k)).map(k=>k.toUpperCase()), what = (need.length ? need : ['ACE','ACI']).join(' + ');
+    const lines = [`Hi,`, ``, `Please file the ${what} eManifest${need.length===1?'':'s'} for this load:`, ``,
+      `Date: ${day}${l.pickup?.time?' — pickup '+fmtT(l.pickup.time):''}`, `Truck: ${d.truck||'—'}`, `Driver: ${d.name||'—'}`, `Trailer: ${l.trailer||d.trailer||'—'}`,
+      `Pickup: ${[l.pickup?.name, l.pickup?.addr].filter(Boolean).join(', ')||'—'}`, `Delivery: ${[l.delivery?.name, l.delivery?.addr].filter(Boolean).join(', ')||'—'}`,
+      `Material: ${l.material||'—'}${l.qty?' — '+l.qty+' T':''}`, ...(l.pin?[`PIN: ${l.pin}`]:[]), ...(l.ref?[`PO #: ${l.ref}`]:[]), ...(l.bolNo?[`BOL #: ${l.bolNo}`]:[]), `Load #: ${l.loadNo||''}`, ``, `Thanks,`, ME()];
+    const subj = `${what} manifest${need.length===1?'':'s'} — Truck ${d.truck||''} — ${l.pickup?.name||'US load'} ${new Date(loadDate(l)+'T12:00').toLocaleDateString('en-CA',{month:'short', day:'numeric'})}`;
+    location.href = `mailto:${encodeURIComponent(S.settings.borderEmail||'')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    await updateDoc(doc(db,'loads',id), {'border.requested': {at: Date.now(), by: ME()}, updatedAt: Date.now()});
+    toast('✉️ Email opened in your mail app — press Send there');
+  },
+  async saveBorderEmail(){ const v = ($('#borderEmail').value||'').trim(); await setDoc(doc(db,'settings','main'), {borderEmail: v}, {merge:true}); toast(v ? 'Manifest requests go to '+v : 'Cleared — you\'ll type the address each time'); },
+  async mfToggle(id, el){ const l = S.loads.find(x=>x.id===id); if(!l) return; const k = el.dataset.k, on = l.border?.[k]?.status!=='filed', now = Date.now();
+    await updateDoc(doc(db,'loads',id), {['border.'+k+'.status']: on ? 'filed' : deleteField(), ['border.'+k+'.at']: now, ['border.'+k+'.by']: ME(), updatedAt: now}); toast(`${k.toUpperCase()} ${on?'marked on file':'set back to not filed'}`); },
+  dueOpen(id){ closeSheet(); S.tab='fleet'; S.fleetFilter = 'due'; S.fleetHi = id || null; render(); setTimeout(()=>{ const r = document.getElementById('fleetHi'); r ? r.scrollIntoView({block:'center'}) : window.scrollTo(0,0); setTimeout(()=>{ S.fleetHi = null; }, 4000); }, 50); },
   remGo(){ S.tab='fleet'; S.fleetFilter='due'; render(); window.scrollTo(0,0); },
   async cancelLoad(id){
     const l = S.loads.find(x=>x.id===id); if(!l) return;
@@ -2635,6 +2760,7 @@ const actions = {
     if(l.declined && drv!==l.declined.driverId) addDoc(collection(db,'messages'), {driverId:drv, from:'dispatch', who:ME(), auto:true, ts:now+1, readD:true, readR:false, text:`🚛 Load #${l.loadNo} (${l.delivery?.name||placeTxt(l.delivery)||''}) is now yours — another driver couldn't do it. — ${ME()}`});
     await updateDoc(doc(db,'loads',id), {driverId:drv, planDriverId:deleteField(), status:'Assigned', declined:deleteField(), sentAt:now, sentBy:ME(), updatedAt:now, ...(multiCo()?{company:drvCo(S.driversAll.find(x=>x.id===drv))}:{}),
       history:arrayUnion({s:'Assigned', ts:now, by:'dispatch', who:ME(), note:'Sent to '+driverName(drv)+(truckOf(drv)?' (Truck '+truckOf(drv)+')':'')})});
+    giveBill(id);
     toast(`Sent to ${truckOf(drv)?'Truck '+truckOf(drv)+' — ':''}${driverName(drv)} · by ${ME()}`);
   },
   openRow(id){ showLoad(id); },
@@ -2840,7 +2966,8 @@ function loadsList(){
     <div class="h"><b>#${esc(l.loadNo)}${dayTag(l)}</b>${pill(l.status)}</div>
     <div class="route small"><i style="background:var(--blue)"></i><div>${esc(l.pickup?.name||l.pickup?.addr||'—')}<div class="muted">${fmtT(l.pickup?.time)}</div></div>
     <i style="background:var(--ok)"></i><div>${esc(l.delivery?.name||l.delivery?.addr||'—')}<div class="muted">${fmtT(l.delivery?.time)}</div></div></div>
-    ${l.trailer?`<div class="small muted">Trailer ${esc(l.trailer)}</div>`:''}</div>`;
+    ${l.trailer?`<div class="small muted">Trailer ${esc(l.trailer)}</div>`:''}
+    ${isBorder(l)?(borderMissing(l).length?`<div class="small warnmark" style="display:block;margin-top:4px">🛃 Don't cross yet — ${borderMissing(l).join(' + ')} not on file</div>`:`<div class="small okmark" style="display:block;margin-top:4px">🛃 ACE ${mfTag(l,'ace')} ACI ${mfTag(l,'aci')} — manifests ready</div>`):''}</div>`;
   const me = S.drivers.find(x=>x.id===S.me)||{};
   const tagged = redTags([me.truck, me.trailer, ...act.map(l=>l.trailer)].join(' '));
   const cxl = S.loads.filter(l=>l.status==='Cancelled' && Date.now()-(l.cancelledAt||0) < 3*864e5);
@@ -3025,7 +3152,12 @@ function loadDetail(){
   const nx = (NEXT[l.status] || []).filter(s => s!=='On ferry' || needsFerry(l));
   const place = (t,p) => `<div class="sec"><div class="lbl">${t}</div><b>${esc(p?.name)}</b><div>${esc(p?.addr)}</div><div class="muted small">${fmtT(p?.time)}</div>
     ${p?.addr?`<div class="navbtn"><a class="btn sm" href="${mapsNav(p.addr)}" target="_blank">🧭 Navigate</a></div>`:''}</div>`;
+  const bm = borderMissing(l), bline = k => { const m = l.border?.[k] || {}; return `<div style="margin:3px 0"><b>${k.toUpperCase()}</b> ${k==='ace'?'(into the US)':'(back into Canada)'}: ${m.status==='filed'?'✅ On file':m.status==='sent'?'📄 Manifest sent':'⏳ <b>Not filed yet</b>'}${m.trip?` · ${esc(m.trip)}`:''}${m.earliest?`<div class="small">Cross after ${esc(m.earliest)}</div>`:''}</div>`; };
+  const borderCard = isBorder(l) && l.status!=='Cancelled' && l.status!=='Delivered' ? `<div class="card ${bm.length?'bolneed':''}" style="cursor:default${bm.length?'':';border-color:var(--ok)'}">
+      <b style="font-size:17px;color:${bm.length?'var(--bad)':'var(--ok)'}">🛃 ${bm.length?`DON'T CROSS YET — ${bm.join(' + ')} not on file`:'Border manifests ready'}</b>${bline('ace')}${bline('aci')}
+      <div class="small muted">${bm.length?'Call dispatch if it\'s close to border time.':'The manifest PDFs are under Shipment documents below.'}</div></div>` : '';
   return `<button class="back" data-act="back">‹ All loads</button>
+  ${borderCard}
   ${l.diverted && !l.diverted.ack && l.status!=='Cancelled'?`<div class="card bolneed" style="cursor:default"><b style="color:var(--bad);font-size:17px">📍 DELIVERY CHANGED</b><div style="margin:6px 0">Now go to: <b>${esc(l.diverted.to)}</b></div><div class="small muted">Was: <s>${esc(l.diverted.from)}</s> · changed by ${esc(l.diverted.by||'dispatch')} ${fmt(l.diverted.at)}</div><button class="btn big pri" data-act="divAck" style="margin-top:8px">👍 Got it</button></div>`:l.diverted&&l.status!=='Delivered'?`<div class="small" style="margin-bottom:8px">📍 Delivery was changed ${fmt(l.diverted.at)} (was ${esc(l.diverted.from)})</div>`:''}
   ${l.status==='Cancelled'?`<div class="card" style="border-color:var(--bad);background:var(--badbg);cursor:default"><b style="color:var(--bad)">❌ This load is CANCELLED</b>${l.cancelReason?`<div class="small">Reason: ${esc(l.cancelReason)}</div>`:''}<div class="small muted">${fmt(l.cancelledAt)}${l.cancelledBy?' · '+esc(l.cancelledBy):''}</div></div>`:''}
   ${redTags(l.trailer).length && isOpen(l)?`<div class="card" style="border-color:var(--bad);background:var(--badbg);cursor:default"><b style="color:var(--bad)">🚫 RED TAG on this trailer</b><div class="small">${esc(redTagTxt(redTags(l.trailer)))} — call dispatch.</div></div>`:''}
