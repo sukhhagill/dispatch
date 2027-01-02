@@ -200,6 +200,44 @@ a{color:var(--blue)}
 body:has(#assistBar .assist) main{padding-bottom:190px!important}
 body:has(#assistBar .assist) #fab{bottom:calc(120px + env(safe-area-inset-bottom))}
 @media (min-width: 900px){ body:has(#nav) #assistBar{left:220px} }
+/* ---------- phones: compact header, daily sheet as cards ---------- */
+table.ds.xl th:first-child,table.ds.xl td:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}
+table.ds.xl th:first-child{z-index:3;background:var(--panel2)}
+table.ds.xl tr.dshade td:first-child{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+@media (max-width: 700px){
+  header .top{padding:8px 12px 4px;gap:6px}
+  header .top h1{font-size:16px;white-space:nowrap;flex:1}
+  #userChip{padding:4px 9px;font-size:12px;max-width:42vw;overflow:hidden;text-overflow:ellipsis}
+  #userChip span{display:none}
+  #colorBtn,#themeBtn{padding:3px 8px;font-size:13px}
+  main .seg{width:100%!important;overflow-x:auto;margin-left:0!important}
+  main .seg button{white-space:nowrap;flex:0 0 auto}
+  .tbl-wrap:has(table.dsday){overflow:visible;border:0;background:none;box-shadow:none}
+  table.ds.dsday{min-width:0!important;width:100%;display:block}
+  table.ds.dsday thead{display:none}
+  table.ds.dsday tbody{display:block}
+  table.ds.dsday tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 10px;box-shadow:0 1px 3px var(--shadow)}
+  table.ds.dsday tr.sent{background:var(--sentbg)}
+  table.ds.dsday td{display:block;border:0!important;padding:0!important;min-width:0}
+  table.ds.dsday td::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:0 0 2px}
+  table.ds.dsday td.num{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-weight:800}
+  table.ds.dsday td.num::before{content:'Load';display:inline;margin:0;font-size:12px}
+  table.ds.dsday td.num div{margin:0}
+  table.ds.dsday td[data-k=pickup],table.ds.dsday td[data-k=delivery],table.ds.dsday td[data-k=notes],table.ds.dsday td[data-k=onote]{grid-column:1/-1}
+  table.ds.dsday td[data-k=status]{grid-column:1/-1;white-space:normal!important}
+  table.ds.dsday td[data-k=status]::before{display:none}
+  table.ds.dsday td[data-k=status] .btn{width:100%;justify-content:center;padding:10px}
+  table.ds.dsday td.acttd{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+  table.ds.dsday td input,table.ds.dsday td select,table.ds.dsday td textarea{width:100%!important;max-width:none;font-size:15px;min-height:38px}
+  table.ds.dsday td .onote{max-width:none}
+  table.ds.dsday .addrow{width:100%}
+}
+#viewAs{box-sizing:border-box;font-size:12.5px;padding:5px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:var(--headtext);max-width:230px}
+#viewAs option,#viewAs optgroup{color:#111;background:#fff}
+#viewBanner{position:fixed;top:0;left:0;right:0;z-index:50;background:#7c3aed;color:#fff;font-size:13.5px;padding:7px 14px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#viewBanner button{margin-left:10px;background:#fff;color:#5b21b6;border:0;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+body:has(#viewBanner) main{padding-top:44px!important}
+@media (min-width: 900px){ body:has(#nav) #viewAs{grid-column:1/-1;order:2;max-width:none;width:100%} body:has(#viewBanner) #viewBanner{left:220px} }
 </style>
 <style id="css-stmt">
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -221,6 +259,7 @@ table.mlist tr.dayrow td{background:var(--panel2);padding:6px 8px}
 table.ds.xl,table.ds.hr.xl{table-layout:fixed;border-collapse:collapse;min-width:0!important}table.ds.xl td .wrapcell{display:block;white-space:nowrap;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}table.ds.xl.wrap td .wrapcell{white-space:normal}table.ds.xl td input,table.ds.xl td select{max-width:100%;padding:3px 6px;min-height:0;height:26px}
 table.ds.xl th,table.ds.xl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);padding:3px 8px;font-size:13px;line-height:1.35;vertical-align:middle}
 table.ds.xl td{height:28px}
+table.ds.xl.bill td input.bin,table.ds.xl.bill td select{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:3px 4px!important}table.ds.xl.bill td input.bin:hover,table.ds.xl.bill td select:hover{border-color:var(--line)}table.ds.xl.bill td input.bin:focus{border-color:var(--accent);background:var(--panel)}table.ds.xl.bill input.r{text-align:right}
 table.ds.xl th{position:sticky;top:0;z-index:2;background:var(--panel2);font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
 table.ds.xl.wrap td{white-space:normal;overflow-wrap:anywhere;height:auto;vertical-align:top}
 table.ds.xl tr.dayrow td{white-space:nowrap;overflow:visible}
@@ -269,6 +308,12 @@ main{padding:14px 16px calc(90px + env(safe-area-inset-bottom));max-width:640px;
 .tabs button{flex:1;background:none;border:0;padding:12px 0 10px;color:var(--muted);font-size:13px}
 .tabs button b{display:block;font-size:20px}
 .tabs button.act{color:var(--accent)}
+.tabs button{position:relative;transition:color .15s}
+.tabs button b{width:56px;height:30px;margin:0 auto 2px;border-radius:15px;display:flex;align-items:center;justify-content:center;filter:grayscale(1);opacity:.55;transition:background .15s,opacity .15s}
+.tabs button.act b{background:color-mix(in srgb,var(--accent) 22%,transparent);filter:none;opacity:1}
+.tabs button.act{font-weight:700}
+.tabs button.act::before{content:'';position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tabs button:active b{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .badge{background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;margin-left:3px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
 .card.tap{cursor:pointer}.card.tap:active{background:var(--panel2)}
@@ -324,6 +369,12 @@ a{color:var(--blue)}
 .dtotals{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
 .dtotals div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .dtotals b{display:block;font-size:18px}
+.noact{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:0 0 12px}
+.dtotals.dmini{display:flex;gap:6px;margin-bottom:8px}
+.dtotals.dmini div{flex:1 1 0;display:flex;align-items:baseline;justify-content:center;gap:5px;padding:6px 8px;border-radius:10px;white-space:nowrap;min-width:0}
+.dtotals.dmini b{display:inline;font-size:16px}
+.dtotals.dmini .lgchip{flex:1.1 1 0;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border-color:color-mix(in srgb,var(--accent) 40%,var(--line));cursor:pointer}
+.dtotals.dmini .lgchip b{font-size:14px}
 .dwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 div.dvnav{display:flex;gap:8px;margin:0 0 12px}div.lgform{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}div.lgform input{flex:1;min-width:110px}div.lgform .btn{flex:0 0 auto}.dtotals .lgnet{background:var(--okbg);border-color:var(--ok)}.dtotals .lgnet b{color:var(--ok);font-size:20px}.dtotals .lgnet.neg{background:var(--badbg);border-color:var(--bad)}.dtotals .lgnet.neg b{color:var(--bad)}table.dsheet.lg{min-width:0}table.lgexp{min-width:0!important}table.lgexp tr.lgedit td{background:var(--panel2)}.lggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lggrid input,.lggrid select{width:100%;padding:9px 10px;border-radius:10px;font-size:15px;text-align:left;box-sizing:border-box}.lggrid .lgnote,.lggrid .lgbtn{grid-column:1/-1}.lggrid input.pay,.lggrid select.pay{width:100%!important;text-align:left!important;font-size:15px!important}.lgaddbox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}table.lgexp tr.lgtot td{border-top:2px solid var(--line)}.lgfix{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--okbg);color:var(--ok);font-size:12px;font-weight:600}table.dsheet.lg td.r,table.dsheet.lg th.r{text-align:right}table.dsheet.lg tr{cursor:default}div.dvnav .btn{flex:1;justify-content:center;padding:12px 10px;font-size:15px}
 table.dsheet{border-collapse:collapse;min-width:820px;width:100%;font-size:13px}
@@ -335,6 +386,18 @@ table.dsheet td.d{white-space:nowrap;font-weight:600;position:sticky;left:0;back
 table.dsheet input.pay{width:90px;padding:6px 8px;border-radius:8px;font-size:14px;text-align:right}
 table.dsheet td.paytd{white-space:nowrap}
 table.dsheet tr.day td{background:var(--panel2);font-weight:700;color:var(--text);cursor:default;position:static}
+/* ---------- Excel feel for driver tables: one line per load, gridlines, first column stays when swiping ---------- */
+table.dsheet{min-width:0;width:max-content}
+#viewBannerD{position:fixed;top:0;left:0;right:0;z-index:60;background:#7c3aed;color:#fff;font-size:13.5px;padding:7px 14px;text-align:center}#viewBannerD button{margin-left:10px;background:#fff;color:#5b21b6;border:0;border-radius:8px;padding:3px 10px;font-weight:700}body:has(#viewBannerD) header{margin-top:34px}
+table.dsheet th,table.dsheet td{border:1px solid var(--line);padding:6px 9px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+table.dsheet th:first-child{position:sticky;left:0;z-index:2}
+table.dsheet td:first-child{position:sticky;left:0;z-index:1;background:var(--panel);font-weight:700}
+table.dsheet tr.day td{position:sticky;left:0}
+table.dsheet.lg tr:nth-child(even):not(.day) td{background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+table.dsheet tr.dshade td{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+table.dsheet td.dt{font-weight:700;color:var(--text)}table.dsheet td.ln{font-weight:700}
+table.dsheet.lg{width:100%}
+
 </style>
 </head>
 <body>
@@ -369,7 +432,7 @@ table.dsheet tr.day td{background:var(--panel2);font-weight:700;color:var(--text
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, arrayUnion, getDocs, writeBatch, runTransaction, deleteField, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, collection, doc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, arrayUnion, getDocs, writeBatch, runTransaction, deleteField, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ---------- shared: files (PDFs) + Heidelberg PDF reader ----------
 const PDFJS_VER = '4.10.38';
@@ -511,7 +574,9 @@ const MODE = QS.has('driver') ? 'driver' : 'dispatch';
 const ROLE = MODE==='driver' ? 'driver' : 'office';
 const OWNER_EMAILS = ['ssgill6116@gmail.com'];   // these accounts become manager automatically
 let ME_STAFF = null;                              // signed-in office person {uid,name,email,roles,status}
-const can = r => !!ME_STAFF && ME_STAFF.status==='active' && !!(ME_STAFF.roles?.manager || ME_STAFF.roles?.[r]);
+let VIEW_AS = sessionStorage.getItem('viewAs') || '';            // manager previewing the app as dispatch / hr / shop
+const realRoles = () => ME_STAFF?.roles || {};
+const can = r => { if(!ME_STAFF || ME_STAFF.status!=='active') return false; const R = VIEW_AS && realRoles().manager ? {[VIEW_AS]: true} : realRoles(); return !!(R.manager || R[r]); };
 const BASE_URL = location.origin + location.pathname;
 const DRIVER_URL = BASE_URL + '?driver';
 document.getElementById(MODE==='driver' ? 'css-dispatch' : 'css-driver').remove();
@@ -662,7 +727,7 @@ function navTabs(){
 function buildNav(){
   const tabs = navTabs();
   document.getElementById('nav').innerHTML = tabs.map(([t,l])=>`<button data-t="${t}">${l}</button>`).join('');
-  const r = ME_STAFF?.roles || {};
+  const r = VIEW_AS && ME_STAFF?.roles?.manager ? {[VIEW_AS]: true} : (ME_STAFF?.roles || {});
   const only = k => Object.keys(r).filter(x=>r[x]).join()===k;
   document.querySelector('.top h1').innerHTML = r.manager ? '⭐ <span>Manager</span> · Office' : only('hr') ? '🗂 <span>HR</span> · Office' : only('shop') ? '🔧 <span>Shop</span> · Maintenance' : '🚛 <span>Dispatch</span> Board';
   const want = QS.has('hr') ? 'hr' : QS.has('shop') ? 'repairs' : '';
@@ -1331,6 +1396,25 @@ function userChip(){
   c.innerHTML = `👤 ${esc(ME())} <span><i class="wsep">· </i>${DUTIES.filter(([k])=>r[k]).map(([,l])=>l).join(', ')}</span>`;
   c.title = (ME_STAFF?.email||'') + ' — tap to sign out';
   c.onclick = () => { if(confirm(`Sign out ${ME()}?`)) signOut(S.auth).then(()=>location.reload()); };
+  viewAsUI();
+}
+// 👁 View as — managers see the app exactly as a dispatcher, HR, shop person or a driver would
+function viewAsUI(){
+  const r = realRoles(); let v = document.getElementById('viewAs');
+  if(!r.manager){ v?.remove(); document.getElementById('viewBanner')?.remove(); return; }
+  if(!v){ v = document.createElement('select'); v.id = 'viewAs'; v.title = 'See the app the way someone else sees it'; document.querySelector('.top').insertBefore(v, document.getElementById('conn'));
+    v.onchange = () => { const x = v.value;
+      if(x.startsWith('drv:')){ window.open(DRIVER_URL + '&viewas=' + encodeURIComponent(x.slice(4)), '_blank'); v.value = VIEW_AS; return; }
+      if(x) sessionStorage.setItem('viewAs', x); else sessionStorage.removeItem('viewAs'); location.reload(); }; }
+  const opts = `<option value="">👁 View as: Manager (everything)</option><option value="dispatch">👁 View as: Dispatcher</option><option value="hr">👁 View as: HR</option><option value="shop">👁 View as: Shop</option>
+    <optgroup label="Driver app (opens a new tab, read-only)">${(S.drivers||[]).slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(d=>`<option value="drv:${d.id}">🚛 ${esc(d.name)}${d.truck?' · '+esc(d.truck):''}</option>`).join('')}</optgroup>`;
+  if(v.dataset.o !== opts){ v.innerHTML = opts; v.dataset.o = opts; }
+  v.value = VIEW_AS;
+  let bn = document.getElementById('viewBanner');
+  if(VIEW_AS){ if(!bn){ bn = document.createElement('div'); bn.id = 'viewBanner'; document.body.appendChild(bn);
+      bn.innerHTML = `👁 Viewing as <b>${({dispatch:'Dispatcher',hr:'HR',shop:'Shop'})[VIEW_AS]||VIEW_AS}</b> — exactly what they see. You're still signed in as ${esc(ME())}. <button type="button" id="viewBack">Back to Manager</button>`;
+      bn.querySelector('#viewBack').onclick = () => { sessionStorage.removeItem('viewAs'); location.reload(); }; }
+  } else bn?.remove();
 }
 
 // ---------- messages to drivers (shop / dispatch notices) ----------
@@ -1378,15 +1462,15 @@ function dueItems(all){
   return out.sort((a,b)=>a.d-b.d);
 }
 
-document.addEventListener('change', e => { const k = e.target?.dataset?.colshow; if(!k) return; const p = colPrefs();
-  e.target.checked ? p.hidden.delete(k) : p.hidden.add(k); saveColPrefs(p.order, p.hidden); render(); });
-let dragCol = null;
-document.addEventListener('dragstart', e => { const th = e.target.closest?.('th[data-col]'); if(!th) return; dragCol = th.dataset.col; e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', dragCol); }catch(x){} th.classList.add('dragging'); });
-document.addEventListener('dragover', e => { const th = e.target.closest?.('th[data-col]'); if(!th || !dragCol) return; e.preventDefault(); document.querySelectorAll('th.dropto').forEach(x=>x.classList.remove('dropto')); if(th.dataset.col!==dragCol) th.classList.add('dropto'); });
+document.addEventListener('change', e => { const k = e.target?.dataset?.colshow; if(!k) return; const set = e.target.dataset.colset || '', p = colPrefs(set);
+  e.target.checked ? p.hidden.delete(k) : p.hidden.add(k); saveColPrefs(p.order, p.hidden, set); render(); });
+let dragCol = null, dragSet = '';
+document.addEventListener('dragstart', e => { const th = e.target.closest?.('th[data-col]'); if(!th) return; dragCol = th.dataset.col; dragSet = th.dataset.cset || ''; e.dataTransfer.effectAllowed = 'move'; try{ e.dataTransfer.setData('text/plain', dragCol); }catch(x){} th.classList.add('dragging'); });
+document.addEventListener('dragover', e => { const th = e.target.closest?.('th[data-col]'); if(!th || !dragCol || (th.dataset.cset||'')!==dragSet) return; e.preventDefault(); document.querySelectorAll('th.dropto').forEach(x=>x.classList.remove('dropto')); if(th.dataset.col!==dragCol) th.classList.add('dropto'); });
 document.addEventListener('dragend', () => { dragCol = null; document.querySelectorAll('th.dragging,th.dropto').forEach(x=>x.classList.remove('dragging','dropto')); });
-document.addEventListener('drop', e => { const th = e.target.closest?.('th[data-col]'); if(!th || !dragCol) return; e.preventDefault();
-  const to = th.dataset.col, p = colPrefs(); if(to===dragCol) return; const from = p.order.indexOf(dragCol); p.order.splice(from, 1);
-  const at = p.order.indexOf(to); p.order.splice(from <= at ? at+1 : at, 0, dragCol); saveColPrefs(p.order, p.hidden); dragCol = null; render(); toast('Column moved'); });
+document.addEventListener('drop', e => { const th = e.target.closest?.('th[data-col]'); if(!th || !dragCol || (th.dataset.cset||'')!==dragSet) return; e.preventDefault();
+  const to = th.dataset.col, p = colPrefs(dragSet); if(to===dragCol) return; const from = p.order.indexOf(dragCol); p.order.splice(from, 1);
+  const at = p.order.indexOf(to); p.order.splice(from <= at ? at+1 : at, 0, dragCol); saveColPrefs(p.order, p.hidden, dragSet); dragCol = null; render(); toast('Column moved'); });
 // ---------- 🗒 Office notes: dispatchers leave notes on loads and emails for each other (drivers never see them) ----------
 const noteRef = t => { const [k, id] = String(t).split('|'); return {k, id, ref: doc(db, k==='L' ? 'loads' : 'inbox', id)}; };
 const noteList = t => { const {k, id} = noteRef(t); const o = k==='L' ? (S.loadsAll||S.loads).find(l=>l.id===id) : [...(S.custChanges||[]), ...(S.emailReview||[])].find(x=>x.id===id); return (o?.onotes||[]).slice().sort((a,b)=>a.at-b.at); };
@@ -1700,6 +1784,8 @@ function billingView(){
   const body = sub==='inv' ? cinvList() : sub==='ar' ? arView() : sub==='cust' ? custView() : billLoads();
   return `<div class="seg" style="display:flex;width:max-content;margin:0 0 12px">${tabs}</div>${body}`;
 }
+const BILL_COLS = [['date','Date'],['loadNo','Load #'],['bol','Company BOL'],['truck','Truck'],['route','Route'],['pin','PIN'],['cust','Customer'],['charge','Charge'],['qty','Qty'],['rate','Rate'],['extra','Extra'],['why','Extra for'],['amount','Amount']];
+const BILL_W = {date:92, loadNo:86, bol:112, truck:62, route:142, pin:68, cust:112, charge:84, qty:62, rate:70, extra:66, why:110, amount:92};
 function billLoads(){
   const months = [...new Set(S.loads.filter(l=>isBillable(l)).map(l=>loadDate(l).slice(0,7)))].sort().reverse();
   if(!S.billMonth || !months.includes(S.billMonth)) S.billMonth = months[0] || todayYmd().slice(0,7);
@@ -1707,23 +1793,33 @@ function billLoads(){
     .sort((a,b)=>loadDate(a).localeCompare(loadDate(b)) || String(a.loadNo).localeCompare(String(b.loadNo),undefined,{numeric:true}));
   const groups = new Map(); L.forEach(l => { const c = custOf(l); const k = c?.id || ''; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
   const custOpts = cur => `<option value="">— pick customer —</option>${(S.customers||[]).map(c=>`<option value="${c.id}" ${cur===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}`;
+  const bcols = (() => { const p = colPrefs('bill'); return p.order.filter(k => !p.hidden.has(k)); })();
+  const route = l => `${l.pickup?.name||''} → ${l.delivery?.name||placeTxt(l.delivery)}`;
   const row = l => { const B = billOf(l);
-    return `<tr><td>${esc(mdY(loadDate(l)))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(truckOf(l.driverId))}</td><td>${esc(l.pickup?.name||'')} → ${esc(l.delivery?.name||placeTxt(l.delivery))}</td><td>${esc(l.pin)}</td>
-      <td><select class="bsel" data-bl="${l.id}" data-k="customerId">${custOpts(l.customerId || B.c?.id || '')}</select></td>
-      <td><select data-bl="${l.id}" data-k="type">${Object.entries(RATE_T).map(([k,t])=>`<option value="${k}" ${B.type===k?'selected':''}>${t}</option>`).join('')}</select></td>
-      <td class="r">${B.type==='tonne'?esc(l.qty||'—')+' T':B.type==='hour'?`<input class="w-qty" data-bl="${l.id}" data-k="hours" inputmode="decimal" value="${esc(l.bill?.hours||'')}" placeholder="hrs">`:'1'}</td>
-      <td><input class="w-qty" data-bl="${l.id}" data-k="rate" inputmode="decimal" value="${l.bill?.rate!==undefined&&l.bill?.rate!==''?esc(l.bill.rate):''}" placeholder="${B.c?.rate?esc(B.c.rate):'0.00'}"></td>
-      <td><input class="w-qty" data-bl="${l.id}" data-k="extra" inputmode="decimal" value="${esc(l.bill?.extra||'')}" placeholder="0"><input data-bl="${l.id}" data-k="extraNote" value="${esc(l.bill?.extraNote||'')}" placeholder="ferry, wait…" style="margin-top:3px;font-size:12px;padding:5px 7px"></td>
-      <td class="r"><b>${money2(B.amount)}</b>${!B.rate?'<div class="small warnmark">no rate</div>':''}</td></tr>`; };
+    const cell = {
+      date: `<td>${esc(mdY(loadDate(l)))}</td>`,
+      loadNo: `<td><b>${esc(l.loadNo)}</b></td>`,
+      bol: `<td><input class="bin" data-bl="${l.id}" data-k="bolNo" value="${esc(l.bolNo||'')}" placeholder="—" title="Company BOL / ticket # — the number the customer goes by"></td>`,
+      truck: `<td>${esc(truckOf(l.driverId))}</td>`,
+      route: `<td>${esc(route(l))}</td>`,
+      pin: `<td>${esc(l.pin||'')}</td>`,
+      cust: `<td><select class="bsel" data-bl="${l.id}" data-k="customerId">${custOpts(l.customerId || B.c?.id || '')}</select></td>`,
+      charge: `<td><select data-bl="${l.id}" data-k="type">${Object.entries(RATE_T).map(([k,t])=>`<option value="${k}" ${B.type===k?'selected':''}>${t}</option>`).join('')}</select></td>`,
+      qty: `<td class="r">${B.type==='tonne'?esc(l.qty||'—')+' T':B.type==='hour'?`<input class="bin r" data-bl="${l.id}" data-k="hours" inputmode="decimal" value="${esc(l.bill?.hours||'')}" placeholder="hrs">`:'1'}</td>`,
+      rate: `<td><input class="bin r" data-bl="${l.id}" data-k="rate" inputmode="decimal" value="${l.bill?.rate!==undefined&&l.bill?.rate!==''?esc(l.bill.rate):''}" placeholder="${B.c?.rate?esc(B.c.rate):'0.00'}"></td>`,
+      extra: `<td><input class="bin r" data-bl="${l.id}" data-k="extra" inputmode="decimal" value="${esc(l.bill?.extra||'')}" placeholder=""></td>`,
+      why: `<td><input class="bin" data-bl="${l.id}" data-k="extraNote" value="${esc(l.bill?.extraNote||'')}" placeholder="" title="${esc(l.bill?.extraNote||'What the extra is for')}"></td>`,
+      amount: `<td class="r"><b>${money2(B.amount)}</b>${!B.rate?' <span class="warnmark" title="No rate — type one or set the customer\'s usual rate">⚠</span>':''}</td>`};
+    return `<tr>${bcols.map(k=>cell[k]).join('')}</tr>`; };
   const grpHTML = [...groups.entries()].map(([cid, ls]) => { const c = (S.customers||[]).find(x=>x.id===cid); const tot = ls.reduce((t,l)=>t+billOf(l).amount,0);
     return `<div class="card" style="cursor:default;margin-bottom:12px">
       <div class="row"><b style="flex:1;font-size:16px">${c?esc(c.name):'⚠️ No customer yet — pick one per load'}</b><span class="small muted">${ls.length} load${ls.length>1?'s':''} · ${money2(tot)} before tax</span>
         ${c?`<button class="btn pri sm" data-act="mkCInv" data-id="${c.id}">🧾 Create ${monthTitle(S.billMonth)} invoice</button>`:''}</div>
-      <div class="tbl-wrap" style="margin-top:8px"><table class="ds bill"><thead><tr><th>Date</th><th>Load #</th><th>Truck</th><th>Route</th><th>PIN</th><th>Customer</th><th>Charge</th><th class="r">Qty</th><th>Rate ($)</th><th>Extra ($)</th><th class="r">Amount</th></tr></thead><tbody>${ls.map(row).join('')}</tbody></table></div></div>`; }).join('');
+      ${(()=>{ const X = xlHead('bill', bcols.map(k=>colLabel('bill',k)), bcols, bcols.map(k=>BILL_W[k])); return `<div class="tbl-wrap xlwrap" style="margin-top:8px"><table ${X.attrs.replace('class="ds hr xl', 'class="ds hr xl bill')}>${X.head}<tbody>${ls.map(row).join('')}</tbody></table></div>`; })()}</div>`; }).join('');
   return `<div class="daybar"><select id="billMonth" style="width:auto">${(months.length?months:[S.billMonth]).map(m=>`<option value="${m}" ${m===S.billMonth?'selected':''}>${monthTitle(m)}</option>`).join('')}</select>
       <span class="dname">Delivered loads not invoiced yet</span><span class="muted small">${L.length} load${L.length===1?'':'s'}</span></div>
     ${(S.customers||[]).length?'':'<div class="card" style="cursor:default;border-color:var(--warnline);background:var(--warnbg)">Add your customers first (Customers tab) with their usual rate — then loads fill in by themselves.</div>'}
-    ${grpHTML || '<div class="empty">Nothing waiting — every delivered load this month is on an invoice.</div>'}
+    ${grpHTML ? xlBar('bill', true) + grpHTML : '<div class="empty">Nothing waiting — every delivered load this month is on an invoice.</div>'}
     <div class="small muted">Blank rate = the customer's usual rate. Customer is guessed from the pickup/delivery names (set "match words" on the customer) — change it here if wrong. Changes save automatically.</div>`;
 }
 $('#main').addEventListener('change', async e => {
@@ -1731,7 +1827,7 @@ $('#main').addEventListener('change', async e => {
   if(el.id==='billMonth'){ S.billMonth = el.value; render(); return; }
   if(el.dataset.bl){
     const l = S.loads.find(x=>x.id===el.dataset.bl); if(!l) return; const k = el.dataset.k, v = el.value.trim();
-    const upd = k==='customerId' ? {customerId: v || deleteField()} : {['bill.'+k]: v};
+    const upd = k==='customerId' ? {customerId: v || deleteField()} : k==='bolNo' ? (v ? {bolNo: v, bolBy: 'office', bolWho: ME()} : {bolNo: deleteField()}) : {['bill.'+k]: v};
     try{ await updateDoc(doc(db,'loads',l.id), upd); }catch(err){ toast('Save failed: '+(err.code||err.message)); }
     if(k==='customerId' || k==='type'){ el.blur(); render(); }
     return;
@@ -1916,7 +2012,7 @@ function render(){
   if($('#flbadge')) $('#flbadge').innerHTML = fd ? `<span class="badge">${fd}</span>` : '';
   const iw = can('hr') ? (S.invoices||[]).filter(v=>v.status==='Submitted').length : 0;
   if($('#invbadge')) $('#invbadge').innerHTML = iw ? `<span class="badge">${iw}</span>` : '';
-  if(officeStarted){ remBar(); assistBar(); setTimeout(xlTitles, 0); }
+  if(officeStarted){ remBar(); assistBar(); viewAsUI(); setTimeout(xlTitles, 0); }
   const od = can('hr') ? arAll().filter(v=>v.overdue).length : 0;
   if($('#arbadge')) $('#arbadge').innerHTML = od ? `<span class="badge">${od}</span>` : '';
   $('#fab').style.display = 'none';
@@ -1975,14 +2071,14 @@ function boardView(){
 const XL_DEF = 140;
 const xlGet = key => { try{ return JSON.parse(localStorage.getItem('xl_'+key)||'{}'); }catch(e){ return {}; } };
 const xlSet = (key, v) => localStorage.setItem('xl_'+key, JSON.stringify(v));
-function xlHead(key, labels){                      // <colgroup> + header row with resize handles
-  const P = xlGet(key), W = P.w || {}, ws = labels.map(l => W[l] || XL_DEF), total = ws.reduce((a,b)=>a+b,0);
+function xlHead(key, labels, keys, defW){                      // <colgroup> + header row with resize handles; keys → columns can be dragged to move
+  const P = xlGet(key), W = P.w || {}, ws = labels.map((l,i) => W[l] || defW?.[i] || XL_DEF), total = ws.reduce((a,b)=>a+b,0);
   return {attrs: `class="ds hr xl ${P.wrap?'wrap':''}" data-xl="${key}" style="width:${total}px"`,
-    head: `<colgroup>${ws.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${labels.map((l,i)=>`<th title="${esc(l)}">${l}<span class="rsz" data-xl="${key}" data-i="${i}" data-l="${esc(l)}" title="Drag to resize · double-click to fit"></span></th>`).join('')}</tr></thead>`};
+    head: `<colgroup>${ws.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${labels.map((l,i)=>`<th title="${esc(l)}${keys?.[i]?' — drag to move':''}"${keys?.[i]?` draggable="true" data-col="${keys[i]}" data-cset="${key}"`:''}>${l}<span class="rsz" data-xl="${key}" data-i="${i}" data-l="${esc(l)}" title="Drag to resize · double-click to fit"></span></th>`).join('')}</tr></thead>`};
 }
-function xlBar(key){
+function xlBar(key, cols){
   const P = xlGet(key);
-  return `<div class="xlbar"><button class="btn sm ${P.wrap?'pri':''}" data-act="xlWrap" data-id="${key}" title="Show long text on several lines">↵ Wrap text</button><button class="btn sm" data-act="xlReset" data-id="${key}" title="All columns back to the same width">↔ Equal widths</button><span class="small muted">Drag a column edge to resize · double-click an edge to fit</span></div>`;
+  return `<div class="xlbar">${cols?`<button class="btn sm" data-act="colsOpen" data-id="${key}" title="Move or hide columns">⚙ Columns</button>`:''}<button class="btn sm ${P.wrap?'pri':''}" data-act="xlWrap" data-id="${key}" title="Show long text on several lines">↵ Wrap text</button><button class="btn sm" data-act="xlReset" data-id="${key}" title="All columns back to the same width">↔ Equal widths</button><span class="small muted">${cols?'Drag a header to move it · ':''}Drag a column edge to resize · double-click an edge to fit</span></div>`;
 }
 function xlTitles(){ document.querySelectorAll('table.xl:not(.wrap) td').forEach(td => { if(!td.title && td.scrollWidth > td.clientWidth + 1) td.title = td.innerText.trim(); }); }
 let xlDrag = null;
@@ -2491,8 +2587,8 @@ function sheetRows(list, withDate){
       status: `<td style="white-space:nowrap">${l.tentative?`<div class="bchip warn" title="${esc(l.tentative.text||'')}">📝 From ${esc(l.tentative.by)}'s note — check</div>`:''}${l.custAlert&&l.status!=='Cancelled'?`<div class="bchip bad" title="${esc(l.custAlert.text||'')}">📧 ${l.custAlert.kind==='cancel'?'Customer: CANCEL?':'Customer: CHANGE?'}</div>`:''}${isSeaspan(l)&&l.status!=='Cancelled'?`<div class="bchip ${ssMissing(l)&&isOpen(l)?'bad':''}" title="Seaspan BOL">🚢 ${ssMissing(l)?'Seaspan BOL missing':esc(ssTxt(l))}</div>`:''}${isBorder(l)&&l.status!=='Cancelled'?`<div class="bchip ${borderMissing(l).length&&isOpen(l)?'bad':''}" title="ACE = into the US · ACI = back into Canada">🛃 ACE ${mfTag(l,'ace')} ACI ${mfTag(l,'aci')}</div>`:''}${done ? pill(l.status)+(l.diverted&&!l.diverted.ack&&isOpen(l)?'<div class="small warnmark" style="display:block;margin-top:2px">📍 diverted — not seen yet</div>':'')+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>${l.declined?`<div class="small warnmark" style="display:block;margin-top:2px">🙅 ${esc(l.declined.name)} can't do it</div>`:''}`}</td>`};
     return `<tr class="${done?'sent':''}">
       <td class="num">${i+1}${l.source==='email'?'<div title="From email">📧</div>':''}${l.round?`<div class="rchip" title="Round ${l.round} of the day${l.preload?' (preload)':''}">R${l.round}</div>`:''}</td>
-      ${sheetCols(withDate).map(k => C[k]).join('')}
-      <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}${locked(l)?'<div title="Delivered — only a manager can change it">🔒</div>':''}</td>
+      ${sheetCols(withDate).map(k => C[k].replace('<td', `<td data-l="${COL_LABEL[k]}" data-k="${k}"`)).join('')}
+      <td class="acttd" style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}${locked(l)?'<div title="Delivered — only a manager can change it">🔒</div>':''}</td>
     </tr>`;
   };
   return list.map((l,i) => { const h = row(l,i); return locked(l) ? h.replace(/<(input|select|textarea) /g, '<$1 disabled ') : h; }).join('');
@@ -2500,10 +2596,12 @@ function sheetRows(list, withDate){
 // columns can be moved (drag a header, or ⚙ Columns) and hidden — saved per person on this computer
 const SHEET_COLS = [['date','Date'],['truck','Truck #'],['driver','Driver'],['pickup','Pickup from'],['delivery','Delivery address'],['pin','PIN no'],['material','Material type'],['qty','Qty (T)'],['trailer','Trailer'],['notes','Special instructions'],['onote','Office notes'],['status','Send / status']];
 const COL_LABEL = Object.fromEntries(SHEET_COLS);
-function colPrefs(){ let p = {}; try{ p = JSON.parse(localStorage.getItem('sheetCols')||'{}'); }catch(e){}
-  const all = SHEET_COLS.map(c=>c[0]), order = (p.order||[]).filter(k=>all.includes(k)); all.forEach(k=>{ if(!order.includes(k)) order.push(k); });
+const COLSET = set => set==='bill' ? {defs: BILL_COLS, key: 'billCols'} : {defs: SHEET_COLS, key: 'sheetCols'};
+const colLabel = (set, k) => (COLSET(set).defs.find(c=>c[0]===k)||[])[1] || k;
+function colPrefs(set){ let p = {}; const C = COLSET(set); try{ p = JSON.parse(localStorage.getItem(C.key)||'{}'); }catch(e){}
+  const all = C.defs.map(c=>c[0]), order = (p.order||[]).filter(k=>all.includes(k)); all.forEach(k=>{ if(!order.includes(k)) order.push(k); });
   return {order, hidden: new Set((p.hidden||[]).filter(k=>all.includes(k)))}; }
-const saveColPrefs = (order, hidden) => localStorage.setItem('sheetCols', JSON.stringify({order, hidden:[...hidden]}));
+const saveColPrefs = (order, hidden, set) => localStorage.setItem(COLSET(set).key, JSON.stringify({order, hidden:[...hidden]}));
 const sheetCols = withDate => { const p = colPrefs(); return p.order.filter(k => !p.hidden.has(k) && (withDate || k!=='date')); };
 const sheetHead = withDate => `<thead><tr><th>#</th>${sheetCols(withDate).map(k=>`<th draggable="true" data-col="${k}" title="Drag to move this column">${COL_LABEL[k]}</th>`).join('')}<th><button class="iconbtn" title="Move or hide columns" data-act="colsOpen">⚙</button></th></tr></thead>`;
 const sheetLists = () => sheetLists0 + placeLists();
@@ -2523,7 +2621,7 @@ function sheetView(){
     <span class="muted small">${rows.length} load${rows.length===1?'':'s'} · ${sent} sent</span>
     <button class="btn sm" data-act="importOpen" style="margin-left:auto">📥 Import</button>
   </div>
-  <div class="tbl-wrap"><table class="ds">
+  <div class="tbl-wrap"><table class="ds dsday">
     ${sheetHead(false)}
     <tbody>${sheetRows(rows, false)}</tbody>
   </table>
@@ -3099,13 +3197,13 @@ const actions = {
   async chDone(id){ const c = (S.custChanges||[]).find(x=>x.id===id); if(!c) return;
     const b = writeBatch(db); (c.loadIds||[]).forEach(i => { if((S.loadsAll||S.loads).some(l=>l.id===i && l.custAlert?.inboxId===id)) b.update(doc(db,'loads',i), {custAlert:deleteField()}); });
     b.update(doc(db,'inbox',id), {status:'handled', handledBy:ME(), handledAt:Date.now(), body:deleteField()}); await b.commit(); toast('Marked done'); },
-  colsOpen(){ const p = colPrefs();
+  colsOpen(set){ set = set || ''; const p = colPrefs(set);
     openSheet(`<h2>⚙ Columns <button class="x" data-act="close">×</button></h2><div class="small muted" style="margin-bottom:8px">Move columns up or down, or untick to hide. You can also drag a column header left or right on the sheet. Saved for you on this computer.</div>
-      ${p.order.map((k,i)=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line)"><label style="flex:1;display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" data-colshow="${k}" ${p.hidden.has(k)?'':'checked'}> ${COL_LABEL[k]}${k==='date'?' <span class="small muted">(Month / All loads only)</span>':''}</label><button class="btn sm" data-act="colMove" data-id="${k}|-1" ${i?'':'disabled'}>▲</button><button class="btn sm" data-act="colMove" data-id="${k}|1" ${i<p.order.length-1?'':'disabled'}>▼</button></div>`).join('')}
-      <div class="row" style="margin-top:10px"><button class="btn" data-act="colReset">Reset to normal</button><button class="btn pri" data-act="close" style="margin-left:auto">Done</button></div>`); },
-  colMove(v){ const [k, d] = String(v).split('|'), p = colPrefs(), i = p.order.indexOf(k), j = i + (+d); if(j<0 || j>=p.order.length) return;
-    [p.order[i], p.order[j]] = [p.order[j], p.order[i]]; saveColPrefs(p.order, p.hidden); actions.colsOpen(); render(); },
-  colReset(){ localStorage.removeItem('sheetCols'); actions.colsOpen(); render(); toast('Columns back to normal'); },
+      ${p.order.map((k,i)=>`<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line)"><label style="flex:1;display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" style="width:auto;flex:none" data-colshow="${k}" data-colset="${set}" ${p.hidden.has(k)?'':'checked'}> ${colLabel(set,k)}${k==='date'&&!set?' <span class="small muted">(Month / All loads only)</span>':''}</label><button class="btn sm" data-act="colMove" data-id="${k}|-1${set?'|'+set:''}" ${i?'':'disabled'}>▲</button><button class="btn sm" data-act="colMove" data-id="${k}|1${set?'|'+set:''}" ${i<p.order.length-1?'':'disabled'}>▼</button></div>`).join('')}
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="colReset" data-id="${set}">Reset to normal</button><button class="btn pri" data-act="close" style="margin-left:auto">Done</button></div>`); },
+  colMove(v){ const [k, d, set=''] = String(v).split('|'), p = colPrefs(set), i = p.order.indexOf(k), j = i + (+d); if(j<0 || j>=p.order.length) return;
+    [p.order[i], p.order[j]] = [p.order[j], p.order[i]]; saveColPrefs(p.order, p.hidden, set); actions.colsOpen(set); render(); },
+  colReset(set){ set = set || ''; localStorage.removeItem(COLSET(set).key); if(set) localStorage.removeItem('xl_'+set); actions.colsOpen(set); render(); toast('Columns back to normal'); },
   noteOpen(t){ S.noteInLoad = null; const {k, id} = noteRef(t); const o = k==='L' ? (S.loadsAll||S.loads).find(l=>l.id===id) : null;
     openSheet(`<h2>🗒 Office notes ${o ? '· #'+esc(o.loadNo) : ''} <button class="x" data-act="close">×</button></h2><div class="small muted" style="margin-bottom:8px">Only office staff see these — dispatch, HR and managers. Drivers don't.</div>${noteBox(t)}${o?`<div style="margin-top:10px"><button class="btn sm" data-act="openRow" data-id="${id}">Open load</button></div>`:''}`);
     setTimeout(()=>$('#noteTxt')?.focus(), 50); },
@@ -3444,13 +3542,20 @@ window.addEventListener('online', ()=>{ setOnline(); toast('Back online — sync
 window.addEventListener('offline', ()=>{ setOnline(); toast('Offline — updates will sync when signal returns'); });
 setOnline();
 
+const VIEWAS = QS.get('viewas') || '';
 async function start(){
   const cfg = LS.get('fb_cfg', DEFAULT_CFG);
   if(!cfg){ return setupView(); }
   try{
     const app = initializeApp(cfg);
     db = initializeFirestore(app, { localCache: persistentLocalCache() });
-    await signInAnonymously(getAuth(app));
+    if(VIEWAS){   // manager preview: uses the manager's own sign-in, never signs anyone in or out
+      const auth = getAuth(app);
+      const u = await new Promise(res => { const off = onAuthStateChanged(auth, x => { off(); res(x); }); });
+      const st = u && !u.isAnonymous ? await getDoc(doc(db,'staff',u.uid)).catch(()=>null) : null;
+      if(!st?.exists() || !st.data().roles?.manager || st.data().status!=='active'){ $('#main').innerHTML = `<div class="card"><b>Manager preview</b><div class="small muted">Only a signed-in manager can view the driver app as a driver. Open it from the office app: 👁 View as → a driver.</div></div>`; return; }
+      S.me = VIEWAS;
+    } else await signInAnonymously(getAuth(app));
   }catch(e){ console.error(e); $('#main').innerHTML = `<div class="card"><b style="color:var(--bad)">Couldn't connect</b><div class="small muted">${esc(e.code||e.message)}</div><button class="btn big" onclick="localStorage.removeItem('fb_cfg');location.reload()">Reset setup</button></div>`; return; }
   onSnapshot(collection(db,'drivers'), s => {
     S.drivers = s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>!d.left).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
@@ -3534,6 +3639,7 @@ $('#tabs').addEventListener('click', e => { const b=e.target.closest('button'); 
 
 function render(){
   if(!S.me) return;
+  if(VIEWAS && !document.getElementById('viewBannerD')){ const b = document.createElement('div'); b.id = 'viewBannerD'; b.innerHTML = `👁 Manager preview — what <b>${esc(((S.drivers||[]).find(d=>d.id===S.me)||{}).name||'the driver')}</b> sees. Read-only. <button type="button" onclick="window.close()">Close</button>`; document.body.appendChild(b); }
   $('#hdr').textContent = '🚛 ' + (meName() || 'Driver');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('act', b.dataset.t===S.tab));
   const un = S.messages.filter(m=>m.from==='dispatch' && !m.readR).length;
@@ -3570,7 +3676,7 @@ function loadsList(){
   return `${tagged.length?`<div class="card" style="border-color:var(--bad);background:var(--badbg);cursor:default"><b style="color:var(--bad)">🚫 RED TAG — do not use</b><div class="small">${esc(redTagTxt(tagged))}</div><div class="small muted">Out of service by the shop. Call dispatch for another unit.</div></div>`:''}
     ${cxl.map(l=>`<div class="card" style="border-color:var(--bad);cursor:default"><div class="h"><b>❌ #${esc(l.loadNo)} cancelled</b>${pill('Cancelled')}</div><div class="small">${esc(l.delivery?.name||placeTxt(l.delivery)||'')}${l.cancelReason?' — '+esc(l.cancelReason):''}</div></div>`).join('')}
     ${divCard.map(l=>`<div class="card bolneed tap" data-open="${l.id}"><b style="color:var(--bad)">📍 Delivery changed — load #${esc(l.loadNo)}</b><div class="small">Now: <b>${esc(l.diverted.to)}</b> · tap to confirm</div></div>`).join('')}
-    <div class="dvnav"><button class="btn pri" data-act="dvGo" data-id="active">🚛 Active (${act.length})</button><button class="btn ${S.dMonth===ymdNow().slice(0,7)?'pri':''}" data-act="dvGo" data-id="month">📅 This month</button></div>${act.map(card).join('') || '<div class="empty">No active loads. You\'ll get a buzz when dispatch sends one.</div>'}
+    <div class="dvnav"><button class="btn pri" data-act="dvGo" data-id="active">🚛 Active (${act.length})</button><button class="btn ${S.dMonth===ymdNow().slice(0,7)?'pri':''}" data-act="dvGo" data-id="month">📅 This month</button></div>${act.map(card).join('') || '<div class="noact">✅ No active loads · you\'ll get a buzz for new ones</div>'}
     ${deliveredSheet(doneAll)}`;
 }
 const dvSeg = () => `<div class="seg" style="display:flex;margin:0 0 12px">${[['active','Active'],['day','Day'],['month','Month']].map(([k,t])=>`<button style="flex:1" class="${(S.dv||'active')===k?'act':''}" data-act="dv" data-id="${k}">${t}</button>`).join('')}</div>`;
@@ -3611,12 +3717,13 @@ function deliveredSheet(all){
   const money = n => '$' + n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
   const days = new Set(list.map(dDate)).size;
   const place = p => [p?.name, p?.addr].filter(Boolean).join(', ') || '—';
-  let lastDay = '', rows = '';
+  let lastDay = '', rows = '', shade = true;   // no date rows: a Date column, and every other day is shaded (like the office sheet)
   for(const l of list){
     const d = dDate(l), dd = deliveredOn(l);
-    if(d!==lastDay){ lastDay = d; rows += `<tr class="day"><td colspan="11">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td></tr>`; }
-    rows += `<tr data-open="${l.id}">
-      <td class="d">${esc(l.loadNo)}${dd && dd!==d?`<div class="small muted" style="white-space:nowrap">delivered ${esc(new Date(dd+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'}))}</div>`:''}</td>
+    if(d!==lastDay){ lastDay = d; shade = !shade; }
+    rows += `<tr data-open="${l.id}" class="${shade?'dshade':''}">
+      <td class="dt">${new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'})}</td>
+      <td class="ln">${esc(l.loadNo)}${dd && dd!==d?` <span class="small muted">· delivered ${esc(new Date(dd+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'}))}</span>`:''}</td>
       <td class="paytd"><input class="pay bolcell" data-bol="${l.id}" placeholder="BOL #" value="${esc(l.bolNo||'')}" ${l.bolBy==='email'?'readonly title="From Heidelberg email"':''}>${l.bolMismatch?' ⚠️':''}</td>
       <td>${esc(place(l.pickup))}</td>
       <td>${esc(place(l.delivery))}</td>
@@ -3629,9 +3736,9 @@ function deliveredSheet(all){
   }
   return `<div class="dhead" id="dvDelivered"><h2>Delivered</h2>
       <select id="dMonth">${months.map(m=>`<option value="${m}" ${S.dMonth===m?'selected':''}>${mName(m)}</option>`).join('')}<option value="all" ${S.dMonth==='all'?'selected':''}>All time</option></select></div>
-    <div class="dtotals"><div><b>${list.length}</b><span class="small muted">loads</span></div><div><b>${days}</b><span class="small muted">days worked</span></div><div class="tap" data-act="goLedger"><b>📒 Ledger</b><span class="small muted">my pay & expenses ›</span></div></div>
+    <div class="dtotals dmini"><div><b>${list.length}</b> <span class="small muted">loads</span></div><div><b>${days}</b> <span class="small muted">days worked</span></div><div class="tap lgchip" data-act="goLedger"><b>📒 Ledger</b> <span class="small muted">›</span></div></div>
     <div class="dwrap"><table class="dsheet">
-      <thead><tr><th>Load #</th><th>BOL #</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
+      <thead><tr><th>Date</th><th>Load #</th><th>BOL #</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty</th><th>Trailer</th><th>Ferry</th><th>Special instructions</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="small muted" style="margin-top:6px">Swipe sideways to see all columns. Tap a row to open the load and its PDF.</div>`;
 }
@@ -3663,6 +3770,7 @@ function lgData(m){
   return {L, loads, st, T, stPay, my, myTotal, rec, exp, expTotal, income, net: income - expTotal};
 }
 function ledgerView(){
+  if(VIEWAS) return `<h2>📒 Ledger</h2><div class="card" style="cursor:default"><b>🔒 Private to the driver</b><div class="small muted" style="margin-top:4px">Drivers keep their own pay and expenses here. Nobody in the office can see it — not even a manager in preview.</div></div>`;
   const cur = ymdNow().slice(0,7); if(!S.lMonth) S.lMonth = cur;
   const L = S.ledger||{};
   const months = [...new Set([cur, ...S.loads.filter(l=>l.status==='Delivered').map(l=>dDate(l).slice(0,7)), ...(L.expenses||[]).map(e=>(e.date||'').slice(0,7)), ...(S.statements||[]).map(x=>x.month)].filter(Boolean))].sort().reverse();
@@ -3991,10 +4099,12 @@ function meView(){
 }
 
 // ---------- events ----------
+const VIEW_SAFE = new Set(['back','dv','dvGo','dvDayShift','dvMonShift','dvCalDay','openStmt','openDoc','goLedger','lgThis','cancelPod','printStmt']);
 $('#main').addEventListener('click', async e => {
   if(e.target.closest('input,select')) return;
   const o = e.target.closest('[data-open]'); if(o){ S.open=o.dataset.open; render(); window.scrollTo(0,0); return; }
   const a = e.target.closest('[data-act]'); if(!a) return;
+  if(VIEWAS && !VIEW_SAFE.has(a.dataset.act)){ e.preventDefault(); toast('👁 Preview only — buttons are off so nothing changes for the driver'); return; }
   const l = S.loads.find(x=>x.id===S.open);
   switch(a.dataset.act){
     case 'back': S.open=null; render(); break;
