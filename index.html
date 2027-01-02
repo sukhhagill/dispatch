@@ -164,6 +164,42 @@ table.ds{min-width:1260px}
 .addrow{display:block;width:100%;background:none;border:0;border-top:1px dashed var(--line);color:var(--accent);padding:12px;font-weight:700;cursor:pointer;text-align:left}
 ol li{margin-bottom:6px}
 a{color:var(--blue)}
+/* ---------- left sidebar: title, who's signed in, colour + dark mode, menu (office, wider screens) ---------- */
+@media (min-width: 900px){
+  body:has(#nav){padding-left:220px}
+  body:has(#nav) header{position:fixed;left:0;top:0;bottom:0;width:220px;padding:0;display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid rgba(255,255,255,.08);border-bottom:0}
+  body:has(#nav) header .top{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px;padding:18px 14px 14px;margin:0;max-width:none;border-bottom:1px solid rgba(255,255,255,.12)}
+  body:has(#nav) header .top h1{grid-column:1/-1;font-size:18px;line-height:1.25}
+  body:has(#nav) #userChip{grid-column:1/-1;order:2;white-space:normal;text-align:left;border-radius:12px;padding:8px 10px;font-size:13.5px;font-weight:600;line-height:1.35}
+  body:has(#nav) #userChip .wsep{display:none}
+  body:has(#nav) #userChip span{display:block;font-weight:400;font-size:12px;opacity:.75;margin-top:2px}
+  body:has(#nav) #colorBtn,body:has(#nav) #themeBtn{order:3;white-space:nowrap;font-size:13px;padding:5px 9px;border-radius:10px;display:flex;align-items:center;gap:5px}
+  body:has(#nav) #colorBtn::after{content:'Colour'}
+  body:has(#nav) #themeBtn::after{content:'Dark mode'}
+  body:has(#nav) #conn{order:4;justify-self:end}
+  #nav{position:static;flex-direction:column;gap:2px;margin:0;max-width:none;padding:12px 10px 20px;overflow:visible}
+  #nav button{text-align:left;border-bottom:0!important;border-left:3px solid transparent;border-radius:0 10px 10px 0;padding:10px 12px 10px 14px;font-size:14.5px;display:flex;align-items:center;gap:10px}
+  #nav button:hover{background:rgba(255,255,255,.06)}
+  #nav button.act{border-left-color:var(--headaccent)!important;background:rgba(255,255,255,.10);font-weight:700}
+  #nav button::before{width:20px;text-align:center;font-size:16px}
+  #nav button[data-t=board]::before{content:'📋'} #nav button[data-t=overview]::before{content:'📋'}
+  #nav button[data-t=drivers]::before{content:'🧑‍✈️'} #nav button[data-t=chat]::before{content:'💬'}
+  #nav button[data-t=repairs]::before{content:'🔧'} #nav button[data-t=fleet]::before{content:'🚛'}
+  #nav button[data-t=invoices]::before{content:'🧾'} #nav button[data-t=timeoff]::before{content:'🌴'}
+  #nav button[data-t=hr]::before{content:'📦'} #nav button[data-t=stmt]::before{content:'💵'}
+  #nav button[data-t=billing]::before{content:'💳'} #nav button[data-t=team]::before{content:'👥'}
+  #nav button[data-t=settings]::before{content:'⚙️'}
+  #nav button span{margin-left:auto}
+  body:has(#nav) .colorpop{left:14px;right:auto;top:150px}
+  body:has(#nav) #assistBar{padding-top:14px}
+}
+/* ---------- assistant pinned to the bottom of the screen ---------- */
+#assistBar{position:fixed!important;left:0;right:0;bottom:0;top:auto;max-width:none!important;margin:0!important;padding:0 12px calc(8px + env(safe-area-inset-bottom))!important;z-index:7;pointer-events:none}
+#assistBar .assist{pointer-events:auto;background:var(--panel);max-width:1400px;margin:0 auto;box-shadow:0 -6px 24px rgba(0,0,0,.18);border-radius:14px 14px 10px 10px}
+#assistBar .alist{max-height:40vh;overflow-y:auto}
+body:has(#assistBar .assist) main{padding-bottom:190px!important}
+body:has(#assistBar .assist) #fab{bottom:calc(120px + env(safe-area-inset-bottom))}
+@media (min-width: 900px){ body:has(#nav) #assistBar{left:220px} }
 </style>
 <style id="css-stmt">
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -175,11 +211,25 @@ a{color:var(--blue)}
 .cdn{font-weight:700;font-size:13px}.ccnt{font-size:12px;font-weight:600;color:var(--ok)}.cmeta{font-size:11px;color:var(--muted)}
 @media (max-width:600px){.cald{min-height:56px;padding:3px}.ccnt{font-size:10.5px}.cmeta{font-size:10px}}
 tr.cxl td{opacity:.55;text-decoration:line-through}
-div.qtyw{display:flex;align-items:center;gap:4px}table.ds th[draggable]{cursor:grab}table.ds th.dragging{opacity:.4}table.ds th.dropto{box-shadow:inset 3px 0 0 var(--accent,#2e7d32)}#assistBar{max-width:1100px;margin:0 auto;padding:12px 16px 0}#assistBar:empty{display:none}.assist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.assist.hot{border-color:var(--bad)}.assist .ahead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 12px;cursor:pointer;font-size:14px}.assist .alist{border-top:1px solid var(--line);padding:2px 10px 4px}.aitem{display:flex;align-items:center;gap:8px;padding:3px 2px;border-bottom:1px dashed var(--line)}.aitem:last-child{border-bottom:0}.aitem .atxt{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aitem .abtn{display:flex;gap:4px;flex-shrink:0}.aitem .btn.sm{padding:3px 9px;font-size:12px;min-height:0}.amore{font-size:12px;padding:2px 2px 0;text-align:right}@media(max-width:700px){.aitem{flex-wrap:wrap}.aitem .atxt{white-space:normal}}.aitem.red .atxt{color:var(--bad)}.bchip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--okbg);color:var(--ok);margin-bottom:3px}.bchip.bad{background:var(--badbg);color:var(--bad)}tr.hirow td{background:#fff3c4!important;transition:background 1s}.seg button.duebtn.red{background:var(--bad)!important;color:#fff!important;font-weight:700}.seg button.duebtn.warn{background:#e0a030!important;color:#fff!important;font-weight:700}.remsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;padding:8px 12px;border-radius:10px;background:#fff6e5;border:1px solid #f0c674;font-size:14px}.remsum.over{background:var(--badbg);border-color:var(--bad)}.remover{color:var(--bad)}.remchip{font-size:12px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.06)}.remmore{margin-left:auto;font-weight:700;font-size:13px}.remlist{max-height:230px;overflow:auto;margin-top:6px}[data-theme=dark] .remsum{background:#3a2f12;border-color:#8a6d1f}#cobarw:empty{display:none}.cobar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:1400px;margin:10px auto 0;padding:0 16px}.cobar button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.cobar button.act{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}.sheet.wide{max-width:980px}a.drvlink{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}a.drvlink:hover{color:var(--ok)}.dfcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}@media(max-width:640px){.dfcards{grid-template-columns:repeat(2,1fr)}}.dfc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column}.dfc b{font-size:18px}.dfc span{font-size:12px;color:var(--muted)}.dfc.low b{color:#c77700}.dfc.off b{color:#4a90d9}tr.tap{cursor:pointer}tr.tap:hover td{background:var(--panel2)}table.bal td{vertical-align:middle}.balbar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;min-width:80px}.balbar span{display:block;height:100%;border-radius:3px;background:var(--ok)}.balbar span.low{background:#e08a00}.balnext{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:10px;background:#fff3e0;color:#b26a00;font-size:11px;font-weight:700;white-space:nowrap}.bstrip{display:flex;gap:2px;flex-wrap:nowrap}.bd{display:inline-flex;align-items:center;justify-content:center;width:11px;height:16px;border-radius:3px;font-size:9px;font-style:normal;color:#fff;font-weight:700;vertical-align:middle}.bd-work{background:var(--ok)}.bd-off{background:#4a90d9}.bd-idle{background:#e0a030}.bd-wknd{background:var(--line)}.bd-future{background:transparent;border:1px dashed var(--line)}.baleg{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.baleg .bd{margin-left:6px}div.qtyw span{color:var(--muted);font-weight:600;font-size:13px}
+div.qtyw{display:flex;align-items:center;gap:4px}.onote{cursor:pointer;font-size:12.5px;line-height:1.3;min-width:130px;max-width:240px;max-height:3.9em;overflow:hidden;padding:4px 6px;border-radius:8px;border:1px dashed var(--line)}.onote:hover{background:var(--panel2)}.ncount{display:inline-block;background:var(--accent);color:var(--ink);border-radius:9px;padding:0 6px;font-size:11px;font-weight:700}.nlog{max-height:300px;overflow:auto;margin:8px 0}.nitem{padding:6px 0;border-bottom:1px solid var(--line)}.nitem:last-child{border-bottom:0}table.ds th[draggable]{cursor:grab}table.ds th.dragging{opacity:.4}table.ds th.dropto{box-shadow:inset 3px 0 0 var(--accent,#2e7d32)}#assistBar{max-width:1100px;margin:0 auto;padding:12px 16px 0}#assistBar:empty{display:none}.assist{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.assist.hot{border-color:var(--bad)}.assist .ahead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 12px;cursor:pointer;font-size:14px}.assist .ahtxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.assist .apeek{color:var(--muted)}.assist.hot .apeek{color:var(--bad)}.assist .alist{border-top:1px solid var(--line);padding:2px 10px 4px}.aitem{display:flex;align-items:center;gap:8px;padding:3px 2px;border-bottom:1px dashed var(--line)}.aitem:last-child{border-bottom:0}.aitem .atxt{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aitem .abtn{display:flex;gap:4px;flex-shrink:0}.aitem .btn.sm{padding:3px 9px;font-size:12px;min-height:0}.amore{font-size:12px;padding:2px 2px 0;text-align:right}@media(max-width:700px){.aitem{flex-wrap:wrap}.aitem .atxt{white-space:normal}}.aitem.red .atxt{color:var(--bad)}.bchip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;background:var(--okbg);color:var(--ok);margin-bottom:3px}.bchip.bad{background:var(--badbg);color:var(--bad)}.bchip.warn{background:var(--warnbg);color:var(--warn)}.docpick{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:10px;margin-top:4px}.rchip{display:inline-block;margin-top:3px;font-size:10px;font-weight:800;padding:1px 5px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}tr.hirow td{background:#fff3c4!important;transition:background 1s}.seg button.duebtn.red{background:var(--bad)!important;color:#fff!important;font-weight:700}.seg button.duebtn.warn{background:#e0a030!important;color:#fff!important;font-weight:700}.remsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;padding:8px 12px;border-radius:10px;background:#fff6e5;border:1px solid #f0c674;font-size:14px}.remsum.over{background:var(--badbg);border-color:var(--bad)}.remover{color:var(--bad)}.remchip{font-size:12px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.06)}.remmore{margin-left:auto;font-weight:700;font-size:13px}.remlist{max-height:230px;overflow:auto;margin-top:6px}[data-theme=dark] .remsum{background:#3a2f12;border-color:#8a6d1f}#cobarw:empty{display:none}.cobar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:1400px;margin:10px auto 0;padding:0 16px}.cobar button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.cobar button.act{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}.sheet.wide{max-width:980px}a.drvlink{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}a.drvlink:hover{color:var(--ok)}.dfcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}@media(max-width:640px){.dfcards{grid-template-columns:repeat(2,1fr)}}.dfc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column}.dfc b{font-size:18px}.dfc span{font-size:12px;color:var(--muted)}.dfc.low b{color:#c77700}.dfc.off b{color:#4a90d9}tr.tap{cursor:pointer}tr.tap:hover td{background:var(--panel2)}table.bal td{vertical-align:middle}.balbar{height:5px;background:var(--line);border-radius:3px;margin-top:4px;min-width:80px}.balbar span{display:block;height:100%;border-radius:3px;background:var(--ok)}.balbar span.low{background:#e08a00}.balnext{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:10px;background:#fff3e0;color:#b26a00;font-size:11px;font-weight:700;white-space:nowrap}.bstrip{display:flex;gap:2px;flex-wrap:nowrap}.bd{display:inline-flex;align-items:center;justify-content:center;width:11px;height:16px;border-radius:3px;font-size:9px;font-style:normal;color:#fff;font-weight:700;vertical-align:middle}.bd-work{background:var(--ok)}.bd-off{background:#4a90d9}.bd-idle{background:#e0a030}.bd-wknd{background:var(--line)}.bd-future{background:transparent;border:1px dashed var(--line)}.baleg{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.baleg .bd{margin-left:6px}div.qtyw span{color:var(--muted);font-weight:600;font-size:13px}
 table.ds.hr.fit,table.ds.fit{table-layout:fixed;width:100%;min-width:880px}
 table.ds.fit th,table.ds.fit td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}
 table.mlist tr.waitrow td{background:var(--badbg)!important;color:var(--bad)}table.mlist tr.todayrow td{background:var(--okbg)!important}
 table.mlist tr.dayrow td{background:var(--panel2);padding:6px 8px}
+.xlbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+.tbl-wrap.xlwrap{overflow:auto;max-height:calc(100vh - 230px)}
+table.ds.xl,table.ds.hr.xl{table-layout:fixed;border-collapse:collapse;min-width:0!important}table.ds.xl td .wrapcell{display:block;white-space:nowrap;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}table.ds.xl.wrap td .wrapcell{white-space:normal}table.ds.xl td input,table.ds.xl td select{max-width:100%;padding:3px 6px;min-height:0;height:26px}
+table.ds.xl th,table.ds.xl td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);padding:3px 8px;font-size:13px;line-height:1.35;vertical-align:middle}
+table.ds.xl td{height:28px}
+table.ds.xl th{position:sticky;top:0;z-index:2;background:var(--panel2);font-size:11.5px;text-transform:uppercase;letter-spacing:.02em}
+table.ds.xl.wrap td{white-space:normal;overflow-wrap:anywhere;height:auto;vertical-align:top}
+table.ds.xl tr.dayrow td{white-space:nowrap;overflow:visible}
+table.ds.xl .onote{max-width:none;max-height:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;padding:0;min-width:0}
+table.ds.xl.wrap .onote{white-space:normal}
+table.ds.xl td .pill{font-size:11px;padding:1px 7px}
+.rsz{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3;touch-action:none}
+.rsz:hover,body.xlresizing .rsz{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+body.xlresizing{cursor:col-resize;user-select:none}table.mlist tr.dshade td{background:color-mix(in srgb,var(--accent) 16%,var(--panel))}table.mlist tr.dayrow td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
 
 .stmt{background:#fff;color:#111;font:13px/1.35 Arial,Helvetica,sans-serif;padding:22px;border:1px solid #ccc;border-radius:6px;max-width:900px;margin:0 auto}
 .stmt .sh{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}
@@ -333,6 +383,14 @@ async function loadPdfjs(){
 const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 const bytesToB64 = bytes => { let s=''; for(let i=0;i<bytes.length;i+=0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(s); };
 const pdfUrl = b64 => URL.createObjectURL(new Blob([b64ToBytes(b64)], {type:'application/pdf'}));
+// 📄 documents for drivers/trucks (transponder receipts, permits, insurance slips…). Meta in 'docs', the file in 'files' (docId)
+const docFor = (dc, d) => !!d && (dc.to==='all' || (Array.isArray(dc.to) && dc.to.includes(d.id)) || (!!dc.truck && String(dc.truck)===String(d.truck||d.lastTruck||'')));
+async function openDocFile(docId){
+  const w = window.open('', '_blank');
+  try{ const fs = await getDocs(query(collection(db,'files'), where('docId','==',docId))); const f = fs.docs[0]?.data(); if(!f){ w && w.close(); return toast('File not found'); }
+    const url = URL.createObjectURL(new Blob([b64ToBytes(f.data)], {type: f.mime || 'application/pdf'})); if(w) w.location = url; else location.href = url; }
+  catch(e){ w && w.close(); toast('Could not open: '+(e.code||e.message)); }
+}
 const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 function hmTime(d, t){
   const [dd, mon, yy] = d.split('-'); const y = yy.length === 2 ? 2000 + +yy : +yy;
@@ -639,8 +697,9 @@ function parseConfig(text){
   while((m=re.exec(text))) cfg[m[1]]=m[2];
   return (cfg.apiKey && cfg.projectId && cfg.appId) ? cfg : null;
 }
-const driverName = id => (S.drivers.find(d=>d.id===id)||{}).name || 'Unassigned';
-const truckOf = id => (S.drivers.find(d=>d.id===id)||{}).truck || '';
+const drvAny = id => (S.driversAll||S.drivers||[]).find(d=>d.id===id);
+const driverName = id => (drvAny(id)||{}).name || 'Unassigned';
+const truckOf = id => { const d = drvAny(id)||{}; return d.truck || d.lastTruck || ''; };
 
 // ---------- connect ----------
 async function connect(){
@@ -663,11 +722,12 @@ const drvCo = d => d ? (d.company || COS()[0]?.id || '') : '';
 const loadCo = l => l.company || drvCo((S.driversAll||S.drivers||[]).find(d=>d.id===(l.driverId||l.planDriverId))) || '';
 const myCos = () => { const all = COS().map(c=>c.id), mine = (ME_STAFF?.roles?.manager ? [] : (ME_STAFF?.companies||[])).filter(x=>all.includes(x)); return mine.length ? mine : all; };
 function applyCo(){
-  const dAll = S.driversAll || S.drivers || [], lAll = S.loadsAll || S.loads || [], bAll = S.binAll || S.binLoads || [];
+  const dEvery = S.driversAll || S.drivers || [], dAll = dEvery.filter(d=>!d.left), lAll = S.loadsAll || S.loads || [], bAll = S.binAll || S.binLoads || [];
+  S.pastDrivers = dEvery.filter(d=>d.left);
   if(!multiCo()){ S.drivers = dAll; S.loads = lAll; S.binLoads = bAll; return; }
   const opts = myCos(); if(!S.co || (S.co!=='all' && !opts.includes(S.co)) || (S.co==='all' && opts.length===1)) S.co = opts.length===1 ? opts[0] : 'all';
   const set = new Set(S.co==='all' ? opts : [S.co]);
-  S.drivers = dAll.filter(d=>set.has(drvCo(d)));
+  S.drivers = dAll.filter(d=>set.has(drvCo(d))); S.pastDrivers = S.pastDrivers.filter(d=>set.has(drvCo(d)));
   const okL = l => { const c = loadCo(l); return !c || set.has(c); };       // loads with no company yet (new emails) show for everyone
   S.loads = lAll.filter(okL); S.binLoads = bAll.filter(okL);
 }
@@ -760,6 +820,7 @@ function subscribe(){
   onSnapshot(doc(db,'settings','main'), s => { S.settings = s.data() || {}; if(firstSet){ firstSet = false; } applyCo(); render(); }, err);
   // Emails dropped in by the Gmail script → Unassigned loads
   onSnapshot(query(collection(db,'inbox'), where('status','==','review')), s => { S.emailReview = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
+  onSnapshot(collection(db,'docs'), s => { S.docs = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0)); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','change')), s => { S.custChanges = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.receivedAt||0)-(a.receivedAt||0)); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','bol-unmatched')), s => { S.bolUnmatched = s.docs.map(d=>({id:d.id,...d.data()})); render(); }, err);
   onSnapshot(query(collection(db,'inbox'), where('status','==','border-wait')), s => { S.borderWait = s.docs.map(d=>({id:d.id,...d.data()})); }, err);
@@ -779,6 +840,10 @@ async function processInbox(id, item){
     try{ p = await parseHeidelberg(b64ToBytes(item.pdf)); }catch(e){ console.error('PDF read failed', e); }
     if(p && !p.isNotice){ const b = parseBOL(p.text||''); if(b.ok) return await importBol(id, item, b, p.text||''); }
     const ok = p && p.ok;
+    if(!ok){   // not a Heidelberg order the app can read (a receipt, permit, letter…) → "needs a look", never a blank load
+      await updateDoc(doc(db,'inbox',id), {status:'review', kind:'pdf', customer: senderName(item.forwardedBy||item.from) || 'Email', processedAt: now});
+      toast('📧 An email with a PDF needs a look — it is not a load order'); return;
+    }
     const loadId = ok ? 'HM-' + p.shipmentId : 'EMAIL-' + id;
     const base = ok ? hmToLoad(p, S.settings.plantAddr) : {loadNo: 'Email ' + new Date(item.receivedAt||now).toLocaleDateString(), pickup:{name:'Heidelberg Materials',addr:S.settings.plantAddr||'',time:''}, delivery:{name:'',addr:'',time:''}, ref:'', ferry:'', notes:"Couldn't read the PDF automatically — open it below and fill in the details."};
     const created = await runTransaction(db, async tx => {
@@ -792,6 +857,7 @@ async function processInbox(id, item){
     const inBin = !created && (S.binLoads||[]).some(x=>x.id===loadId);
     await updateDoc(doc(db,'inbox',id), inBin ? {status:'review', deletedLoadId:loadId, customer:'Heidelberg Materials', site:p?.customer||'', processedAt:now} : {status: created ? (ok ? 'done' : 'error') : 'duplicate', loadId, pdf: deleteField(), processedAt: now});
     if(inBin) toast(`📧 Heidelberg email came in for a load that's in the recycle bin`);
+    if(created && item.note) await applyNote(loadId, item, base, id);
     if(created) toast(ok ? `📧 New load #${p.shipmentId} — ${p.customer}. Assign a driver.` : '📧 New email load — PDF needs checking');
   }catch(e){ console.error(e); S.inboxBusy.delete(id); }
 }
@@ -872,6 +938,40 @@ function parseOrderEmail(item){
   const site = subj.split(/\b(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\b|\btomorrow\b|\btoday\b|\b\d{1,2}\/\d{1,2}|\b\d+\s*x\b|@|\bwill call\b|\d{1,2}:\d{2}|\b\d{1,2}\s*(?:am|pm)\b|\b(?:full|required|loads?|GUL|PLC)\b|\s-\s|-\s/i)[0].replace(/[\s,:-]+$/,'').trim() || subj;
   return {subj, note, customer, date, orders, site, pin};
 }
+// ---------- 📝 the note someone writes above a forwarded order (e.g. James: "1st round… Use PT129/130") ----------
+const senderName = f => { f = String(f||''); const m = f.match(/^\s*"?([^"<]+?)"?\s*</); return (m ? m[1] : f.replace(/<.*>/,'').split('@')[0]).trim(); };
+const DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+function cleanNote(t){
+  t = String(t||'').replace(/\r/g,'').split(/\n\s*(?:regards|thanks|thank you|cheers|sincerely)\b[^\n]*\n/i)[0];
+  return t.split('\n').map(x=>x.trim()).filter(x => x && !/^\[cid:|^(tel|fax|cell)\s*:/i.test(x)).join(' ').replace(/\s+/g,' ').trim().slice(0, 600);
+}
+function parseNote(t){
+  const out = {text: cleanNote(t)}; if(!out.text) return out;
+  const tr = out.text.match(/\b(?:use|take|with)\s+(?:trailers?\s+|units?\s+)?([A-Z]{1,3}\s?-?\d{2,4}(?:\s*[\/&,+]\s*(?:[A-Z]{1,3}\s?-?)?\d{2,4})*)/i);
+  if(tr) out.trailer = tr[1].replace(/\s+/g,'').toUpperCase();
+  const rounds = [...out.text.matchAll(/\b(\d)(?:st|nd|rd|th)\s+round\b[:,-]?\s*((?:(?!\b\d(?:st|nd|rd|th)\s+round\b)[^.])*)/gi)];
+  if(rounds.length){ out.round = +rounds[0][1];
+    const other = rounds.find(r => +r[1] !== out.round);
+    if(other){ const txt = other[2].trim(), j = {round: +other[1], text: txt, preload: /\bpre-?\s?load/i.test(txt)};
+      const m = txt.match(/(?:pre-?\s?load\s+)?(.+?)\s+(?:for|to)\s+(.+?)(?:\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b.*)?$/i);
+      if(m){ j.material = m[1].replace(/^(?:pick\s*up|load)\s+/i,'').trim(); j.site = m[2].trim(); j.day = (m[3]||'').toLowerCase(); }
+      out.next = j; } }
+  return out;
+}
+const nextDow = (fromYmd, dow) => { const d = new Date(fromYmd+'T12:00'), want = DAYS.indexOf(dow); if(want<0) return fromYmd; do{ d.setDate(d.getDate()+1); }while(d.getDay()!==want); return ymd(d); };
+async function applyNote(loadId, item, base, inboxId){
+  const n = parseNote(item.note), who = senderName(item.forwardedBy||item.from) || 'Email'; if(!n.text) return;
+  const now = Date.now(), day = (base.delivery?.time||base.pickup?.time||'').slice(0,10) || ymd(new Date());
+  const upd = {onotes: arrayUnion({t: n.text, by: who, at: now}), notes: [base.notes, `${who}: ${n.text}`].filter(Boolean).join(' · ').slice(0, 800), emailNote: n.text};
+  if(n.trailer && !base.trailer) upd.trailer = n.trailer;
+  if(n.round) upd.round = n.round;
+  await updateDoc(doc(db,'loads',loadId), upd);
+  if(n.next){ const j = n.next, jday = j.preload ? day : (j.day ? nextDow(day, j.day) : day);
+    await setDoc(doc(db,'loads','NT-'+loadId), {loadNo: `${base.loadNo}-R${j.round}`, date: jday, pickup:{name:'', addr:'', time:''}, delivery:{name: j.site||'', addr:'', time: j.day ? nextDow(day, j.day)+'T07:00' : ''},
+      material: j.material||'', qty:'', pin:'', ref:'', trailer: n.trailer||'', round: j.round, preload: !!j.preload, notes: `${who}: ${j.text}`.slice(0,300), driverId:'', status:'Unassigned', source:'note',
+      tentative: {by: who, text: j.text, from: loadId, inboxId}, onotes:[{t:`Made from ${who}'s note — check and confirm: “${j.text}”`, by:'Assistant', at: now}], createdAt: now+1, updatedAt: now, history:[{s:'Unassigned', ts:now, by:'email', note:`From ${who}'s note`}]}, {merge:true});
+    toast(`📝 ${who}'s note mentions a ${j.round}${['','st','nd','rd'][j.round]||'th'} round — draft load added, please check it`); }
+}
 // ---------- 📧 customer wrote "cancel" / "change" about a load → red alert, dispatcher decides ----------
 const CANCEL_RE = /\b(cancel(?:l?ed|ling|lation|s)?|scratch(?:ed)?|call(?:ed)?\s+off|hold\s+off|no\s+longer\s+(?:need|required|needed)|(?:don'?t|do\s+not)\s+(?:need|send|come|go)|not\s+needed|no\s+load\s+today)\b/i;
 const CHANGE_RE = /\b(chang(?:e|ed|es|ing)|reschedul\w*|postpon\w*|push(?:ed)?\s+(?:back|out|to)|mov(?:e|ed|ing)\s+(?:it\s+)?(?:to|up)|delay(?:ed)?|new\s+(?:time|date|site|address|location|delivery|pick\s*-?\s*up)|instead\s+of|revised|amended|swap(?:ped)?|switch(?:ed)?\s+to|earlier\s+than|later\s+than)\b/i;
@@ -939,8 +1039,8 @@ function changeBar(){
 }
 function emailReviewBar(){
   const R = S.emailReview||[]; if(!R.length) return '';
-  return `<div class="card" style="cursor:default;margin-bottom:10px;border-color:var(--line)">${R.map(r=>`<div class="row" style="margin-bottom:6px"><span style="flex:1;min-width:220px">📧 <b>${esc(r.customer||'Email')}</b>: ${esc(String(r.subject||'').replace(/^((fw|fwd|re):\s*)+/i,''))} ${r.deletedLoadId?'':'<span class="small muted">— no order # found</span>'}</span>
-    ${r.deletedLoadId?`<span class="small warnmark">this load was deleted</span><button class="btn sm pri" data-act="emRestore" data-id="${r.id}">↺ Restore load</button>`:`<button class="btn sm" data-act="emView" data-id="${r.id}">Read</button><button class="btn sm pri" data-act="emMake" data-id="${r.id}">Make load</button>`}<button class="btn sm" data-act="emIgnore" data-id="${r.id}">Ignore</button></div>`).join('')}</div>`;
+  return `<div class="card" style="cursor:default;margin-bottom:10px;border-color:var(--line)">${R.map(r=>`<div class="row" style="margin-bottom:6px"><span style="flex:1;min-width:220px">📧 <b>${esc(r.customer||'Email')}</b>: ${esc(String(r.subject||'').replace(/^((fw|fwd|re):\s*)+/i,''))} ${r.deletedLoadId?'':r.kind==='pdf'?`<span class="small muted">— PDF “${esc(r.name||'')}”, not a load order</span>`:'<span class="small muted">— no order # found</span>'}${r.note?`<div class="small" style="margin-left:22px">“${esc(cleanNote(r.note).slice(0,160))}”</div>`:''}</span>
+    ${r.deletedLoadId?`<span class="small warnmark">this load was deleted</span><button class="btn sm pri" data-act="emRestore" data-id="${r.id}">↺ Restore load</button>`:r.kind==='pdf'?`<button class="btn sm" data-act="emPdf" data-id="${r.id}">Open PDF</button><button class="btn sm pri" data-act="docFromEmail" data-id="${r.id}">📄 Save as document</button>`:`<button class="btn sm" data-act="emView" data-id="${r.id}">Read</button><button class="btn sm pri" data-act="emMake" data-id="${r.id}">Make load</button>`}<button class="btn sm" data-act="emIgnore" data-id="${r.id}">Ignore</button></div><div style="margin:-2px 0 8px 22px">${noteCell('I|'+r.id, r.onotes)}</div>`).join('')}</div>`;
 }
 // ---------- BOL: from Heidelberg email, driver, or dispatch ----------
 const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -1228,7 +1328,7 @@ function userChip(){
   let c = document.getElementById('userChip');
   if(!c){ c = document.createElement('button'); c.id = 'userChip'; c.className = 'whochip'; document.querySelector('.top').insertBefore(c, document.getElementById('conn')); }
   const r = ME_STAFF?.roles || {};
-  c.innerHTML = `👤 ${esc(ME())} <span>· ${DUTIES.filter(([k])=>r[k]).map(([,l])=>l).join(', ')}</span>`;
+  c.innerHTML = `👤 ${esc(ME())} <span><i class="wsep">· </i>${DUTIES.filter(([k])=>r[k]).map(([,l])=>l).join(', ')}</span>`;
   c.title = (ME_STAFF?.email||'') + ' — tap to sign out';
   c.onclick = () => { if(confirm(`Sign out ${ME()}?`)) signOut(S.auth).then(()=>location.reload()); };
 }
@@ -1287,6 +1387,44 @@ document.addEventListener('dragend', () => { dragCol = null; document.querySelec
 document.addEventListener('drop', e => { const th = e.target.closest?.('th[data-col]'); if(!th || !dragCol) return; e.preventDefault();
   const to = th.dataset.col, p = colPrefs(); if(to===dragCol) return; const from = p.order.indexOf(dragCol); p.order.splice(from, 1);
   const at = p.order.indexOf(to); p.order.splice(from <= at ? at+1 : at, 0, dragCol); saveColPrefs(p.order, p.hidden); dragCol = null; render(); toast('Column moved'); });
+// ---------- 🗒 Office notes: dispatchers leave notes on loads and emails for each other (drivers never see them) ----------
+const noteRef = t => { const [k, id] = String(t).split('|'); return {k, id, ref: doc(db, k==='L' ? 'loads' : 'inbox', id)}; };
+const noteList = t => { const {k, id} = noteRef(t); const o = k==='L' ? (S.loadsAll||S.loads).find(l=>l.id===id) : [...(S.custChanges||[]), ...(S.emailReview||[])].find(x=>x.id===id); return (o?.onotes||[]).slice().sort((a,b)=>a.at-b.at); };
+const noteTime = ts => { const d = new Date(ts), today = new Date().toDateString()===d.toDateString(); return today ? d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : d.toLocaleDateString([], {month:'short', day:'numeric'}) + ' ' + d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); };
+function noteCell(t, notes){
+  const N = (notes||[]).slice().sort((a,b)=>a.at-b.at), last = N[N.length-1];
+  return `<div class="onote" data-act="noteOpen" data-id="${t}" title="${last ? esc(N.map(n=>`${n.by} ${noteTime(n.at)}: ${n.t}`).join('\n')) : 'Add an office note (drivers don\'t see it)'}">${last ? `<b>${esc(String(last.by||'').split(' ')[0])}</b> <span class="muted">${noteTime(last.at)}</span> ${esc(last.t)}${N.length>1?` <span class="ncount">${N.length}</span>`:''}` : '<span class="muted">＋ note</span>'}</div>`;
+}
+function noteBox(t){
+  const N = noteList(t);
+  return `<div class="nlog">${N.length ? N.map(n=>`<div class="nitem"><b>${esc(n.by||'')}</b> <span class="small muted">${noteTime(n.at)}</span><div>${esc(n.t)}</div></div>`).join('') : '<div class="small muted">No notes yet.</div>'}</div>
+    <textarea id="noteTxt" rows="2" placeholder="Write a note for the other dispatchers… (drivers don't see this)"></textarea>
+    <div class="row" style="margin-top:6px"><button class="btn pri" data-act="noteSave" data-id="${t}">Add note</button></div>`;
+}
+function noteItems(now){                       // notes others left in the last 24 h, for the assistant
+  const me = ME(), out = [], cut = now - 864e5;
+  (S.loadsAll||S.loads).forEach(l => (l.onotes||[]).forEach(n => { if(n.at > cut && n.by !== me && n.by !== 'Assistant') out.push({t:'L|'+l.id, n, what:`#${esc(l.loadNo)}`}); }));
+  [...(S.custChanges||[]), ...(S.emailReview||[])].forEach(x => (x.onotes||[]).forEach(n => { if(n.at > cut && n.by !== me) out.push({t:'I|'+x.id, n, what:`the ${esc(x.customer||'customer')} email`}); }));
+  return out.sort((a,b)=>b.n.at-a.n.at);
+}
+function docRows(list, canDel){
+  return list.length ? list.map(dc => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);gap:6px"><span style="flex:1;min-width:180px">📄 <b>${esc(dc.title)}</b> <span class="small muted">· ${dc.to==='all'?'all drivers':dc.truck?'Truck '+esc(dc.truck):(dc.to||[]).map(driverName).map(esc).join(', ')} · ${esc(mdY(ymd(new Date(dc.at))))}${dc.expires?` · expires ${esc(mdY(dc.expires))}`:''}</span>${dc.note?`<div class="small muted">${esc(dc.note)}</div>`:''}</span>
+    <button class="btn sm" data-act="docOpen" data-id="${dc.id}">Open</button>${canDel?`<button class="btn sm" data-act="docDel" data-id="${dc.id}">Remove</button>`:''}</div>`).join('') : '<div class="small muted">No documents yet.</div>';
+}
+function docForm(src, pre={}){
+  const drv = S.drivers.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  openSheet(`<h2>📄 ${src.startsWith('I|')?'Save email PDF as a document':'Add a document'} <button class="x" data-act="close">×</button></h2>
+    <div class="small muted" style="margin-bottom:8px">Drivers see it in their app under <b>Me → 📄 My documents</b> — no printing needed.</div>
+    ${src.startsWith('I|') ? '' : `<label>File (PDF or photo)</label><input type="file" id="docFile" accept="application/pdf,image/*">`}
+    <label>Title</label><input id="docTitle" value="${esc(pre.title||'')}" placeholder="e.g. Transponder receipt">
+    <label>Note <span class="small muted">(optional)</span></label><input id="docNote" value="${esc(pre.note||'')}" placeholder="e.g. Keep in truck as proof of purchase">
+    <label>Expires <span class="small muted">(optional)</span></label><input type="date" id="docExp" style="max-width:200px">
+    <label>Who gets it</label>
+    <div class="row" style="gap:14px;margin:4px 0"><label style="margin:0"><input type="radio" name="docTo" value="all" ${pre.to==='all'||!pre.to?'checked':''}> All drivers</label><label style="margin:0"><input type="radio" name="docTo" value="pick" ${Array.isArray(pre.to)?'checked':''}> Pick drivers</label></div>
+    <div id="docPick" class="docpick">${drv.map(d=>`<label style="margin:0"><input type="checkbox" class="docDrv" value="${d.id}" ${Array.isArray(pre.to)&&pre.to.includes(d.id)?'checked':''}> ${esc(d.name)}${d.truck?' · '+esc(d.truck):''}</label>`).join('')}</div>
+    <label style="margin-top:8px"><input type="checkbox" id="docMsg" checked> Tell the drivers with an app message</label>
+    <div class="row" style="margin-top:12px"><button class="btn" data-act="close">Cancel</button><button class="btn pri" style="margin-left:auto" data-act="docSave" data-id="${src}">Save document</button></div>`);
+}
 // ---------- 🤖 Assistant: watches every load and says what needs doing, most urgent first ----------
 const RULE_DEF = {sendBy:'18:00', driverHrs:3, acceptMins:30, lateMins:60, aceHrs:3, ssBy:'15:00', podHrs:2};
 const RULE_TXT = [['sendBy','Next-day loads sent to drivers by','time'],['driverHrs','Warn when a load has no driver this many hours before pickup','number'],['acceptMins','Warn when the driver hasn\'t accepted after (minutes)','number'],
@@ -1314,7 +1452,7 @@ function assistItems(){
   // customer cancel / change emails
   (S.custChanges||[]).forEach(c => { const ls = (c.loadIds||[]).map(i => (S.loadsAll||S.loads).find(l=>l.id===i)).filter(Boolean), on = ls.find(l=>l.driverId && EARLY.concat(['Loaded','On ferry']).includes(l.status));
     add('red', 'chg'+c.id, `${esc(c.customer||'A customer')} emailed to <b>${c.kind==='cancel'?'cancel':'change'}</b> ${ls.length ? ls.map(lb).join(', ') : 'a load (no matching load found)'}${on ? ` — ${who(on)} is already ${esc(on.status.toLowerCase())}` : ''}. “${esc((c.snippet||'').slice(0,90))}”`,
-      [...ls.slice(0,1).map(l=>['Open '+lb(l),'openRow',l.id]), ...(c.kind==='cancel' && ls[0] && ls[0].status!=='Cancelled' ? [['❌ Cancel','chCancel',c.id+'|'+ls[0].id]] : []), ['Read email','chRead',c.id], ['✓ Done','chDone',c.id]]); });
+      [...ls.slice(0,1).map(l=>['Open '+lb(l),'openRow',l.id]), ...(c.kind==='cancel' && ls[0] && ls[0].status!=='Cancelled' ? [['❌ Cancel','chCancel',c.id+'|'+ls[0].id]] : []), ['Read email','chRead',c.id], ['🗒 Note'+((c.onotes||[]).length?' ('+c.onotes.length+')':''),'noteOpen','I|'+c.id], ['✓ Done','chDone',c.id]]); });
   // drivers who said no
   S.loads.filter(l => l.declined && !l.driverId && isOpen(l)).forEach(l => add('red', 'dec'+l.id, `${esc(l.declined.name)} can't do ${lb(l)} (${site(l)})${l.declined.reason?` — “${esc(l.declined.reason)}”`:''}. It needs another driver.`, [['Assign','openRow',l.id]]));
   for(const l of L){
@@ -1364,6 +1502,8 @@ function assistItems(){
   // fleet dates
   const due = officeStarted ? dueItems() : [];
   if(due.length){ const over = due.filter(x=>x.st==='over'); add(over.length ? 'orange' : 'yellow', 'due'+due.map(x=>x.key).join(), `${due.length} fleet date${due.length>1?'s':''} coming up — ${esc(due[0].u.no||due[0].u.id||'')} ${esc(due[0].label)} ${due[0].d<0?`was due ${-due[0].d} days ago`:due[0].d===0?'is due today':`in ${due[0].d} days`}${due.length>1?' and more':''}.`, [['🔔 See all','dueList','']]); }
+  (S.loads||[]).filter(l => l.tentative && isOpen(l)).forEach(l => add('orange', 'tent'+l.id, `📝 ${esc(l.tentative.by)}'s note mentions another job: “${esc(l.tentative.text)}” — I made a draft load ${esc(l.loadNo)} for ${esc(mdY(loadDate(l)))}. Check and confirm.`, [['Open','openRow',l.id],['✓ Confirm','tentOk',l.id],['Delete','tentDel',l.id]]));
+  noteItems(now).slice(0,5).forEach(x => add('yellow', 'note'+x.t+x.n.at, `🗒 ${esc(String(x.n.by||'').split(' ')[0])} left a note on ${x.what}: “${esc(x.n.t.slice(0,100))}”`, [['Open','noteOpen',x.t],['Seen','noteSeen','note'+x.t+x.n.at]]));
   const sn = snoozed(), rank = {red:0, orange:1, yellow:2};
   return out.filter(x => !(sn[x.key] > now)).sort((a,b)=>rank[a.lvl]-rank[b.lvl]);
 }
@@ -1376,12 +1516,13 @@ function assistBar(){
   setTimeout(() => { bar.style.maxWidth = $('#main').classList.contains('wide') ? 'none' : '1100px'; }, 0);
   const items = assistItems();
   if(!can('dispatch') && !can('manager')){ bar.innerHTML = ''; return; }
-  const red = items.filter(x=>x.lvl==='red').length, open = S.assistOpen ?? (red > 0);
+  const red = items.filter(x=>x.lvl==='red').length, open = !!S.assistOpen;
   const dot = {red:'🔴', orange:'🟠', yellow:'🟡'};
   const hi = new Date().getHours(), hello = hi < 12 ? 'Good morning' : hi < 17 ? 'Good afternoon' : 'Good evening';
   const head = !items.length ? `✅ ${hello}, ${esc((ME()||'').split(' ')[0])}. All loads look good — nothing needs you right now.`
     : `${hello}, ${esc((ME()||'').split(' ')[0])}. ${red ? `<b style="color:var(--bad)">${red} urgent</b>${items.length>red?' and ':''}` : ''}${items.length>red ? `${items.length-red} to check` : ''}.`;
-  bar.innerHTML = `<div class="assist ${red?'hot':''}"><div class="ahead" data-act="assistToggle"><span>🤖 <b>Assistant</b> · ${head}</span>${items.length?`<span class="small muted">${open?'Hide ▲':'Show ▼'}</span>`:''}</div>
+  const peek = !open && items.length ? ` <span class="apeek">— ${dot[items[0].lvl]} ${items[0].text.replace(/<[^>]+>/g,'')}</span>` : '';
+  bar.innerHTML = `<div class="assist ${red?'hot':''}"><div class="ahead" data-act="assistToggle"><span class="ahtxt">🤖 <b>Assistant</b> · ${head}${peek}</span>${items.length?`<span class="small muted" style="white-space:nowrap">${open?'Hide ▼':'Show all ▲'}</span>`:''}</div>
     ${open && items.length ? `<div class="alist">${items.slice(0, S.assistAll ? 30 : 3).map(x=>`<div class="aitem ${x.lvl}"><span class="atxt" title="${esc(x.text.replace(/<[^>]+>/g,''))}">${dot[x.lvl]} ${x.text}</span><span class="abtn">${x.btns.map(([t,a,i])=>`<button class="btn sm ${a==='chCancel'?'':'pri'}" ${a==='chCancel'?'style="color:var(--bad)"':''} data-act="${a}" data-id="${esc(i)}">${t}</button>`).join('')}<button class="btn sm" title="Hide for 1 hour" data-act="assistSnooze" data-id="${esc(x.key)}">Later</button></span></div>`).join('')}${items.length>3?`<div class="amore"><a href="#" data-act="assistAll">${S.assistAll ? 'Show only top 3 ▲' : `Show all ${items.length} ▼`}</a></div>`:''}</div>` : ''}</div>`;
 }
 function remBar(){
@@ -1775,7 +1916,7 @@ function render(){
   if($('#flbadge')) $('#flbadge').innerHTML = fd ? `<span class="badge">${fd}</span>` : '';
   const iw = can('hr') ? (S.invoices||[]).filter(v=>v.status==='Submitted').length : 0;
   if($('#invbadge')) $('#invbadge').innerHTML = iw ? `<span class="badge">${iw}</span>` : '';
-  if(officeStarted){ remBar(); assistBar(); }
+  if(officeStarted){ remBar(); assistBar(); setTimeout(xlTitles, 0); }
   const od = can('hr') ? arAll().filter(v=>v.overdue).length : 0;
   if($('#arbadge')) $('#arbadge').innerHTML = od ? `<span class="badge">${od}</span>` : '';
   $('#fab').style.display = 'none';
@@ -1830,10 +1971,36 @@ function boardView(){
     ${list.length?'':'<div class="empty">No loads match.</div>'}
     ${sheetLists()}`;
 }
+// ---------- 📊 Excel-style grid (Month, All loads, Day, Dispatched loads) ----------
+const XL_DEF = 140;
+const xlGet = key => { try{ return JSON.parse(localStorage.getItem('xl_'+key)||'{}'); }catch(e){ return {}; } };
+const xlSet = (key, v) => localStorage.setItem('xl_'+key, JSON.stringify(v));
+function xlHead(key, labels){                      // <colgroup> + header row with resize handles
+  const P = xlGet(key), W = P.w || {}, ws = labels.map(l => W[l] || XL_DEF), total = ws.reduce((a,b)=>a+b,0);
+  return {attrs: `class="ds hr xl ${P.wrap?'wrap':''}" data-xl="${key}" style="width:${total}px"`,
+    head: `<colgroup>${ws.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${labels.map((l,i)=>`<th title="${esc(l)}">${l}<span class="rsz" data-xl="${key}" data-i="${i}" data-l="${esc(l)}" title="Drag to resize · double-click to fit"></span></th>`).join('')}</tr></thead>`};
+}
+function xlBar(key){
+  const P = xlGet(key);
+  return `<div class="xlbar"><button class="btn sm ${P.wrap?'pri':''}" data-act="xlWrap" data-id="${key}" title="Show long text on several lines">↵ Wrap text</button><button class="btn sm" data-act="xlReset" data-id="${key}" title="All columns back to the same width">↔ Equal widths</button><span class="small muted">Drag a column edge to resize · double-click an edge to fit</span></div>`;
+}
+function xlTitles(){ document.querySelectorAll('table.xl:not(.wrap) td').forEach(td => { if(!td.title && td.scrollWidth > td.clientWidth + 1) td.title = td.innerText.trim(); }); }
+let xlDrag = null;
+document.addEventListener('pointerdown', e => { const h = e.target.closest?.('.rsz'); if(!h) return; e.preventDefault(); e.stopPropagation();
+  const tbl = h.closest('table'), col = tbl.querySelectorAll('col')[+h.dataset.i];
+  xlDrag = {h, tbl, col, x: e.clientX, w: col.getBoundingClientRect().width || parseFloat(col.style.width) || XL_DEF, tw: tbl.getBoundingClientRect().width}; document.body.classList.add('xlresizing'); });
+document.addEventListener('pointermove', e => { if(!xlDrag) return; const w = Math.max(50, Math.round(xlDrag.w + e.clientX - xlDrag.x));
+  xlDrag.col.style.width = w + 'px'; xlDrag.tbl.style.width = (xlDrag.tw + w - xlDrag.w) + 'px'; });
+document.addEventListener('pointerup', () => { if(!xlDrag) return; const {h, col} = xlDrag, P = xlGet(h.dataset.xl); P.w = P.w || {}; P.w[h.dataset.l] = Math.round(parseFloat(col.style.width)); xlSet(h.dataset.xl, P); xlDrag = null; document.body.classList.remove('xlresizing'); setTimeout(xlTitles, 0); });
+document.addEventListener('click', e => { if(e.target.closest?.('.rsz')){ e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('dblclick', e => { const h = e.target.closest?.('.rsz'); if(!h) return; e.preventDefault();
+  const tbl = h.closest('table'), i = +h.dataset.i; let max = 60;
+  tbl.querySelectorAll('tr').forEach(tr => { if(tr.classList.contains('dayrow')) return; const c = tr.children[i]; if(!c) return; const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit'; m.textContent = c.innerText; c.appendChild(m); max = Math.max(max, m.offsetWidth + 22); m.remove(); });
+  const P = xlGet(h.dataset.xl); P.w = P.w || {}; P.w[h.dataset.l] = Math.min(520, max); xlSet(h.dataset.xl, P); render(); });
 // ---------- daily + monthly views (everyone) ----------
 const ovMatch = l => !S.ovTruck || (l.driverId||l.planDriverId)===S.ovTruck;
 function truckFilter(){
-  return `<select id="ovTruck" style="width:auto"><option value="">All trucks</option>${S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true})).map(d=>`<option value="${d.id}" ${S.ovTruck===d.id?'selected':''}>${esc(d.truck?d.truck+' · '+d.name:d.name)}</option>`).join('')}</select>`;
+  return `<select id="ovTruck" style="width:auto"><option value="">All trucks</option>${S.drivers.concat(S.pastDrivers||[]).slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true})).map(d=>`<option value="${d.id}" ${S.ovTruck===d.id?'selected':''}>${esc(d.truck?d.truck+' · '+d.name:d.name)}</option>`).join('')}</select>`;
 }
 // ---------- ⚖️ Driver balance: revenue, work days and days off per driver, per month ----------
 // revenue of a load: HR's typed price (Dispatched loads) wins, otherwise the customer rate from Customer billing
@@ -1860,7 +2027,7 @@ const drvLink = (id, label) => id ? `<a href="#" class="drvlink" data-act="drvFi
 
 // ---------- 🧑‍✈️ Driver file: everything about one driver on one page ----------
 function driverFile(id){
-  const d = S.drivers.find(x=>x.id===id); if(!d) return;
+  const d = drvAny(id); if(!d) return;
   S.dfId = id; const ym = S.dfMon || (S.dfMon = todayYmd().slice(0,7)), M = drvMonth(d, ym, !!S.balSat);
   const open = S.loads.filter(l=>l.driverId===id && isOpen(l)).sort((a,b)=>loadDate(a).localeCompare(loadDate(b)));
   const fleet = S.drivers.filter(x=>x.active!==false && x.truck).map(x=>drvMonth(x, ym, !!S.balSat).rev), avg = fleet.length ? fleet.reduce((a,b)=>a+b,0)/fleet.length : 0;
@@ -1876,6 +2043,10 @@ function driverFile(id){
   openSheet(`<h2>🧑‍✈️ ${esc(d.name)} <button class="x" data-act="close">×</button></h2>
     <div class="row small" style="gap:12px;margin-bottom:8px">${d.truck?`<span>🚛 Truck <b>${esc(d.truck)}</b></span>`:''}${d.trailer?`<span>Trailer <b>${esc(d.trailer)}</b></span>`:''}${d.phone?`<a href="tel:${esc(d.phone)}">📞 ${esc(d.phone)}</a>`:''}${M.offToday?'<span class="warnmark">Off today</span>':''}
       <span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" data-act="msgDriver" data-id="${id}">💬 Message</button>${can('manager')||can('dispatch')?`<button class="btn sm" data-act="editDriver" data-id="${id}">Edit</button>`:''}</span></div>
+    ${d.left?`<div class="card" style="cursor:default;border-color:var(--line);background:var(--panel2)"><b>🚪 Left the company</b> — last day ${esc(mdY(d.left.lastDay||''))}${d.lastTruck?' · was Truck '+esc(d.lastTruck):''}${can('manager')&&d.left.reason?`<div class="small">Reason: ${esc(d.left.reason)}</div>`:''}<div class="small muted">Marked by ${esc(d.left.by||'')} · ${fmt(d.left.at)}. He can't sign in. All his history below is kept.</div>
+      <div class="row" style="gap:6px;margin-top:6px">${can('manager')?`<button class="btn sm pri" data-act="drvRehire" data-id="${id}">Rehire</button><button class="btn sm" style="color:var(--bad)" data-act="drvPurge" data-id="${id}">Delete forever…</button>`:''}</div></div>`:''}
+    <div class="row" style="margin:-2px 0 8px"><button class="btn sm" data-act="drvExport" data-id="${id}">📄 Download driver file (Excel)</button></div>
+    <div class="card" style="cursor:default;margin-bottom:8px"><div class="row"><b style="flex:1">📄 Documents</b>${d.left?'':`<button class="btn sm" data-act="docAdd" data-id="${id}">+ Add</button>`}</div>${docRows((S.docs||[]).filter(dc=>docFor(dc, d)), true)}</div>
     ${tags.length?`<div class="card" style="cursor:default;border-color:var(--bad);background:var(--badbg)"><b style="color:var(--bad)">🚫 Red tag:</b> <span class="small">${esc(redTagTxt(tags))}</span></div>`:''}
     <div class="daybar"><button class="btn sm" data-act="dfMon" data-id="-1">◀</button><span class="dname" style="min-width:140px;text-align:center">${monthTitle(ym)}</span><button class="btn sm" data-act="dfMon" data-id="1">▶</button>${ym!==todayYmd().slice(0,7)?'<button class="btn sm" data-act="dfMon" data-id="0">This month</button>':''}</div>
     <div class="dfcards">${card(money2(M.rev), `revenue${rank&&fleet.length>1?` · #${rank} of ${fleet.length}`:''}`)}${card(avg?`${M.rev>=avg?'+':'−'}${money2(Math.abs(M.rev-avg)).replace('$','$')}`:'—', 'vs fleet average', avg && M.rev<avg*0.85?'low':'')}${card(M.ls.length, `loads · ${M.delivered} delivered`)}${card(money2(M.perDay), 'per day worked')}${card(M.worked, 'days worked')}${card(M.off, 'time off', 'off')}${card(M.idle, 'no work given', M.idle?'low':'')}${card(noBol, 'missing BOL', noBol?'low':'')}</div>
@@ -1968,16 +2139,20 @@ function monthList(L){
   const upcoming = rest.filter(l=>loadDate(l)>today).sort((a,b)=>loadDate(a).localeCompare(loadDate(b)) || byTruck(a,b));
   const past = rest.filter(l=>loadDate(l)<today).sort((a,b)=>loadDate(b).localeCompare(loadDate(a)) || byTruck(a,b));
   const dayLabel = d => new Date(d+'T12:00').toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'});
-  const row = l => { const d = loadDate(l); return `<tr class="${l.status==='Cancelled'?'cxl':''}" style="cursor:pointer" data-act="${can('dispatch')?'openRow':'calDay'}" data-id="${can('dispatch')?l.id:d}"><td>${esc(mdY(d))}</td><td><b>${esc(l.loadNo)}</b></td><td>${esc(truckOf(l.driverId||l.planDriverId))}</td><td>${esc((l.driverId||l.planDriverId)?driverName(l.driverId||l.planDriverId):'—')}</td><td>${esc(placeTxt(l.pickup))}</td><td>${esc(placeTxt(l.delivery))}</td><td>${esc(l.pin)}</td><td>${esc(l.material)}</td><td>${l.qty?esc(l.qty)+' T':''}</td><td>${esc(l.trailer)}</td><td>${pill(l.status)}</td></tr>`; };
-  const head = (txt, cls) => `<tr class="dayrow ${cls||''}"><td colspan="11">${txt}</td></tr>`;
-  const byDay = (list) => { let day = '', out = ''; for(const l of list){ const d = loadDate(l); if(d!==day){ day = d; const n = list.filter(x=>loadDate(x)===d && x.status!=='Cancelled').length; out += head(`<b>${esc(dayLabel(d))}</b> <span class="small muted">· ${n} load${n===1?'':'s'}</span>`); } out += row(l); } return out; };
+  const cols = sheetCols(true), MH = {date:'Date',truck:'Truck',driver:'Driver',pickup:'Pickup from',delivery:'Delivery address',pin:'PIN no',material:'Material',qty:'Qty (T)',trailer:'Trailer',notes:'Special instructions',onote:'Office notes',status:'Status'};
+  const row = (l, shade) => { const d = loadDate(l), dv = l.driverId||l.planDriverId;
+    const C = {date:esc(mdY(d)), truck:esc(truckOf(dv)), driver:esc(dv?driverName(dv):'—'), pickup:esc(placeTxt(l.pickup)), delivery:esc(placeTxt(l.delivery)), pin:esc(l.pin), material:esc(l.material), qty:l.qty?esc(l.qty)+' T':'', trailer:esc(l.trailer), notes:esc(l.notes), onote:noteCell('L|'+l.id, l.onotes), status:pill(l.status)};
+    return `<tr class="${l.status==='Cancelled'?'cxl':''} ${shade?'dshade':''}" style="cursor:pointer" data-act="${can('dispatch')?'openRow':'calDay'}" data-id="${can('dispatch')?l.id:d}"><td><b>${esc(l.loadNo)}</b>${cols.includes('date')?'':`<div class="small muted">${esc(dayLabel(d))}</div>`}</td>${cols.map(k=>`<td>${C[k]}</td>`).join('')}</tr>`; };
+  const head = (txt, cls) => `<tr class="dayrow ${cls||''}"><td colspan="${cols.length+1}">${txt}</td></tr>`;
+  const byDay = (list) => { let day = '', shade = true, out = ''; for(const l of list){ const d = loadDate(l); if(d!==day){ day = d; shade = !shade; } out += row(l, shade); } return out; };   // one colour per day, no blank day lines
   let out = '';
-  if(waiting.length) out += head(`<b>⚠️ Still waiting — not sent (${waiting.length})</b> <span class="small">past date, no driver yet</span>`, 'waitrow') + waiting.map(row).join('');
-  if(todays.length) out += head(`<b>📍 Today · ${esc(dayLabel(today))}</b> <span class="small muted">· ${todays.filter(x=>x.status!=='Cancelled').length} load${todays.length===1?'':'s'}</span>`, 'todayrow') + todays.map(row).join('');
+  if(waiting.length) out += head(`<b>⚠️ Still waiting — not sent (${waiting.length})</b> <span class="small">past date, no driver yet</span>`, 'waitrow') + waiting.map(l=>row(l)).join('');
+  if(todays.length) out += head(`<b>📍 Today · ${esc(dayLabel(today))}</b> <span class="small muted">· ${todays.filter(x=>x.status!=='Cancelled').length} load${todays.length===1?'':'s'}</span>`, 'todayrow') + todays.map(l=>row(l)).join('');
   if(upcoming.length) out += head('<b>⏭ Coming up</b>') + byDay(upcoming);
   if(past.length) out += head('<b>Earlier</b> <span class="small muted">newest first</span>') + byDay(past);
   const total = waiting.length + rest.length;
-  return `<div class="tbl-wrap"><table class="ds hr mlist fit"><thead><tr><th>Date</th><th>Load #</th><th>Truck</th><th>Driver</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty (T)</th><th>Trailer</th><th>Status</th></tr></thead><tbody>${out}</tbody></table></div>${total?'':'<div class="empty">No loads this month.</div>'}`;
+  const X = xlHead('month', ['Load #', ...cols.map(k=>MH[k])]);
+  return `${xlBar('month')}<div class="tbl-wrap xlwrap"><table ${X.attrs.replace('class="ds hr xl', 'class="ds hr xl mlist')}>${X.head}<tbody>${out}</tbody></table></div>${total?'':'<div class="empty">No loads this month.</div>'}`;
 }
 function dayRO(){
   if(!S.day) S.day = todayYmd();
@@ -1987,7 +2162,7 @@ function dayRO(){
       ${S.day!==todayYmd()?'<button class="btn sm" data-act="day" data-id="0">Today</button>':''}<span class="dname">${esc(dn)}</span>
       <div class="seg" style="display:flex;margin-left:8px"><button class="act" data-act="ovMode" data-id="day">Day</button><button data-act="ovMode" data-id="month">Month</button></div>
       <span style="margin-left:auto">${truckFilter()}</span></div>
-    <div class="tbl-wrap"><table class="ds hr fit"><thead><tr><th>Load #</th><th>Truck</th><th>Driver</th><th>Pickup from</th><th>Delivery address</th><th>PIN no</th><th>Material</th><th>Qty (T)</th><th>Trailer</th><th>Status</th></tr></thead>
+    ${(()=>{ const X = xlHead('day', ['Load #','Truck','Driver','Pickup from','Delivery address','PIN no','Material','Qty (T)','Trailer','Status']); return `${xlBar('day')}<div class="tbl-wrap xlwrap"><table ${X.attrs}>${X.head}`; })()}
     <tbody>${rows.map(l=>`<tr class="${l.status==='Cancelled'?'cxl':''}"><td><b>${esc(l.loadNo)}</b></td><td>${esc(truckOf(l.driverId||l.planDriverId))}</td><td>${esc((l.driverId||l.planDriverId)?driverName(l.driverId||l.planDriverId):'—')}</td><td>${esc(placeTxt(l.pickup))}</td><td>${esc(placeTxt(l.delivery))}</td><td>${esc(l.pin)}</td><td>${esc(l.material)}</td><td>${l.qty?esc(l.qty)+' T':''}</td><td>${esc(l.trailer)}${redTags(l.trailer).length&&isOpen(l)?' <b style="color:var(--bad)">🚫</b>':''}</td><td>${pill(l.status)}</td></tr>`).join('')}</tbody></table></div>
     ${rows.length?'':'<div class="empty">No loads this day.</div>'}`;
 }
@@ -2023,7 +2198,7 @@ function hrView(){
   const priced = base.filter(l=>parseFloat(l.price)>0);
   const priceTotal = priced.reduce((t,l)=>t+parseFloat(l.price),0);
   const mName = m => m==='all' ? 'All time' : new Date(m+'-15T12:00').toLocaleDateString([], {month:'long', year:'numeric'});
-  const trucks = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  const trucks = S.drivers.concat(S.pastDrivers||[]).sort((a,b)=>String(truckOf(a.id)||'~').localeCompare(String(truckOf(b.id)||'~'),undefined,{numeric:true}));
   const tick = (on, act, id, label, title='') => `<button class="ritem ${on?'done':''}" style="margin:0;padding:6px 10px;width:auto" data-act="${act}" data-id="${id}" title="${esc(title)}"><span class="rbox">${on?'✓':''}</span><span>${label}</span></button>`;
   // BOL photo: ticks itself when the driver sends one; HR can tick it by hand if he didn't
   const photoCell = l => photoAuto(l)
@@ -2034,7 +2209,7 @@ function hrView(){
   const priceCell = l => `<span class="small muted">$</span> <input class="hrprice" data-price="${l.id}" inputmode="decimal" placeholder="0.00" value="${esc(l.price||'')}">`;
   const cols = [['Date',l=>esc(loadDate(l))],['Load #',l=>esc(l.loadNo)],['Bill # (B…)', l=>`<input class="hrbill" data-billno="${l.id}" placeholder="B107178" value="${esc(l.billNo||'')}">`],['Price ($)', priceCell],['Truck',l=>esc(truckOf(l.driverId))],['Driver',l=>esc(driverName(l.driverId))],
     ['Delivery address',l=>`<div class="wrapcell">${esc(placeTxt(l.delivery))}</div>`],['PIN no',l=>esc(l.pin||'')],['Material',l=>`<div class="wrapcell">${esc(l.material||'')}</div>`],['Qty (T)',l=>l.qty?esc(l.qty)+' T':''],['Status',l=>pill(l.status)],
-    ['BOL photo', photoCell], ['Originals', origCell]];
+    ['BOL photo', photoCell], ['Originals', origCell], ['Office notes', l=>noteCell('L|'+l.id, l.onotes)]];
   const chips = [['all','All'],['nophoto',`No BOL photo (${base.length-photoN})`],['noorig',`No originals (${base.length-origN})`],['noprice',`No price (${base.length-priced.length})`],['done','Complete']]
     .map(([k,t])=>`<button class="chip ${S.hrShow===k?'act':''}" data-act="hrShow" data-id="${k}">${t}</button>`).join('');
   return `<div class="daybar">
@@ -2044,7 +2219,7 @@ function hrView(){
       <button class="btn pri sm" data-act="hrExport" style="margin-left:auto">⬇ Export to Excel</button>
     </div>
     <div class="chips">${chips}</div>
-    <div class="tbl-wrap"><table class="ds hr"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead>
+     ${(()=>{ const X = xlHead('hr', cols.map(c=>c[0])); return `${xlBar('hr')}<div class="tbl-wrap xlwrap"><table ${X.attrs}>${X.head}`; })()}
       <tbody>${list.map(l=>`<tr class="${hasPhoto(l)&&hasOriginals(l)?'sent':''}">${cols.map(([,f])=>`<td>${f(l)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${list.length?'':'<div class="empty">Nothing here.</div>'}
     <div class="small muted" style="margin-top:8px">BOL photo ticks itself when the driver sends one — tick it yourself if you got the BOL another way. Tick Originals when the signed paperwork is dropped off. Tap a ticked box again to undo.</div>`;
@@ -2068,7 +2243,7 @@ function stLines(month, drv){
     .map(l => ({loadId:l.id, date:loadDate(l), loadNo:l.loadNo||'', billNo:l.billNo||'', ticket:l.bolNo||l.loadNo||'', pin:l.pin||'', origin:placeTxt(l.pickup), dest:placeTxt(l.delivery), qty:l.qty||'', pay:+l.price||0, priced:parseFloat(l.price)>0}));
 }
 function stBuild(month, drv){
-  const d = S.drivers.find(x=>x.id===drv)||{};
+  const d = drvAny(drv)||{};
   const saved = S.statements[stId(month, drv)] || {};
   const lines = stLines(month, drv);
   return {saved, missing: lines.filter(l=>!l.priced), st: {month, driverId:drv, truck:d.truck||'', name:d.name||'', address:d.address||'', company: (multiCo() && (COS().find(c=>c.id===drvCo(d))||{}).header) || S.settings.stmtCompany || DEFAULT_COMPANY,
@@ -2078,14 +2253,14 @@ function statementsView(){
   const months = [...new Set(S.loads.filter(isBillable).map(l=>loadDate(l).slice(0,7)).filter(Boolean).concat([todayYmd().slice(0,7)]))].sort().reverse();
   if(!S.stMonth || !months.includes(S.stMonth)) S.stMonth = months[0];
   const M = S.stMonth;
-  const drivers = S.drivers.slice().sort((a,b)=>String(a.truck||'~').localeCompare(String(b.truck||'~'),undefined,{numeric:true}));
+  const drivers = S.drivers.concat(S.pastDrivers||[]).sort((a,b)=>String(truckOf(a.id)||'~').localeCompare(String(truckOf(b.id)||'~'),undefined,{numeric:true}));
   const head = `<div class="daybar"><select id="stMonth" style="width:auto">${months.map(m=>`<option value="${m}" ${m===M?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>
     <span class="dname">Driver pay statements</span>${S.stDriver?`<button class="btn sm" data-act="stOpen" data-id="">‹ All drivers</button>`:''}</div>`;
   if(!S.stDriver){
     const rows = drivers.map(d => {
       const {st, saved, missing} = stBuild(M, d.id); const T = stmtTotals(st);
       if(!st.lines.length && !missing.length && !saved.deductions?.length) return '';
-      return `<tr><td><b>${esc(d.truck||'—')}</b></td><td>${esc(d.name)}</td><td>${st.lines.length+missing.length}</td><td>${missing.length?`<span class="warnmark">${missing.length} not priced</span>`:'✅'}</td>
+      return `<tr><td><b>${esc(truckOf(d.id)||'—')}</b></td><td>${esc(d.name)}${d.left?' <span class="small muted">(left)</span>':''}</td><td>${st.lines.length+missing.length}</td><td>${missing.length?`<span class="warnmark">${missing.length} not priced</span>`:'✅'}</td>
         <td class="r">${money2(T.pay)}</td><td class="r">${money2(T.ded)}</td><td class="r"><b>${money2(T.net)}</b></td>
         <td>${saved.publishedAt?`<span class="okmark">Sent ${new Date(saved.publishedAt).toLocaleDateString()}</span>`:'<span class="muted">Draft</span>'}</td>
         <td class="r">${saved.paidAmount!=null?`<b>${money2(saved.paidAmount)}</b>${Math.abs(saved.paidAmount-T.net)>0.005?`<div class="small warnmark">diff ${money2(saved.paidAmount-T.net)}</div>`:''}`:'<span class="muted">—</span>'}</td>
@@ -2312,9 +2487,10 @@ function sheetRows(list, withDate){
       qty: `<td><div class="qtyw"><input class="w-qty" data-f="qty" data-id="${l.id}" inputmode="decimal" value="${esc(l.qty)}"><span>T</span></div></td>`,
       trailer: `<td><select class="w-trl" data-f="trailer" data-id="${l.id}" data-prev="${esc(l.trailer)}">${trailerOptions(l.trailer||'')}</select></td>`,
       notes: `<td><textarea data-f="notes" data-id="${l.id}" rows="1">${esc(l.notes)}</textarea></td>`,
-      status: `<td style="white-space:nowrap">${l.custAlert&&l.status!=='Cancelled'?`<div class="bchip bad" title="${esc(l.custAlert.text||'')}">📧 ${l.custAlert.kind==='cancel'?'Customer: CANCEL?':'Customer: CHANGE?'}</div>`:''}${isSeaspan(l)&&l.status!=='Cancelled'?`<div class="bchip ${ssMissing(l)&&isOpen(l)?'bad':''}" title="Seaspan BOL">🚢 ${ssMissing(l)?'Seaspan BOL missing':esc(ssTxt(l))}</div>`:''}${isBorder(l)&&l.status!=='Cancelled'?`<div class="bchip ${borderMissing(l).length&&isOpen(l)?'bad':''}" title="ACE = into the US · ACI = back into Canada">🛃 ACE ${mfTag(l,'ace')} ACI ${mfTag(l,'aci')}</div>`:''}${done ? pill(l.status)+(l.diverted&&!l.diverted.ack&&isOpen(l)?'<div class="small warnmark" style="display:block;margin-top:2px">📍 diverted — not seen yet</div>':'')+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>${l.declined?`<div class="small warnmark" style="display:block;margin-top:2px">🙅 ${esc(l.declined.name)} can't do it</div>`:''}`}</td>`};
+      onote: `<td class="onotec">${noteCell('L|'+l.id, l.onotes)}</td>`,
+      status: `<td style="white-space:nowrap">${l.tentative?`<div class="bchip warn" title="${esc(l.tentative.text||'')}">📝 From ${esc(l.tentative.by)}'s note — check</div>`:''}${l.custAlert&&l.status!=='Cancelled'?`<div class="bchip bad" title="${esc(l.custAlert.text||'')}">📧 ${l.custAlert.kind==='cancel'?'Customer: CANCEL?':'Customer: CHANGE?'}</div>`:''}${isSeaspan(l)&&l.status!=='Cancelled'?`<div class="bchip ${ssMissing(l)&&isOpen(l)?'bad':''}" title="Seaspan BOL">🚢 ${ssMissing(l)?'Seaspan BOL missing':esc(ssTxt(l))}</div>`:''}${isBorder(l)&&l.status!=='Cancelled'?`<div class="bchip ${borderMissing(l).length&&isOpen(l)?'bad':''}" title="ACE = into the US · ACI = back into Canada">🛃 ACE ${mfTag(l,'ace')} ACI ${mfTag(l,'aci')}</div>`:''}${done ? pill(l.status)+(l.diverted&&!l.diverted.ack&&isOpen(l)?'<div class="small warnmark" style="display:block;margin-top:2px">📍 diverted — not seen yet</div>':'')+(l.bolNo?`<div class="small okmark" style="margin-top:2px">📄 BOL ${esc(l.bolNo)}${l.bolMismatch?' ⚠️':''}</div>`:needsBol(l)?'<div class="small warnmark" style="margin-top:2px;display:block">📄 no BOL</div>':'')+(l.sentBy?`<div class="small muted" style="margin-top:2px">by ${esc(l.sentBy)}</div>`:'') : `<button class="sendbtn" data-act="sendRow" data-id="${l.id}">Send ➤</button>${l.declined?`<div class="small warnmark" style="display:block;margin-top:2px">🙅 ${esc(l.declined.name)} can't do it</div>`:''}`}</td>`};
     return `<tr class="${done?'sent':''}">
-      <td class="num">${i+1}${l.source==='email'?'<div title="From email">📧</div>':''}</td>
+      <td class="num">${i+1}${l.source==='email'?'<div title="From email">📧</div>':''}${l.round?`<div class="rchip" title="Round ${l.round} of the day${l.preload?' (preload)':''}">R${l.round}</div>`:''}</td>
       ${sheetCols(withDate).map(k => C[k]).join('')}
       <td style="white-space:nowrap"><button class="iconbtn" title="Open details" data-act="openRow" data-id="${l.id}">⋯</button>${done?'':`<button class="iconbtn" title="Delete row" data-act="delRow" data-id="${l.id}">🗑</button>`}${locked(l)?'<div title="Delivered — only a manager can change it">🔒</div>':''}</td>
     </tr>`;
@@ -2322,7 +2498,7 @@ function sheetRows(list, withDate){
   return list.map((l,i) => { const h = row(l,i); return locked(l) ? h.replace(/<(input|select|textarea) /g, '<$1 disabled ') : h; }).join('');
 }
 // columns can be moved (drag a header, or ⚙ Columns) and hidden — saved per person on this computer
-const SHEET_COLS = [['date','Date'],['truck','Truck #'],['driver','Driver'],['pickup','Pickup from'],['delivery','Delivery address'],['pin','PIN no'],['material','Material type'],['qty','Qty (T)'],['trailer','Trailer'],['notes','Special instructions'],['status','Send / status']];
+const SHEET_COLS = [['date','Date'],['truck','Truck #'],['driver','Driver'],['pickup','Pickup from'],['delivery','Delivery address'],['pin','PIN no'],['material','Material type'],['qty','Qty (T)'],['trailer','Trailer'],['notes','Special instructions'],['onote','Office notes'],['status','Send / status']];
 const COL_LABEL = Object.fromEntries(SHEET_COLS);
 function colPrefs(){ let p = {}; try{ p = JSON.parse(localStorage.getItem('sheetCols')||'{}'); }catch(e){}
   const all = SHEET_COLS.map(c=>c[0]), order = (p.order||[]).filter(k=>all.includes(k)); all.forEach(k=>{ if(!order.includes(k)) order.push(k); });
@@ -2334,7 +2510,7 @@ const sheetLists = () => sheetLists0 + placeLists();
 const sheetLists0 = `<datalist id="trList2"><option value="B-train"></option></datalist><datalist id="matList2"><option value="Fly ash"></option><option value="Cement"></option></datalist>`;
 function sheetView(){
   if(!S.day) S.day = todayYmd();
-  const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const rows = S.loads.filter(l => loadDate(l) === S.day).sort((a,b)=>((a.driverId||a.planDriverId||'')===(b.driverId||b.planDriverId||'') && a.round && b.round ? a.round-b.round : 0) || (a.createdAt||0)-(b.createdAt||0));
   const sent = rows.filter(isSent).length;
   const dn = new Date(S.day+'T12:00').toLocaleDateString([], {weekday:'long', month:'short', day:'numeric', year:'numeric'});
   return `${viewSwitch()}${declinedBar()}${emailReviewBar()}${bolBar()}
@@ -2513,6 +2689,8 @@ function borderBox(l){
 }
 function showLoad(id, refresh){
   const l = S.loads.find(x=>x.id===id); if(!l){ if(refresh) closeSheet(); return; }
+  const keepNote = $('#noteTxt')?.value || '', noteFocus = document.activeElement?.id === 'noteTxt'; S.noteInLoad = id;
+  setTimeout(() => { const t = $('#noteTxt'); if(t && keepNote && !t.value){ t.value = keepNote; if(noteFocus){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } }, 0);
   if(!refresh || S.openLoad!==id){
     if(S.podUnsub) S.podUnsub();
     S.pods=[]; S.openLoad=id;
@@ -2528,6 +2706,8 @@ function showLoad(id, refresh){
   const photos = S.pods.filter(p=>p.kind!=='sig'), sigs = S.pods.filter(p=>p.kind==='sig');
   openSheet(`<h2>Load #${esc(l.loadNo)} <button class="x" data-act="close">×</button></h2>
     <div class="row">${pill(l.status)} <span class="muted small">👤 ${l.driverId?drvLink(l.driverId):'—'}${l.sentBy?' · sent by '+esc(l.sentBy)+(l.sentAt?' '+fmt(l.sentAt):''):''}${l.source==='email'?' · 📧 from email':''}</span></div>
+    ${l.tentative?`<div class="card" style="cursor:default;margin-top:10px;border-color:var(--warnline);background:var(--warnbg)"><b>📝 Draft load from ${esc(l.tentative.by)}'s note</b><div class="small" style="margin:4px 0">“${esc(l.tentative.text)}”</div><div class="small muted">Fill in pickup, time and quantity, then confirm.</div><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" data-act="tentOk" data-id="${l.id}">✓ Confirm</button><button class="btn sm" data-act="tentDel" data-id="${l.id}">Delete</button></div></div>`:''}
+    <div class="card" style="cursor:default;margin-top:10px"><b>🗒 Office notes</b> <span class="small muted">— drivers don't see these</span>${noteBox('L|'+l.id)}</div>
     ${l.custAlert && l.status!=='Cancelled'?`<div class="card" style="cursor:default;border-color:var(--bad);background:var(--badbg);margin-top:10px"><b style="color:var(--bad)">📧 ${l.custAlert.kind==='cancel'?'Customer may have CANCELLED this load':'Customer asked for a CHANGE'}</b> <span class="small">${esc(l.custAlert.from||'')} · ${fmt(l.custAlert.at)}</span><div class="small" style="margin:4px 0">“${esc(l.custAlert.text||'')}”</div><div class="row" style="gap:6px">${l.custAlert.kind==='cancel'?`<button class="btn sm" style="color:var(--bad)" data-act="chCancel" data-id="${l.custAlert.inboxId}|${l.id}">❌ Cancel this load</button>`:''}<button class="btn sm" data-act="chRead" data-id="${l.custAlert.inboxId}">Read email</button><button class="btn sm pri" data-act="chDone" data-id="${l.custAlert.inboxId}">✓ Done</button></div></div>`:''}
     ${l.status==='Cancelled'?`<div class="card" style="cursor:default;border-color:var(--bad);background:var(--badbg);margin-top:10px"><b style="color:var(--bad)">❌ Cancelled</b> <span class="small">${fmt(l.cancelledAt)}${l.cancelledBy?' by '+esc(l.cancelledBy):''}</span>${l.cancelReason?`<div class="small">Reason: ${esc(l.cancelReason)}</div>`:''}</div>`:''}
     ${redTags(l.trailer).length && isOpen(l)?`<div class="card" style="cursor:default;border-color:var(--bad);background:var(--badbg);margin-top:10px"><b style="color:var(--bad)">🚫 Red-tagged trailer on this load:</b> <span class="small">${esc(redTagTxt(redTags(l.trailer)))}</span></div>`:''}
@@ -2683,7 +2863,7 @@ function loadForm(id){
 
 // ---------- drivers ----------
 function driversView(){
-  return `<div class="row" style="margin-bottom:12px"><div style="flex:1" class="muted small">${S.drivers.length} driver${S.drivers.length===1?'':'s'}</div><button class="btn pri" data-act="addDriver">+ Add driver</button></div>
+  return `<div class="row" style="margin-bottom:12px;gap:8px"><div style="flex:1" class="muted small">${S.drivers.length} driver${S.drivers.length===1?'':'s'}</div><button class="btn" data-act="docsOpen">📄 Documents${(S.docs||[]).length?' ('+S.docs.length+')':''}</button><button class="btn pri" data-act="addDriver">+ Add driver</button></div>
   <div class="list">${S.drivers.map(d=>{
     const cur = S.loads.filter(l=>l.driverId===d.id && isOpen(l)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
     return `<div class="item"><div class="ava">${esc((d.name||'?')[0].toUpperCase())}</div>
@@ -2691,10 +2871,17 @@ function driversView(){
       <div class="small">${cur?`#${esc(cur.loadNo)} ${pill(cur.status)}`:'<span class="muted">No active load</span>'}</div>
       ${d.phone?`<div class="small"><a href="tel:${esc(d.phone)}">${esc(d.phone)}</a></div>`:''}</div>
       <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-act="shareDriver" data-id="${d.id}">Setup link</button><button class="btn sm" data-act="editDriver" data-id="${d.id}">Edit</button></div></div>`;
-  }).join('') || '<div class="empty">No drivers yet.</div>'}</div>`;
+  }).join('') || '<div class="empty">No drivers yet.</div>'}</div>
+  ${(S.pastDrivers||[]).length ? `<details class="pastdrv" ${S.showPast?'open':''}><summary data-act="togglePast">🚪 Past drivers (${S.pastDrivers.length}) <span class="small muted">— left the company, history kept</span></summary>
+    <div class="list">${S.pastDrivers.slice().sort((a,b)=>(b.left.lastDay||'').localeCompare(a.left.lastDay||'')).map(d=>{
+      const n = (S.loadsAll||S.loads).filter(l=>l.driverId===d.id && l.status==='Delivered').length;
+      return `<div class="item" style="opacity:.85"><div class="ava" style="filter:grayscale(1)">${esc((d.name||'?')[0].toUpperCase())}</div>
+        <div class="grow"><b>${drvLink(d.id, d.name)}</b> <span class="muted small">${d.lastTruck?'was Truck '+esc(d.lastTruck):''}</span>
+        <div class="small muted">Left ${esc(mdY(d.left.lastDay||''))} · ${n} load${n===1?'':'s'} delivered</div></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-act="drvExport" data-id="${d.id}">📄 Download</button>${can('manager')?`<button class="btn sm" data-act="drvRehire" data-id="${d.id}">Rehire</button>`:''}</div></div>`; }).join('')}</div></details>` : ''}`;
 }
 function driverForm(id){
-  const d = id ? S.drivers.find(x=>x.id===id) : null;
+  const d = id ? drvAny(id) : null;
   openSheet(`<h2>${d?'Edit driver':'Add driver'} <button class="x" data-act="close">×</button></h2>
   <form id="df"><label>Name</label><input name="name" required value="${esc(d?.name)}">
   <div class="two"><div><label>Phone</label><input name="phone" type="tel" value="${esc(d?.phone)}"></div><div><label>Truck #</label><input name="truck" value="${esc(d?.truck)}"></div></div>
@@ -2704,7 +2891,7 @@ function driverForm(id){
   <label>Address (shown on pay statements)</label><input name="address" value="${esc(d?.address)}" placeholder="Street, City, Province, Postal code">
   <label>Driver PIN (4 digits)</label><input name="pin" inputmode="numeric" pattern="\\d{4}" required value="${esc(d?.pin||String(Math.floor(1000+Math.random()*9000)))}">
   <button class="btn pri" style="width:100%;margin-top:14px">Save</button>
-  ${d?`<button type="button" class="btn bad" style="width:100%;margin-top:8px" data-act="delDriver" data-id="${d.id}">Remove driver</button>`:''}</form>`);
+  ${d && !d.left ? `<button type="button" class="btn bad" style="width:100%;margin-top:8px" data-act="drvLeft" data-id="${d.id}">🚪 Driver left the company</button><div class="small muted" style="margin-top:4px">Keeps all his loads, pay and history. He can't sign in any more.</div>` : ''}</form>`);
   $('#drvTrailer').onchange = async e => { if(e.target.value==='__new'){ const v = await addTrailer(e.target); if(v) e.target.dataset.prev = v; } else e.target.dataset.prev = e.target.value; };
   $('#df').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
@@ -2919,8 +3106,47 @@ const actions = {
   colMove(v){ const [k, d] = String(v).split('|'), p = colPrefs(), i = p.order.indexOf(k), j = i + (+d); if(j<0 || j>=p.order.length) return;
     [p.order[i], p.order[j]] = [p.order[j], p.order[i]]; saveColPrefs(p.order, p.hidden); actions.colsOpen(); render(); },
   colReset(){ localStorage.removeItem('sheetCols'); actions.colsOpen(); render(); toast('Columns back to normal'); },
+  noteOpen(t){ S.noteInLoad = null; const {k, id} = noteRef(t); const o = k==='L' ? (S.loadsAll||S.loads).find(l=>l.id===id) : null;
+    openSheet(`<h2>🗒 Office notes ${o ? '· #'+esc(o.loadNo) : ''} <button class="x" data-act="close">×</button></h2><div class="small muted" style="margin-bottom:8px">Only office staff see these — dispatch, HR and managers. Drivers don't.</div>${noteBox(t)}${o?`<div style="margin-top:10px"><button class="btn sm" data-act="openRow" data-id="${id}">Open load</button></div>`:''}`);
+    setTimeout(()=>$('#noteTxt')?.focus(), 50); },
+  async noteSave(t){ const txt = ($('#noteTxt')?.value||'').trim(); if(!txt) return toast('Write something first');
+    const {k, id, ref} = noteRef(t), n = {t: txt.slice(0, 500), by: ME(), at: Date.now()};
+    try{ await updateDoc(ref, {onotes: arrayUnion(n)}); }catch(e){ return toast('Could not save note: '+(e.code||e.message)); }
+    const local = k==='L' ? (S.loadsAll||S.loads).filter(l=>l.id===id) : [...(S.custChanges||[]), ...(S.emailReview||[])].filter(x=>x.id===id);
+    local.forEach(o => { if(!(o.onotes||[]).some(x=>x.at===n.at)) o.onotes = [...(o.onotes||[]), n]; });
+    toast('🗒 Note added'); if(S.noteInLoad===id){ $('#noteTxt').value=''; showLoad(id); } else actions.noteOpen(t); render(); },
+  noteSeen(k){ const sn = snoozed(); sn[k] = Date.now() + 3650*864e5; localStorage.setItem('assistSnooze', JSON.stringify(sn)); assistBar(); },
+  async tentOk(id){ await updateDoc(doc(db,'loads',id), {tentative: deleteField(), onotes: arrayUnion({t:'Draft load confirmed', by: ME(), at: Date.now()})}); toast('✓ Load confirmed'); },
+  async tentDel(id){ const l = S.loads.find(x=>x.id===id); if(!l || !confirm(`Delete the draft load ${l.loadNo}?`)) return; await deleteDoc(doc(db,'loads',id)); closeSheet(); toast('Draft removed'); },
+  emPdf(id){ const r = (S.emailReview||[]).find(x=>x.id===id); if(!r?.pdf) return toast('No PDF on this email'); window.open(pdfUrl(r.pdf), '_blank'); },
+  docFromEmail(id){ const r = (S.emailReview||[]).find(x=>x.id===id); if(!r) return;
+    const title = String(r.subject||'').replace(/^\s*((fw|fwd|re)\s*:\s*)+/i,'').trim() || (r.name||'Document').replace(/\.pdf$/i,'');
+    docForm('I|'+id, {title, note: cleanNote(r.note||'').slice(0,200), to:'all'}); },
+  docAdd(who){ docForm('U|'+(who||''), {to: who ? [who] : 'all'}); },
+  docsOpen(){ openSheet(`<h2>📄 Documents <button class="x" data-act="close">×</button></h2><div class="small muted" style="margin-bottom:8px">Receipts, permits, insurance slips… Drivers see the ones meant for them in their app.</div>${docRows(S.docs||[], true)}<div style="margin-top:10px"><button class="btn pri" data-act="docAdd" data-id="">+ Add document</button></div>`); },
+  docOpen(id){ openDocFile(id); },
+  async docDel(id){ const dc = (S.docs||[]).find(x=>x.id===id); if(!dc || !confirm(`Remove “${dc.title}”? Drivers won't see it any more.`)) return;
+    const fs = await getDocs(query(collection(db,'files'), where('docId','==',id))); const b = writeBatch(db); fs.docs.forEach(f=>b.delete(f.ref)); b.delete(doc(db,'docs',id)); await b.commit(); toast('Document removed'); closeSheet(); },
+  async docSave(src){
+    const title = ($('#docTitle').value||'').trim(); if(!title) return toast('Give it a title');
+    const pick = document.querySelector('input[name=docTo]:checked')?.value === 'pick', ids = [...document.querySelectorAll('.docDrv:checked')].map(x=>x.value);
+    if(pick && !ids.length) return toast('Tick at least one driver');
+    let data, name, mime = 'application/pdf';
+    const [kind, sid] = src.split('|');
+    if(kind==='I'){ const r = (S.emailReview||[]).find(x=>x.id===sid); if(!r?.pdf) return toast('The PDF is gone from this email'); data = r.pdf; name = r.name || 'document.pdf'; }
+    else { const f = $('#docFile')?.files?.[0]; if(!f) return toast('Choose a file'); if(f.size > 700000) return toast('File is too big (max about 700 KB) — try a smaller photo or PDF');
+      data = await new Promise((ok,no)=>{ const rd = new FileReader(); rd.onload = () => ok(String(rd.result).split(',')[1]); rd.onerror = no; rd.readAsDataURL(f); }); name = f.name; mime = f.type || mime; }
+    const now = Date.now(), dref = doc(collection(db,'docs')), to = pick ? ids : 'all';
+    const meta = {title, name, mime, note: ($('#docNote').value||'').trim(), expires: $('#docExp').value||'', to, by: ME(), at: now, ...(kind==='I'?{fromEmail: sid}:{})};
+    const b = writeBatch(db); b.set(doc(collection(db,'files')), {docId: dref.id, name, mime, kind:'doc', data, ts: now}); b.set(dref, meta);
+    if(kind==='I') b.update(doc(db,'inbox',sid), {status:'done', kind:'doc', docId: dref.id, pdf: deleteField(), body: deleteField(), doneBy: ME()});
+    if($('#docMsg').checked) (to==='all' ? S.drivers : S.drivers.filter(d=>ids.includes(d.id))).forEach(d => b.set(doc(collection(db,'messages')), {driverId:d.id, from:'dispatch', who:ME(), auto:true, ts:now, readD:true, readR:false, text:`📄 New document: ${title}${meta.note?' — '+meta.note:''}. Open it in the app: Me → My documents.`}));
+    try{ await b.commit(); }catch(e){ return toast('Save failed: '+(e.code||e.message)); }
+    closeSheet(); toast(`📄 “${title}” saved for ${to==='all'?'all drivers':ids.length+' driver'+(ids.length>1?'s':'')}`); },
+  xlWrap(k){ const P = xlGet(k); P.wrap = !P.wrap; xlSet(k, P); render(); },
+  xlReset(k){ const P = xlGet(k); delete P.w; xlSet(k, P); render(); toast('Columns back to equal widths'); },
   assistAll(){ S.assistAll = !S.assistAll; assistBar(); },
-  assistToggle(){ const red = assistItems().some(x=>x.lvl==='red'); S.assistOpen = !(S.assistOpen ?? red); assistBar(); },
+  assistToggle(){ S.assistOpen = !S.assistOpen; assistBar(); },
   assistSnooze(k){ const sn = snoozed(); sn[k] = Date.now() + 3600e3; Object.keys(sn).forEach(x => { if(sn[x] < Date.now()) delete sn[x]; }); localStorage.setItem('assistSnooze', JSON.stringify(sn)); assistBar(); toast('Hidden for 1 hour'); },
   goLoads(){ S.tab = 'board'; render(); },
   msgDrv(id){ S.tab = 'chat'; S.chatDriver = id; render(); },
@@ -3012,7 +3238,7 @@ const actions = {
   },
   async mfRequest(id){
     const l = S.loads.find(x=>x.id===id); if(!l) return;
-    const d = S.drivers.find(x=>x.id===(l.driverId||l.planDriverId)) || {}, day = new Date(loadDate(l)+'T12:00').toLocaleDateString('en-CA',{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+    const d = drvAny(l.driverId||l.planDriverId) || {}, day = new Date(loadDate(l)+'T12:00').toLocaleDateString('en-CA',{weekday:'long', month:'long', day:'numeric', year:'numeric'});
     const need = ['ace','aci'].filter(k=>!mfOk(l,k)).map(k=>k.toUpperCase()), what = (need.length ? need : ['ACE','ACI']).join(' + ');
     const lines = [`Hi,`, ``, `Please file the ${what} eManifest${need.length===1?'':'s'} for this load:`, ``,
       `Date: ${day}${l.pickup?.time?' — pickup '+fmtT(l.pickup.time):''}`, `Truck: ${d.truck||'—'}`, `Driver: ${d.name||'—'}`, `Trailer: ${l.trailer||d.trailer||'—'}`,
@@ -3130,10 +3356,39 @@ const actions = {
     if(!B.length || !confirm(`Empty the recycle bin? ${B.length} load${B.length>1?'s':''} that never went to a driver will be deleted FOREVER with their PDFs and photos.\n\nThis can't be undone.`)) return;
     await eraseLoads(B.map(l=>l.id)); toast('Recycle bin emptied');
   },
-  async delDriver(id){
-    if(S.loads.some(l=>l.driverId===id && isOpen(l))){ alert('This driver still has active loads. Reassign or deliver them first.'); return; }
-    if(!confirm('Remove this driver?')) return; await deleteDoc(doc(db,'drivers',id)); closeSheet();
-  },
+  drvLeft(id){ const d = drvAny(id); if(!d) return;
+    if(S.loads.some(l=>l.driverId===id && isOpen(l))){ alert(`${d.name} still has active loads. Reassign or deliver them first.`); return; }
+    openSheet(`<h2>🚪 ${esc(d.name)} left the company <button class="x" data-act="close">×</button></h2>
+      <div class="small muted" style="margin-bottom:8px">Everything he did stays in the app — loads, pay statements, BOLs, PODs, time off, repairs, notes. He just can't sign in any more, and he's taken off the truck and driver lists.</div>
+      <label>Last day</label><input type="date" id="leftDay" value="${todayYmd()}" style="max-width:200px">
+      <label>Reason <span class="small muted">(only managers see this)</span></label><input id="leftWhy" placeholder="e.g. quit, let go, retired, moved">
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="close">Cancel</button><button class="btn bad" style="margin-left:auto" data-act="drvLeftSave" data-id="${id}">Mark as left</button></div>`); },
+  async drvLeftSave(id){ const d = drvAny(id); if(!d) return;
+    const left = {at: Date.now(), by: ME(), lastDay: $('#leftDay').value || todayYmd(), reason: ($('#leftWhy').value||'').trim()};
+    try{ await updateDoc(doc(db,'drivers',id), {left, lastTruck: d.truck || d.lastTruck || '', truck: '', pin: ''}); }catch(e){ return toast('Failed: '+(e.code||e.message)); }
+    closeSheet(); toast(`🚪 ${d.name} marked as left — history kept${d.truck?', Truck '+d.truck+' is free':''}`); },
+  async drvRehire(id){ const d = drvAny(id); if(!d || !can('manager')) return;
+    if(!confirm(`Rehire ${d.name}? He'll get a new PIN and can sign in again. All his old history is still there.`)) return;
+    await updateDoc(doc(db,'drivers',id), {left: deleteField(), truck: d.lastTruck || '', pin: String(Math.floor(1000+Math.random()*9000))});
+    toast(`${d.name} is back — check his truck and PIN`); setTimeout(()=>driverForm(id), 300); },
+  async drvPurge(id){ const d = drvAny(id); if(!d || !can('manager') || !d.left) return;
+    const typed = prompt(`DELETE ${d.name} FOREVER?\n\nHis driver record is erased and cannot be brought back. His old loads stay but will no longer show his name.\nOnly do this for a mistake entry or if the law requires erasing his data.\n\nDownload his driver file first if you may need it.\n\nType his name to confirm:`);
+    if(typed===null) return; if(typed.trim().toLowerCase() !== String(d.name||'').trim().toLowerCase()) return toast('Name did not match — nothing deleted');
+    await deleteDoc(doc(db,'drivers',id)); closeSheet(); toast(`${d.name} deleted`); },
+  drvExport(id){ const d = drvAny(id); if(!d) return;
+    const q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; }, row = a => a.map(q).join(',');
+    const ls = (S.loadsAll||S.loads).concat(S.binAll||[]).filter(l => l.driverId===id || l.planDriverId===id).sort((a,b)=>loadDate(a).localeCompare(loadDate(b)));
+    const hr = can('hr') || can('manager');
+    const out = [row(['Driver file', d.name]), row(['Phone', d.phone||'']), row(['Address', d.address||'']), row(['Truck', d.truck || d.lastTruck || '']),
+      row(['Status', d.left ? `Left ${d.left.lastDay||''}` : 'Active']), ...(d.left && can('manager') ? [row(['Reason', d.left.reason||''])] : []), row(['Made', new Date().toLocaleString()]), '',
+      row(['LOADS']), row(['Date','Load #','Bill #','Status','Truck','Pickup','Delivery','PIN','Material','Qty (T)','Trailer','BOL #','Seaspan BOL', ...(hr?['Price','Revenue']:[]),'Delivered','Office notes']),
+      ...ls.map(l => row([loadDate(l), l.loadNo, l.billNo||'', l.deleted?'Deleted':l.status, truckOf(id), placeTxt(l.pickup), placeTxt(l.delivery), l.pin||'', l.material||'', l.qty||'', l.trailer||'', l.bolNo||'', ssTxt(l), ...(hr?[l.price||'', loadRev(l)||'']:[]), deliveredAt(l), (l.onotes||[]).map(n=>`${n.by}: ${n.t}`).join(' / ')])), '',
+      row(['TIME OFF']), row(['From','To','Type','Status','Note']), ...(S.timeoff||[]).filter(t=>t.driverId===id).map(t => row([t.start||t.from||'', t.end||t.to||'', t.type||'', t.status||'', t.reason||t.note||''])), '',
+      row(['REPAIR REPORTS']), row(['Date','Unit','Problem','Status']), ...(S.repairs||[]).filter(r=>r.driverId===id).map(r => row([r.createdAt?new Date(r.createdAt).toLocaleDateString():'', r.unit||r.trailer||'', r.text||r.problem||'', r.status||'']))];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + out.join('\r\n')], {type:'text/csv;charset=utf-8'}));
+    a.download = `driver-file-${String(d.name||'driver').replace(/[^a-z0-9]+/gi,'-')}-${todayYmd()}.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast(`📄 Driver file downloaded — ${ls.length} loads`); },
+  togglePast(){ S.showPast = !S.showPast; setTimeout(render, 0); },
   async shareDriver(id){
     const d = S.drivers.find(x=>x.id===id);
     const url = DRIVER_URL + '#cfg=' + btoa(JSON.stringify(LS.get('fb_cfg',DEFAULT_CFG)));
@@ -3198,8 +3453,8 @@ async function start(){
     await signInAnonymously(getAuth(app));
   }catch(e){ console.error(e); $('#main').innerHTML = `<div class="card"><b style="color:var(--bad)">Couldn't connect</b><div class="small muted">${esc(e.code||e.message)}</div><button class="btn big" onclick="localStorage.removeItem('fb_cfg');location.reload()">Reset setup</button></div>`; return; }
   onSnapshot(collection(db,'drivers'), s => {
-    S.drivers = s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-    if(S.me && !S.drivers.find(d=>d.id===S.me) && !s.metadata.fromCache){ LS.del('drv_id'); S.me=null; location.reload(); return; }
+    S.drivers = s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>!d.left).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+    if(S.me && !S.drivers.find(d=>d.id===S.me) && !s.metadata.fromCache){ LS.del('drv_id'); S.me=null; alert('You are no longer set up as a driver in this app. Ask the office if this is a mistake.'); location.reload(); return; }
     if(!S.me) loginView(); else if(!S.subscribed) afterLogin(); else render();
   }, e => toast('Sync error: '+(e.code||e.message)));
 }
@@ -3237,6 +3492,9 @@ function afterLogin(){
     first = false; lgMigrate(); render();
   }, e => toast('Sync error: '+(e.code||e.message)));
   let firstM = true;
+  onSnapshot(collection(db,'docs'), s => { const me = S.drivers.find(x=>x.id===S.me); const prevN = (S.myDocs||[]).length, had = S.myDocs;
+    S.myDocs = s.docs.map(d=>({id:d.id,...d.data()})).filter(dc=>docFor(dc, me)).sort((a,b)=>(b.at||0)-(a.at||0));
+    if(had && S.myDocs.length > prevN) toast('📄 New document — see Me → My documents'); if(S.tab==='me') render(); }, e => console.error(e));
   let firstTO = true;
   onSnapshot(query(collection(db,'timeoff'), where('driverId','==',S.me)), s => {
     if(!firstTO) s.docChanges().forEach(c => { if(c.type==='modified'){ const r = c.doc.data(); if(r.decidedAt && Date.now()-r.decidedAt<60000 && r.status!=='Cancelled' || r.status==='Cancelled' && r.cancelledBy!=='driver'){ buzz(); toast(`${TO_ICON[r.type]||'📝'} Time off ${r.status.toLowerCase()}: ${toWhen(r)}${r.reply?' — '+r.reply:''}`); } } });
@@ -3720,6 +3978,7 @@ function meView(){
   const stBox = `<h2>💵 My pay statements</h2>${sts.map(st=>{ const T = stmtTotals(st); return `<div class="card tap" data-act="openStmt" data-id="${st.id}"><div class="h"><b>${monthLabel(st.month)}</b><b>${money2(T.net)}</b></div><div class="small muted">${(st.lines||[]).length} loads · pay ${money2(T.pay)} · deductions ${money2(T.ded)}</div>${(()=>{ const exp = lgData(st.month).myTotal; return exp?`<div class="small" style="margin-top:4px">My expected pay: <b>${money2(exp)}</b>${Math.abs(exp-T.pay)>0.005?` <span class="warnmark">(${money2(T.pay-exp)} vs statement)</span>`:' ✅'}</div>`:''; })()}<div class="small" style="margin-top:4px">${st.paidAmount!=null?`<span class="okmark">✅ Paid ${money2(st.paidAmount)}${st.paidDate?' on '+mdY(st.paidDate):''}${st.paidRef?' · '+esc(st.paidRef):''}</span>`:'<span class="muted">Not paid yet</span>'}</div></div>`; }).join('') || '<div class="empty" style="padding:16px">No statements yet. The office sends one each month.</div>'}`;
   return `<div class="card"><h2 style="margin-top:0">${esc(d.name)}</h2>${d.truck?`<div>Truck ${esc(d.truck)}</div>`:''}${d.trailer?`<div>Trailer ${esc(d.trailer)}</div>`:''}
     <div class="small muted" style="margin-top:8px">Loads completed: ${S.loads.filter(l=>l.status==='Delivered').length}</div></div>
+    <h2>📄 My documents</h2>${(S.myDocs||[]).length ? S.myDocs.map(dc=>`<div class="card tap" data-act="openDoc" data-id="${dc.id}"><div class="h"><b>📄 ${esc(dc.title)}</b><span class="small muted">${new Date(dc.at).toLocaleDateString()}</span></div>${dc.note?`<div class="small">${esc(dc.note)}</div>`:''}${dc.expires?`<div class="small muted">Expires ${esc(dc.expires)}</div>`:''}<div class="small muted">Tap to open</div></div>`).join('') : '<div class="small muted" style="margin-bottom:10px">No documents yet. Receipts, permits and other papers from the office show here.</div>'}
     <h2>🌴 Time off</h2>
     <button class="btn pri big" data-act="newTO" style="margin-top:0">Request time off</button>
     ${(S.timeoff||[]).slice(0,8).map(r=>`<div class="card" style="margin-top:10px"><div class="h"><b>${TO_ICON[r.type]||'📝'} ${esc(r.type)}</b>${toPill(r.status)}</div>
@@ -3805,6 +4064,7 @@ $('#main').addEventListener('click', async e => {
     case 'sendTO': a.disabled = true; if(await sendTO()){ S.toForm = null; render(); } else a.disabled = false; break;
     case 'cancelTO': if(confirm('Withdraw this time-off request?')) updateDoc(doc(db,'timeoff',a.dataset.id), {status:'Cancelled', cancelledBy:'driver', decidedAt:Date.now()}); break;
     case 'openStmt': S.viewStmt = a.dataset.id; render(); window.scrollTo(0,0); break;
+    case 'openDoc': openDocFile(a.dataset.id); break;
     case 'closeStmt': S.viewStmt = null; render(); break;
     case 'printStmt': { const st = (S.statements||[]).find(x=>x.id===S.viewStmt); if(st) printStatement(st); break; }
     case 'newRepair': { const u = myUnit(); const ty = u?.type==='Semi' ? 'Semi' : 'Lead'; S.repForm = {type:ty, no:unitNo(u, ty) || LS.get('lastTrailer_'+ty,''), items:[''], urgency:'Normal', photos:[]}; repairFormView(); break; }
